@@ -7,7 +7,7 @@ FocusTimer is an offline Focus → confirmation → Break timer. The native iPho
 | Chrome | [Mission](specs/chrome/mission.md) | [Stack](specs/chrome/tech-stack.md) | [Retrospective](specs/chrome/roadmap.md) |
 | iOS | [Mission](specs/ios/mission.md) | [Stack](specs/ios/tech-stack.md) | [Phases](specs/ios/roadmap.md) |
 
-Start with the relevant mission and follow [AGENTS.md](AGENTS.md) for the working agreement. The next planned work is [Stage 2: Guided Break](specs/ios/roadmap.md#stage-2-guided-break), beginning with I36 product and interaction design. Guided Break is not built yet. Detailed choices are agreed in the phase that needs them, before implementation.
+Start with the relevant mission and follow [AGENTS.md](AGENTS.md) for the working agreement. The current work is [Stage 2: Guided Break](specs/ios/roadmap.md#stage-2-guided-break). Its overall design ([I36](specs/ios/phases/I36-guided-break-design.md)) is agreed, and its screens, with screenshots of today's app, are in the [design folder](specs/ios/design/README.md); I47 persistence cleanup comes next. Guided Break is not built yet. Detailed choices are agreed in the phase that needs them, before implementation.
 
 An automated accessibility audit runs as UI tests (`scripts/test.sh --ui`), with one open contrast exception recorded in [I28](specs/ios/phases/I28-accessibility-audit.md). Release notes are planned, not yet written.
 
@@ -15,7 +15,7 @@ An automated accessibility audit runs as UI tests (`scripts/test.sh --ui`), with
 
 - `chrome/`: plain Manifest V3 extension. In `chrome://extensions`, enable Developer mode, choose Load unpacked, and select this directory. No build step.
 - `ios/FocusTimer/`: Swift 6 / SwiftUI, iPhone portrait, iOS 26+. Open `ios/FocusTimer/FocusTimer.xcodeproj` in Xcode 26.5 or later, choose an iPhone simulator and Run. See [AGENTS.md](AGENTS.md#build-and-verification) for the command-line build and tests.
-- `specs/`: platform missions, tech stacks, roadmaps, phase specs, and historical references.
+- `specs/`: platform missions, tech stacks, roadmaps, phase specs, iOS designs, and historical references.
 - [CHANGELOG.md](CHANGELOG.md): dated change history.
 
 ## Original documents

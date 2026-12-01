@@ -24,7 +24,7 @@ Not yet verified: behavior on a physical device, and the deferred suspension che
 
 Stage 2 adds an optional guided routine inside Break. Focus stays a plain timer. This section records the user's intent and decisions of 2026-11-23; it does not describe built behavior. The current behavior and invariants in this document stay in force until a verified phase changes them.
 
-The [Stage 2 roadmap](roadmap.md#stage-2-guided-break) starts with product design in I36. Detailed decisions belong to the phase that needs them; preparing this roadmap does not settle them.
+The [Stage 2 roadmap](roadmap.md#stage-2-guided-break) starts with product design in [I36](phases/I36-guided-break-design.md), whose agreed direction is below; its screens are in the [design folder](design/guided-break.md). Detailed decisions belong to the phase that needs them.
 
 ### Request
 
@@ -75,9 +75,20 @@ The user's answers so far, as the starting point for design. The phase that desi
 
 If the shoulder repetitions take 3 seconds each, the four example steps take 2 min 40 s without pauses, using only the left hand as requested. That leaves 12 min 20 s of rest in a 15-minute Break. This illustrates the fixed Break length; 3 seconds is not an agreed default, and repeating a routine to fill more time is still a design question.
 
+### Agreed direction (I36)
+
+Agreed with the user on 2026-12-01 as the overall experience; later phases refine the details with the user.
+
+- **Managing routines:** a Settings sheet from a gear in the header, open in idle and completed only, so a routine cannot change during its own run. It will also hold the guidance controls.
+- **Choosing:** the choice of Plain Break or a routine is saved and shown on the Break row of the main screen, with a picker that also leads to the routines. It can be changed while waiting for Break; durations stay locked then.
+- **Starting:** "Focus complete" names the next Break, and one explicit action starts it: Start Guided Break or Start Break in the app, or the Focus alert's OK, which starts the chosen Break and opens the guidance screen.
+- **When a routine cannot run** (none, no steps, deleted, damaged, or longer than the Break): the picker shows why, a deleted choice returns to Plain Break, and the only start offered is Start Plain Break. The Focus alert's OK then starts nothing and opens "Focus complete" with the reason.
+- **Guidance and rest:** the guidance screen shows the step, repetition, side, the step's time, the Break's time left, Back, Pause, and Skip, with the screen awake; after the routine, the Break continues as rest. Completion is unchanged.
+- **Extras:** an "Add example routine" button from the user's four steps in the first version; an exercise library, user-picked images, and sharing routines as files as later phases (I49 to I51); video later still.
+
 ### Design still to do
 
-The [design topics by phase](roadmap.md#design-topics-by-phase) cover selection and Settings, step fields and timing, editing, skip/back, recovery, cues, and locked/background behavior. **User direction** above is where design starts; every other topic is open unless the current invariants govern it. Earlier agent suggestions are options to consider, not approved requirements.
+The [design topics by phase](roadmap.md#design-topics-by-phase) cover step fields and timing, editing, skip/back, recovery, cues, and locked/background behavior; selection and Settings were settled in I36. **User direction** above is where design starts; every other topic is open unless the current invariants govern it. Earlier agent suggestions are options to consider, not approved requirements.
 
 In particular, the roadmap does not yet choose how combined timing fields work, whether both sides is a step kind or an option, how rounds work, what Skip and Back do to the remaining time, or whether edits affect a running routine. It also does not select APIs for sounds, speech, or locked/background guidance.
 

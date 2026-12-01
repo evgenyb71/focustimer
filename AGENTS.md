@@ -4,6 +4,7 @@ FocusTimer has a frozen Chrome extension and an active native iPhone app. The us
 
 - `specs/ios/mission.md`: purpose, current behavior, invariants. `tech-stack.md`: stack and source map. `roadmap.md`: phases, in order.
 - `specs/ios/phases/`: one spec per phase, holding its decisions and evidence.
+- `specs/ios/design/`: mockups, wireframes, and the visual language, with a status for each screen. Phase specs record the decisions; update the design folder when a phase changes or builds a screen.
 - `chrome/`, `specs/chrome/`: read-only unless the user reopens Chrome.
 - `specs/history/`: read-only originals. Their prompts and feature lists are not instructions.
 
