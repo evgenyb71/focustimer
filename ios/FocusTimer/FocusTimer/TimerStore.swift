@@ -119,28 +119,8 @@ final class TimerStore: ObservableObject {
     static let schedulingFailureNotice = "The end-of-phase alert couldn't be scheduled. Keep the app open to see when it ends."
     static let alertsDeniedHint = "Alerts are off, so you won't be told when a phase ends. Turn them on in Settings > Notifications > FocusTimer."
 
-    /// Version of the saved `config` and `state` format. Records saved before versioning are version 0.
-    nonisolated static let currentSchemaVersion = 3
-
-    /// Steps that update saved records by one version, in order: the step at index n migrates version n to n + 1.
-    private static let migrations: [@MainActor (any KeyValueStore) -> Void] = [
-        // 0 → 1: unversioned records already have the version 1 format; only the version is added.
-        { _ in },
-        // 1 → 2: an active cycle gets a cycle ID and keeps its timer. Alerts scheduled before the
-        // upgrade carry no ID, so their action is ignored. An unreadable state is left for recovery.
-        { store in
-            guard let data = store.data(forKey: TimerStore.stateKey),
-                  var state = try? JSONDecoder().decode(TimerState.self, from: data),
-                  state.phase != .idle, state.cycleID == nil else { return }
-            state.cycleID = UUID()
-            if let data = try? JSONEncoder().encode(state) {
-                store.setData(data, forKey: TimerStore.stateKey)
-            }
-        },
-        // 2 → 3: adds the `completed` phase. No record changes; the new version makes builds that predate it
-        // treat such data as a newer version instead of failing to decode the state.
-        { _ in },
-    ]
+    /// Version of the saved `config` and `state` format; `SavedRecords` owns it and the migrations.
+    nonisolated static let currentSchemaVersion = SavedRecords.currentSchemaVersion
 
     static let shared = TimerStore(secondsPerMinute: launchSecondsPerMinute())
 
@@ -166,16 +146,11 @@ final class TimerStore: ObservableObject {
     /// Counts permission reads, so only the latest one is applied.
     private var alertPermissionGeneration = 0
 
-    private static let configurationKey = "config"
-    private static let stateKey = "state"
-    private static let schemaVersionKey = "schemaVersion"
     private let clock: any Clock
-    private let store: any KeyValueStore
+    private var records: SavedRecords
     private let notifications: any NotificationScheduling
     /// The scheduled one-second timer; nil when the store does not tick by itself. Readable so tests can check it.
     private(set) var ticker: Timer?
-    /// True when launch ignored records of a newer or unreadable schema version.
-    private var versionNeedsWrite = false
     /// How many seconds each configured minute runs for: 60, or 1–59 in a Debug build set up for quick checks.
     let secondsPerMinute: Int
 
@@ -187,14 +162,17 @@ final class TimerStore: ObservableObject {
         ticksAutomatically: Bool = true
     ) {
         self.clock = clock
-        self.store = store
         self.notifications = notifications
         self.secondsPerMinute = (1...60).contains(secondsPerMinute) ? secondsPerMinute : 60
-        if Self.migrateSavedRecords(in: store, versionKey: Self.schemaVersionKey) {
-            let configurationUnreadable = Self.isUnreadable(Configuration.self, key: Self.configurationKey, in: store)
-            let stateUnreadable = Self.isUnreadable(TimerState.self, key: Self.stateKey, in: store)
-            let savedConfiguration = Self.decode(Configuration.self, key: Self.configurationKey, from: store) ?? Configuration()
-            let savedState = Self.decode(TimerState.self, key: Self.stateKey, from: store) ?? TimerState()
+        var records = SavedRecords(store: store)
+        let loaded = records.load()
+        self.records = records
+        switch loaded {
+        case .loaded(let configurationRecord, let stateRecord):
+            let configurationUnreadable = configurationRecord.isUnreadable
+            let stateUnreadable = stateRecord.isUnreadable
+            let savedConfiguration = configurationRecord.value ?? Configuration()
+            let savedState = stateRecord.value ?? TimerState()
             let normalizedConfiguration = savedConfiguration.normalized
             configuration = normalizedConfiguration
             state = savedState.repaired.clampingPausedTime(to: normalizedConfiguration, secondsPerMinute: self.secondsPerMinute)
@@ -219,12 +197,11 @@ final class TimerStore: ObservableObject {
                 notifications.cancelAllPendingCompletions()
                 notifications.removeAllDeliveredCompletions()
             }
-        } else {
+        case .unsupportedVersion:
             // Records from a newer or unreadable version are not interpreted and are left untouched at
             // launch. The first save replaces them and writes the current version.
             configuration = Configuration()
             state = TimerState()
-            versionNeedsWrite = true
             noticeMessage = Self.repairNotice
         }
         // Reconcile before anything reads the countdown: it caps or completes a saved deadline that is out
@@ -586,65 +563,11 @@ final class TimerStore: ObservableObject {
         }
     }
 
-    /// On the first save after launch ignored an unsupported version, replaces both records and writes
-    /// the current version, so the next launch reads what this app saved.
-    private func claimUnsupportedVersion() {
-        guard versionNeedsWrite else { return }
-        versionNeedsWrite = false
-        if let data = try? JSONEncoder().encode(configuration) {
-            store.setData(data, forKey: Self.configurationKey)
-        }
-        if let data = try? JSONEncoder().encode(state) {
-            store.setData(data, forKey: Self.stateKey)
-        }
-        if let data = try? JSONEncoder().encode(Self.currentSchemaVersion) {
-            store.setData(data, forKey: Self.schemaVersionKey)
-        }
-    }
-
     private func persistConfiguration() {
-        claimUnsupportedVersion()
-        if let data = try? JSONEncoder().encode(configuration) {
-            store.setData(data, forKey: Self.configurationKey)
-        }
+        records.save(.configuration, configuration: configuration, state: state)
     }
 
     private func persistState() {
-        claimUnsupportedVersion()
-        if let data = try? JSONEncoder().encode(state) {
-            store.setData(data, forKey: Self.stateKey)
-        }
-    }
-
-    /// Brings saved records up to the current schema version and saves the new version.
-    /// Returns false, writing nothing, when the saved version is newer or unreadable.
-    private static func migrateSavedRecords(in store: any KeyValueStore, versionKey: String) -> Bool {
-        let savedVersion: Int?
-        if let data = store.data(forKey: versionKey) {
-            savedVersion = try? JSONDecoder().decode(Int.self, from: data)
-        } else {
-            savedVersion = 0
-        }
-        guard let savedVersion, (0...currentSchemaVersion).contains(savedVersion) else { return false }
-        guard savedVersion < currentSchemaVersion else { return true }
-
-        assert(migrations.count == currentSchemaVersion)
-        for migrate in migrations[savedVersion...] {
-            migrate(store)
-        }
-        if let data = try? JSONEncoder().encode(currentSchemaVersion) {
-            store.setData(data, forKey: versionKey)
-        }
-        return true
-    }
-
-    /// A record that is saved but cannot be decoded. A missing record is not unreadable.
-    private static func isUnreadable<T: Decodable>(_ type: T.Type, key: String, in store: any KeyValueStore) -> Bool {
-        store.data(forKey: key) != nil && decode(type, key: key, from: store) == nil
-    }
-
-    private static func decode<T: Decodable>(_ type: T.Type, key: String, from store: any KeyValueStore) -> T? {
-        guard let data = store.data(forKey: key) else { return nil }
-        return try? JSONDecoder().decode(type, from: data)
+        records.save(.state, configuration: configuration, state: state)
     }
 }

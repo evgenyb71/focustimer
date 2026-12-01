@@ -20,7 +20,8 @@ Build and test commands are in [AGENTS.md](../../AGENTS.md#build-and-verificatio
 Under `ios/FocusTimer/`:
 
 - `FocusTimer.xcodeproj`: scheme `FocusTimer`, bundle `com.ebochkarev.FocusTimer`, automatic signing for physical devices. Simulator builds need no signing.
-- `FocusTimer/TimerStore.swift`: configuration, transitions, persistence, migration, repair, countdown, and deadline reconciliation.
+- `FocusTimer/TimerStore.swift`: configuration, transitions, repair, the launch reset, countdown, and deadline reconciliation.
+- `FocusTimer/SavedRecords.swift`: the saved keys, schema version and migrations, loading each record once as missing, unreadable, or valid, and saving, including claiming an unsupported version on the first save.
 - `FocusTimer/Clock.swift`, `KeyValueStore.swift`: the injected time and storage boundaries.
 - `FocusTimer/NotificationScheduler.swift`: identifiers, categories, alert content, and authorization; the injected `NotificationScheduling` boundary and `SystemNotificationScheduler`.
 - `FocusTimer/FocusTimerApp.swift`: entry point, scene lifecycle, notification response delegation.
@@ -35,7 +36,7 @@ Under `ios/FocusTimer/`:
 Things the code does not make obvious:
 
 - `TimerStore` is the single owner of transitions. Time, storage, and notifications go through three small injected boundaries, so tests use doubles for all of them. Keep these small; do not add a framework. The app delegate's category setup and authorization request remain static.
-- `schemaVersion` is read before decoding; a missing key means version 0. Migrations run step by step (`migrations`). A step can change no records and only raise the version, which makes older builds leave newer data alone.
+- `SavedRecords` owns saved data; `TimerStore` decides what loaded data means and when to save. `schemaVersion` is read before decoding; a missing key means version 0. Migrations run step by step (`SavedRecords.migrations`). A step can change no records and only raise the version, which makes older builds leave newer data alone.
 - `cycleID` is created on Focus start and kept through completed; it is removed on Cancel, Done, and a launch reset, and a new Focus replaces it.
 - The launch reset goes by the saved phase, before reconciling. A saved waiting or completed state becomes idle, while a running phase that expired while closed reconciles to its end screen. That screen is saved, so the next launch resets it.
 - Notification IDs `focusComplete` and `breakComplete` identify alerts for removal, not cycles. The cycle is in `userInfo["cycleID"]`.
