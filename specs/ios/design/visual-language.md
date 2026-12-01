@@ -57,7 +57,7 @@ System fonts with Dynamic Type, scaling to the largest accessibility size.
 ## Accessibility
 
 - VoiceOver reads the status card as one element: the phase, running or paused, and the time left. Icon buttons have labels ("Pause timer", "Cancel and reset").
-- Every screen passes Apple's accessibility audit at the default and largest text size ([I28](../phases/I28-accessibility-audit.md)), apart from the recorded subtitle allowance. New screens join the audit when they are built.
+- The five current screens run Apple's accessibility audit at the default and largest text size ([I28](../phases/I28-accessibility-audit.md)). Its limits: it allows the header subtitle's contrast finding and also any contrast finding that names no element, and it skips the contrast check on scrolled screenfuls, where `PaletteContrastTests` covers the colour pairs instead. A passing audit is therefore not a complete rendered contrast check; [I30](../roadmap.md#supporting-quality-work-and-device-checks) aims to remove the allowances. New screens join the audit when they are built and inherit the same targets, not the allowances.
 - Text is never clipped at the largest size: layouts move from side by side to stacked instead.
 
 ## Mockup conventions

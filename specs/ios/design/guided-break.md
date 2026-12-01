@@ -1,26 +1,28 @@
 # Guided Break screens
 
-Status: **agreed** in [I36](../phases/I36-guided-break-design.md) review round 1, 2026-12-01. **Not built.** Wording, layout, and controls are refined by the phases that build each screen (see the [catalogue](README.md#screen-catalogue)); the decisions behind these screens are in the I36 spec.
+Eleven planned screens from [I36](../phases/I36-guided-break-design.md). **None is built.** Each screen has its own status line; the [catalogue](README.md#screen-catalogue) lists the same values. Wording, layout, and controls are refined by the phase that builds each screen, and the decisions behind them are in the I36 spec.
 
-The example throughout: Focus 45 min, Break 15 min, and the routine "Desk stretches" with four steps taking 2 min 40 s (the shoulder repetitions at 3 s, an illustration only), which leaves 12 min 20 s of rest.
+The example throughout: Focus 45 min, Break 15 min, and the routine "Desk stretches" with four steps taking 2 min 40 s (the shoulder repetitions at 3 s, an illustration only), which leaves 12 min 20 s of rest. Times on different screens are consistent with one Break deadline.
 
 Overview boards: [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg).
 
 ## Flow
 
-1. **Set up, once.** Settings (gear in the header) → Routines → New routine, or Add example routine. Name it, add steps, see the total.
+1. **Set up, once.** Settings (gear in the header, in idle and completed) → Routines → New routine, or Add example routine. Name it, add steps, see the total.
 2. **Choose.** On the main screen, the Break row shows the chosen routine ("Desk stretches · 2 min 40 s") or "Plain Break". Tapping it opens a picker: Plain Break, each routine with its length, and Manage routines.
 3. **Focus.** Unchanged: Start, the countdown, Pause and Cancel.
-4. **Confirm Break.** "Focus complete" names what comes next ("Next: Desk stretches, 2 min 40 s, then rest") with Change. One button starts it: "Start Guided Break" or "Start Break". The Focus alert's OK does the same.
-5. **Follow.** The guidance screen shows the step, repetition, side, the step's time, the Break's time left, and Back, Pause, and Skip. The screen stays awake.
+4. **Confirm Break.** "Focus complete" names what comes next ("Next: Desk stretches, 2 min 40 s, then rest") with Change, which opens the picker in choose-only form. One button starts it: "Start Guided Break" or "Start Break". The Focus alert's OK starts it only if the choice still matches what the alert named and can run; see the [behavior table](../phases/I36-guided-break-design.md#behavior-table-for-starting-break).
+5. **Follow.** The guidance screen shows the step, repetition, side, the step's time, the Break's time left, and Pause, with Back and Skip whose timing I39 decides. The screen stays awake.
 6. **Rest.** When the routine ends, the Break keeps counting: "Rest, routine done", 12:20 left.
 7. **Finish.** Unchanged: "Cycle complete" with Restart and Done. Restart runs the same choice again.
 
 ## Screens
 
-Each screen fixes only what it must offer. The mockup shows intent in the light theme. The collapsed text wireframe is the same screen in plain text, for diffs and quick reading.
+Each screen fixes only what it must offer. The mockup shows intent in the light theme; notes under the phone are design annotations, not app text. The collapsed text wireframe is the same screen in plain text, for diffs and quick reading.
 
 ### 1. Main screen, idle, routine chosen
+
+**ID** `guided-break/01-main-routine-chosen` · **Status** Agreed · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I40 · **Superseded by** none
 
 The Break row gains a routine line; the gear opens Settings.
 
@@ -52,7 +54,9 @@ The Break row gains a routine line; the gear opens Settings.
 
 ### 2. Break routine picker
 
-A sheet from the routine line, also from Change on "Focus complete".
+**ID** `guided-break/02-routine-picker` · **Status** Agreed · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I40 · **Superseded by** none
+
+A sheet from the routine line in idle and completed. Annotation: an unavailable routine dims its control and name, never its reason.
 
 <details><summary>Text wireframe</summary>
 
@@ -64,8 +68,8 @@ A sheet from the routine line, also from Change on "Focus complete".
 │   Countdown only                    │
 │ ● Desk stretches        2 min 40 s  │
 │   4 steps · 12 min 20 s rest        │
-│ ○ Morning mobility        18 min    │  dimmed
-│   Needs 18 min; Break is 15 min     │
+│ ○ Morning mobility        18 min    │  control and name dimmed
+│   Needs 18 min; Break is 15 min     │  reason at full contrast
 ├─────────────────────────────────────┤
 │ Manage routines                   › │
 └─────────────────────────────────────┘
@@ -75,22 +79,26 @@ A sheet from the routine line, also from Change on "Focus complete".
 
 ![Screen 2 mockup](mockups/guided-break/02-routine-picker.svg)
 
-### 3. Settings: routines, and the empty state
+### 3. Settings with routines
+
+**ID** `guided-break/03-settings-routines` · **Status** Agreed · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I38 · **Superseded by** none
+
+Annotations: opens in idle and completed only. The Guidance rows arrive with I41 and I42. Screen 10 is the same sheet before any routine exists.
 
 <details><summary>Text wireframe</summary>
 
 ```text
-┌─────────────────────────────────────┐   ┌─────────────────────────────────────┐
-│ Settings                       Done │   │ Settings                       Done │
-├─────────────────────────────────────┤   ├─────────────────────────────────────┤
-│ ROUTINES                            │   │ ROUTINES                            │
-│ Desk stretches   4 steps · 2:40   › │   │ No routines yet. A routine guides   │
-│ Morning mobility 9 steps · 18:00  › │   │ your Break with your own steps.     │
-│ + New routine                       │   │ [ Add example routine ]             │
-├─────────────────────────────────────┤   │ [ New routine ]                     │
-│ GUIDANCE                 (I41, I42) │   ├─────────────────────────────────────┤
-│ Sounds, vibration, speech         › │   │ GUIDANCE                 (I41, I42) │
-└─────────────────────────────────────┘   └─────────────────────────────────────┘
+┌─────────────────────────────────────┐
+│ Settings                       Done │
+├─────────────────────────────────────┤
+│ ROUTINES                            │
+│ Desk stretches   4 steps · 2:40   › │
+│ Morning mobility 9 steps · 18:00  › │
+│ + New routine                       │
+├─────────────────────────────────────┤
+│ GUIDANCE                            │
+│ Sounds, vibration, speech         › │
+└─────────────────────────────────────┘
 ```
 
 </details>
@@ -98,6 +106,10 @@ A sheet from the routine line, also from Change on "Focus complete".
 ![Screen 3 mockup](mockups/guided-break/03-settings-routines.svg)
 
 ### 4. Routine editor
+
+**ID** `guided-break/04-routine-editor` · **Status** Agreed · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I38 · **Superseded by** none
+
+Annotation: Share routine arrives with I51.
 
 <details><summary>Text wireframe</summary>
 
@@ -117,7 +129,7 @@ A sheet from the routine line, also from Change on "Focus complete".
 │ Total 2 min 40 s                    │
 │ Fits your 15 min Break: 12:20 rest  │
 ├─────────────────────────────────────┤
-│ Share routine             (I51)     │
+│ Share routine                       │
 │ Delete routine                      │
 └─────────────────────────────────────┘
 ```
@@ -128,7 +140,9 @@ A sheet from the routine line, also from Change on "Focus complete".
 
 ### 5. Step editor
 
-The fields illustrate the four capabilities; I37 decides the real ones.
+**ID** `guided-break/05-step-editor` · **Status** Agreed; fields decided in I37 · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I38 · **Superseded by** none
+
+Annotation: the fields illustrate the four capabilities; I37 decides the real ones.
 
 <details><summary>Text wireframe</summary>
 
@@ -156,6 +170,10 @@ The fields illustrate the four capabilities; I37 decides the real ones.
 
 ### 6. Focus complete, guided Break next
 
+**ID** `guided-break/06-focus-complete-guided` · **Status** Agreed · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I40 · **Superseded by** none
+
+Annotation: durations and steppers are locked while waiting; Change opens screen 11.
+
 <details><summary>Text wireframe</summary>
 
 ```text
@@ -177,19 +195,23 @@ The fields illustrate the four capabilities; I37 decides the real ones.
 
 ### 7. Guided Break, a step running
 
+**ID** `guided-break/07-step-running` · **Status** Agreed; timing rules decided in I39 · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I40 · **Superseded by** none
+
+Annotations: 12 seconds into the routine (two 5-second holds done, 2 seconds into the third), so 14:48 of the 15:00 Break is left. The screen stays awake. Back and Skip are illustrative; I39 decides what they do to the time.
+
 <details><summary>Text wireframe</summary>
 
 ```text
 ┌─────────────────────────────────────┐
 │ Guided Break                [⏸] [×] │
 ├─────────────────────────────────────┤
-│ STEP 1 OF 4          13:58 left     │
+│ STEP 1 OF 4          14:48 left     │
 │ Stretch your neck, move it back to  │
 │ the max                             │
 │                                     │
 │        Repetition 3 of 10 · Hold    │
 │                0:03                 │
-│        ▓▓▓▓▓▓░░░░░░░░░░░░           │
+│        ▓▓▓▓▓▓▓▓░░░░░░░░░░           │
 ├─────────────────────────────────────┤
 │ NEXT  Shoulders up · 10 × 3 s       │
 ├─────────────────────────────────────┤
@@ -202,6 +224,10 @@ The fields illustrate the four capabilities; I37 decides the real ones.
 ![Screen 7 mockup](mockups/guided-break/07-step-running.svg)
 
 ### 8. Rest after the routine
+
+**ID** `guided-break/08-rest` · **Status** Agreed · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I40 · **Superseded by** none
+
+Annotation: the 2:40 routine is done and the Break continues; Back is illustrative, as on screen 7.
 
 <details><summary>Text wireframe</summary>
 
@@ -225,6 +251,10 @@ The fields illustrate the four capabilities; I37 decides the real ones.
 
 ### 9. Failure: the chosen routine is longer than the Break
 
+**ID** `guided-break/09-routine-too-long` · **Status** Agreed · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I40 · **Superseded by** none
+
+Annotation: the Focus alert's OK starts nothing in this case; it opens this screen. The same screen, with its own reason, covers every row of the [behavior table](../phases/I36-guided-break-design.md#behavior-table-for-starting-break) where Break does not start.
+
 <details><summary>Text wireframe</summary>
 
 ```text
@@ -243,3 +273,55 @@ The fields illustrate the four capabilities; I37 decides the real ones.
 </details>
 
 ![Screen 9 mockup](mockups/guided-break/09-routine-too-long.svg)
+
+### 10. Settings, no routines yet
+
+**ID** `guided-break/10-settings-empty` · **Status** Agreed · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I38 · **Superseded by** none
+
+Annotation: the alternative state of screen 3, before any routine exists.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Settings                       Done │
+├─────────────────────────────────────┤
+│ ROUTINES                            │
+│ No routines yet. A routine guides   │
+│ your Break with your own steps.     │
+│ [ Add example routine ]             │
+│ [ New routine ]                     │
+├─────────────────────────────────────┤
+│ GUIDANCE                            │
+│ Sounds, vibration, speech         › │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 10 mockup](mockups/guided-break/10-settings-empty.svg)
+
+### 11. Routine picker while waiting for Break
+
+**ID** `guided-break/11-picker-while-waiting` · **Status** Agreed · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I40 · **Superseded by** none
+
+Opened by Change on "Focus complete". Annotation: choose only. Manage routines and Create a routine are not offered until the cycle ends, so routines cannot change mid-cycle. With no routines, the sheet lists only Plain Break.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Break routine                  Done │
+├─────────────────────────────────────┤
+│ ○ Plain Break                       │
+│   Countdown only                    │
+│ ● Desk stretches        2 min 40 s  │
+│   4 steps · 12 min 20 s rest        │
+│ ○ Morning mobility        18 min    │  control and name dimmed
+│   Needs 18 min; Break is 15 min     │  reason at full contrast
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 11 mockup](mockups/guided-break/11-picker-while-waiting.svg)

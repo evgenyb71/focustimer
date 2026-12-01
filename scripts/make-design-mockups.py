@@ -172,7 +172,6 @@ def waiting_duration_card(p):
     p.divider(214)
     p.caps(36, 244, "Break Timer")
     p.text(36, 268, "15 min", size=17, weight=600)
-    p.text(36, 314, "Routine and steppers dimmed while waiting", size=12, fill=SECONDARY)
 
 
 def focus_complete_card(p, y):
@@ -199,9 +198,14 @@ def main_routine_chosen(p):
     p.button(536, "Start", FOCUS)
 
 
-def routine_picker(p):
-    header(p)
-    duration_card(p)
+def routine_picker(p, waiting=False):
+    if waiting:
+        header(p, buttons=("x",), dim=True)
+        waiting_duration_card(p)
+        focus_complete_card(p, 366)
+    else:
+        header(p)
+        duration_card(p)
     sheet(p, "Break routine", y=250)
     y = 330
     rows = [
@@ -212,18 +216,24 @@ def routine_picker(p):
     p.group(y - 8, len(rows) * 66)
     for i, (on, name, detail, length, dim) in enumerate(rows):
         ry = y + i * 66
+        # An unavailable routine dims its control and name; the reason stays at full contrast.
         p.add('<g opacity="0.45">' if dim else "<g>")
         p.radio(40, ry + 22, on)
         p.text(60, ry + 22, name, size=16, weight=600)
-        p.text(60, ry + 42, detail, size=13, fill=AMBER if dim else SECONDARY)
         if length:
             p.text(PW - 32, ry + 22, length, size=14, fill=SECONDARY, anchor="end")
         p.add("</g>")
+        p.text(60, ry + 42, detail, size=13, fill=AMBER if dim else SECONDARY)
         if i:
             p.divider(ry - 8, x=56, w=PW - 88)
-    p.group(y + 214, 50)
-    p.text(36, y + 245, "Manage routines", size=16, weight=600, fill=FOCUS)
-    p.chevron(PW - 40, y + 239, FOCUS)
+    if not waiting:
+        p.group(y + 214, 50)
+        p.text(36, y + 245, "Manage routines", size=16, weight=600, fill=FOCUS)
+        p.chevron(PW - 40, y + 239, FOCUS)
+
+
+def picker_while_waiting(p):
+    routine_picker(p, waiting=True)
 
 
 def settings_routines(p):
@@ -239,16 +249,24 @@ def settings_routines(p):
         p.chevron(PW - 40, y + 28)
     p.divider(270)
     p.text(32, 303, "+  New routine", size=16, weight=600, fill=FOCUS)
-    p.caps(32, 362, "Guidance · added by I41 and I42")
+    p.caps(32, 362, "Guidance")
     p.group(374, 54, opacity=0.6)
     p.text(32, 407, "Sounds, vibration, speech", size=16, fill=SECONDARY)
     p.chevron(PW - 40, 402)
-    p.caps(32, 482, "Empty state, before any routine")
-    p.group(494, 190, dashed=True)
-    p.text(32, 526, "No routines yet. A routine guides", size=14, fill=SECONDARY)
-    p.text(32, 546, "your Break with your own steps.", size=14, fill=SECONDARY)
-    p.button(566, "Add example routine", BREAK, x=32, w=PW - 64, h=44)
-    p.outline_button(622, "New routine", FOCUS, x=32, w=PW - 64)
+
+
+def settings_empty(p):
+    sheet(p, "Settings")
+    p.caps(32, 150, "Routines")
+    p.group(162, 190)
+    p.text(32, 194, "No routines yet. A routine guides", size=14, fill=SECONDARY)
+    p.text(32, 214, "your Break with your own steps.", size=14, fill=SECONDARY)
+    p.button(234, "Add example routine", BREAK, x=32, w=PW - 64, h=44)
+    p.outline_button(290, "New routine", FOCUS, x=32, w=PW - 64)
+    p.caps(32, 390, "Guidance")
+    p.group(402, 54, opacity=0.6)
+    p.text(32, 435, "Sounds, vibration, speech", size=16, fill=SECONDARY)
+    p.chevron(PW - 40, 430)
 
 
 def routine_editor(p):
@@ -275,7 +293,7 @@ def routine_editor(p):
     p.card(y + 66, 70, tint=(BREAK, 0.10), stroke=BREAK)
     p.text(36, y + 94, "Total 2 min 40 s", size=16, weight=700, fill=BREAK)
     p.text(36, y + 116, "Fits your 15 min Break: 12:20 rest", size=13, fill=SECONDARY)
-    p.text(32, y + 172, "Share routine  (I51)", size=16, weight=600, fill=FOCUS)
+    p.text(32, y + 172, "Share routine", size=16, weight=600, fill=FOCUS)
     p.text(32, y + 206, "Delete routine", size=16, weight=600, fill=DESTRUCTIVE)
 
 
@@ -308,8 +326,6 @@ def step_editor(p):
           f'<circle cx="{PW - 68}" cy="{y + 29}" r="13" fill="#FFFFFF"/>')
     p.card(y + 76, 62, tint=(BREAK, 0.10), stroke=BREAK)
     p.text(36, y + 113, "Step length 50 s", size=16, weight=700, fill=BREAK)
-    p.text(32, y + 172, "Fields illustrate the four capabilities;", size=12, fill=SECONDARY)
-    p.text(32, y + 190, "I37 decides the real ones.", size=12, fill=SECONDARY)
 
 
 def focus_complete_guided(p):
@@ -328,13 +344,13 @@ def step_running(p):
     guided_header(p)
     p.card(136, 330, tint=(BREAK, 0.14), stroke=BREAK, width=2)
     p.caps(36, 168, "Step 1 of 4", fill=BREAK)
-    p.text(PW - 36, 168, "13:58 left", size=14, weight=600, fill=SECONDARY, anchor="end")
+    p.text(PW - 36, 168, "14:48 left", size=14, weight=600, fill=SECONDARY, anchor="end")
     p.text(36, 204, "Stretch your neck, move it", size=22, weight=700)
     p.text(36, 232, "back to the max", size=22, weight=700)
     p.text(PW / 2, 290, "Repetition 3 of 10 · Hold", size=15, weight=600, fill=BREAK, anchor="middle")
     p.text(PW / 2, 360, "0:03", size=64, weight=600, family=ROUNDED, fill=BREAK, anchor="middle")
     p.add(f'<rect x="56" y="392" width="{PW - 112}" height="8" rx="4" fill="{BREAK}" fill-opacity="0.18"/>'
-          f'<rect x="56" y="392" width="{(PW - 112) * 0.25}" height="8" rx="4" fill="{BREAK}"/>')
+          f'<rect x="56" y="392" width="{(PW - 112) * 0.4}" height="8" rx="4" fill="{BREAK}"/>')
     p.text(PW / 2, 436, "Repetitions", size=12, fill=SECONDARY, anchor="middle")
     for k in range(10):
         p.add(f'<circle cx="{PW / 2 - 63 + k * 14}" cy="450" r="4" fill="{BREAK}" fill-opacity="{1 if k < 2 else 0.2}"/>')
@@ -343,7 +359,6 @@ def step_running(p):
     p.text(36, 530, "Shoulders up · 10 × 3 s", size=15, weight=600)
     p.outline_button(566, "◀  Back", BREAK, x=16, w=150)
     p.outline_button(566, "Skip  ▶", BREAK, x=PW - 166, w=150)
-    p.text(PW / 2, 650, "Screen stays awake during guidance", size=12, fill=SECONDARY, anchor="middle")
 
 
 def rest(p):
@@ -367,42 +382,62 @@ def routine_too_long(p):
     p.text(66, 404, "Break is 15 min.", size=15, weight=600)
     p.text(PW - 36, 438, "Change routine", size=15, weight=600, fill=FOCUS, anchor="end")
     p.button(474, "Start Plain Break", AMBER)
-    p.text(PW / 2, 552, "A guided Break never starts here;", size=12, fill=SECONDARY, anchor="middle")
-    p.text(PW / 2, 570, "the Focus alert's OK opens this screen.", size=12, fill=SECONDARY, anchor="middle")
 
 
-# File name → (caption, drawing function). Numbers match the screen catalogue in specs/ios/design/.
+# Stable ID (file name) → caption, drawing function, and annotations. Annotations are design notes drawn
+# below the phone, never app text. Numbers match the screen catalogue in specs/ios/design/ and are never reused.
 SCREENS = {
-    "01-main-routine-chosen": ("1 · Main screen, routine chosen", main_routine_chosen),
-    "02-routine-picker": ("2 · Break routine picker", routine_picker),
-    "03-settings-routines": ("3 · Settings and the empty state", settings_routines),
-    "04-routine-editor": ("4 · Routine editor", routine_editor),
-    "05-step-editor": ("5 · Step editor", step_editor),
-    "06-focus-complete-guided": ("6 · Focus complete, guided next", focus_complete_guided),
-    "07-step-running": ("7 · A step running", step_running),
-    "08-rest": ("8 · Rest after the routine", rest),
-    "09-routine-too-long": ("9 · Routine longer than Break", routine_too_long),
+    "01-main-routine-chosen": ("1 · Main screen, routine chosen", main_routine_chosen, []),
+    "02-routine-picker": ("2 · Break routine picker", routine_picker,
+                          ["An unavailable routine dims its control,", "not its reason."]),
+    "03-settings-routines": ("3 · Settings with routines", settings_routines,
+                             ["Opens in idle and completed only.", "Guidance rows arrive in I41 and I42."]),
+    "04-routine-editor": ("4 · Routine editor", routine_editor, ["Share routine arrives in I51."]),
+    "05-step-editor": ("5 · Step editor", step_editor,
+                       ["Fields illustrate the four capabilities;", "I37 decides the real ones."]),
+    "06-focus-complete-guided": ("6 · Focus complete, guided next", focus_complete_guided,
+                                 ["Durations and steppers are locked", "while waiting."]),
+    "07-step-running": ("7 · A step running", step_running,
+                        ["12 s into the routine: 14:48 of 15:00 left.", "Screen stays awake. Back and Skip are",
+                         "illustrative; I39 decides their timing."]),
+    "08-rest": ("8 · Rest after the routine", rest,
+                ["Routine 2:40 done; the Break continues.", "Back is illustrative, as on screen 7."]),
+    "09-routine-too-long": ("9 · Routine longer than Break", routine_too_long,
+                            ["The Focus alert's OK starts nothing here;", "it opens this screen."]),
+    "10-settings-empty": ("10 · Settings, no routines yet", settings_empty,
+                          ["Alternative state of screen 3."]),
+    "11-picker-while-waiting": ("11 · Picker while waiting", picker_while_waiting,
+                                ["Choose only: no Manage routines", "or Create a routine until the cycle ends."]),
 }
 
 BOARDS = {
-    "overview-choose": ("Choosing a routine", ["01-main-routine-chosen", "02-routine-picker", "06-focus-complete-guided"]),
-    "overview-manage": ("Managing routines", ["03-settings-routines", "04-routine-editor", "05-step-editor"]),
+    "overview-choose": ("Choosing a routine", ["01-main-routine-chosen", "02-routine-picker",
+                                               "06-focus-complete-guided", "11-picker-while-waiting"]),
+    "overview-manage": ("Managing routines", ["03-settings-routines", "10-settings-empty", "04-routine-editor",
+                                              "05-step-editor"]),
     "overview-follow": ("Following a routine", ["07-step-running", "08-rest", "09-routine-too-long"]),
 }
+
+NOTE_LINE = 20
 
 
 def document(title, names):
     width = len(names) * PW + (len(names) + 1) * GAP
-    height = TOP + PH + 90
+    lines = max(len(SCREENS[name][2]) for name in names)
+    height = TOP + PH + 90 + (lines * NOTE_LINE + 12 if lines else 0)
     body, caps = [], []
     for i, name in enumerate(names):
-        caption, draw = SCREENS[name]
+        caption, draw, notes = SCREENS[name]
         phone = Phone()
         draw(phone)
         x = GAP + i * (PW + GAP)
         body.append(phone.svg(x, i))
         caps.append(f'<text x="{x + PW / 2}" y="{TOP + PH + 50}" font-family="{FONT}" font-size="16" '
                     f'font-weight="600" fill="{SECONDARY}" text-anchor="middle">{escape(caption)}</text>')
+        for k, note in enumerate(notes):
+            prefix = "Note: " if k == 0 else ""
+            caps.append(f'<text x="{x + PW / 2}" y="{TOP + PH + 80 + k * NOTE_LINE}" font-family="{FONT}" font-size="14" '
+                        f'font-style="italic" fill="{SECONDARY}" text-anchor="middle">{escape(prefix + note)}</text>')
     title_svg = (f'<text x="{GAP}" y="48" font-family="{FONT}" font-size="24" font-weight="700" fill="{TEXT}">{escape(title)}</text>'
                  if title else "")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
