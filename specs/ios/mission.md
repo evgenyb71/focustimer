@@ -60,7 +60,7 @@ The user's answers so far, as the starting point for design. The phase that desi
 - **Routines:** several from the first version, each with a name.
 - **Step names:** written by the user; the user marked this as important.
 - **Step capabilities:** all four below are wanted in the first version. The table describes what users can express, not the editor layout or data model.
-- **Advance:** every step is timed and the next one starts by itself. The user can pause, skip, and go back.
+- **Advance:** every step is timed and the next one starts by itself. The user can pause, skip, and go back. On 2026-12-01 the user said Back and Skip are probably not needed; I39 decides.
 - **Length:** Break keeps its fixed duration. Spare time after the routine is rest. A routine longer than the Break cannot be started.
 - **Guidance:** on screen with the screen kept awake, sounds and vibration, spoken instructions, and guidance while the phone is locked or another app is open. All four are wanted. Their controls, cue behavior, and technical approach are left for design; locked/background guidance also needs feasibility evidence.
 - **Device:** no iPhone for testing now, maybe later, so on-screen work comes first.
@@ -70,22 +70,23 @@ The user's answers so far, as the starting point for design. The phase that desi
 | --- | --- | --- | --- |
 | Total time | Name, time | The time | "Relax", 30 s: 30 s |
 | Repetitions with a hold | Name, count, hold, optional pause between repetitions | Count × hold | "Stretch your neck", 10 × 5 s: 50 s without pauses |
-| Repetitions with no hold | Name, count, time per repetition or a default | Count × time per repetition | "Move your shoulders up", 10 × 3 s (3 s is only an illustration): 30 s |
+| Repetitions with no hold (timing to be designed in I37: the user counts, and the duration is not known) | Name, count, time per repetition or a default | Count × time per repetition | "Move your shoulders up", 10 × 3 s (3 s is only an illustration): 30 s |
 | Both sides | Any suitable step, entered once, run left then right | Twice the step | "Move your hand down", 10 × 5 s on each side: 100 s |
 
 If the shoulder repetitions take 3 seconds each, the four example steps take 2 min 40 s without pauses, using only the left hand as requested. That leaves 12 min 20 s of rest in a 15-minute Break. This illustrates the fixed Break length; 3 seconds is not an agreed default, and repeating a routine to fill more time is still a design question.
 
 ### Agreed direction (I36)
 
-Agreed with the user on 2026-12-01 as the overall experience; later phases refine the details with the user.
+Agreed with the user on 2026-12-01 as the overall experience; later phases refine the details with the user. Every phase that builds a screen first reviews its design with the user and approves, updates, or redesigns it.
 
-- **Managing routines:** a Settings sheet from a gear in the header, open in idle and completed only, so a routine cannot change during its own run. It will also hold the guidance controls.
-- **Choosing:** the choice of Plain Break or a routine is saved and shown on the Break row of the main screen, with a picker that also leads to the routines. It can change in idle and completed, and while waiting for Break, not while a timer runs. While waiting, the picker is choose-only: no managing or creating routines until the cycle ends, and durations stay locked.
+- **Scope:** routines are short and fit inside a Break, such as a few stretches and a rest. Long sessions belong in an exercise app, which FocusTimer is not; examples and library content stay short.
+- **Managing routines:** Settings, open in idle and completed only, so a routine cannot change during its own run. It becomes a general screen in which Break routine is one item, with Help, About, and later the guidance controls; in idle the header offers Settings instead of ×. I52 designs it.
+- **Choosing:** the choice of Plain Break or a routine is saved; the main screen shows the chosen routine, and shows no routine line in Plain mode. Where the choice is made is redesigned in I52. It can change in idle and completed, and while waiting for Break, not while a timer runs. While waiting, the picker is choose-only: no managing or creating routines until the cycle ends, and durations stay locked.
 - **Starting:** "Focus complete" names the next Break, and one explicit action starts it: Start Guided Break or Start Break in the app, or the Focus alert's OK. OK starts Break only if the current choice is the one the alert named and it can run; otherwise it starts nothing and opens "Focus complete" with the reason. The [I36 behavior table](phases/I36-guided-break-design.md#behavior-table-for-starting-break) lists the cases.
 - **When a routine cannot run** (none, no steps, deleted, damaged, or longer than the Break): the picker shows why, a deleted choice returns to Plain Break, and the only start offered is Start Plain Break.
 - **Relaunch:** the launch reset stays as it is. A Focus that expired while the app was closed shows "Focus complete" once, with the routine's reason if it cannot run; a state already waiting when the app closed resets to idle, and a later OK changes nothing.
-- **Guidance and rest:** the guidance screen shows the step, repetition, side, the step's time, the Break's time left, Back, Pause, and Skip, with the screen awake; after the routine, the Break continues as rest. Completion is unchanged.
-- **Extras:** an "Add example routine" button from the user's four steps in the first version; an exercise library, user-picked images, and sharing routines as files as later phases (I49 to I51); video later still.
+- **Guidance and rest:** the guidance screen shows the current step and the Break's time left, with Pause, and keeps the screen awake; after the routine, the Break continues as rest, shown simply, close to today's countdown. Completion is unchanged. The I36 step and rest screens were judged too complicated and are redesigned in I39 and I40.
+- **Extras:** an exercise library of short Break exercises, example or demo routines (offered as help, not a main action), user-picked images, and sharing routines as files, as later phases (I49, I53, I50, I51); video later still.
 
 ### Design still to do
 

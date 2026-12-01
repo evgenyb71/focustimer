@@ -1,6 +1,6 @@
 # I36 Guided Break product and interaction design
 
-Status: in review, waiting for the user's walkthrough
+Status: verified
 
 ## Goal
 
@@ -27,6 +27,15 @@ User, 2026-12-01, on the Codex review's three open interaction questions (each t
 - **Waiting for Break:** the picker is choose-only. Change on "Focus complete" lets the user switch between Plain Break and existing routines; Manage routines and Create a routine are not offered and the gear is hidden until the cycle ends, so routines never change mid-cycle.
 - **The Focus alert's OK:** it starts Break only when the current choice is the one the alert named and that choice can run. Otherwise it starts nothing and opens "Focus complete" with the reason. An intentional Plain Break starts plain. See the [behavior table](#behavior-table-for-starting-break).
 - **Launch reset:** I15's policy stays. A Focus that expired while the app was closed shows "Focus complete" once, now with the routine's reason if it cannot run; a state already waiting when the app closed resets to idle at launch with no notice, and a later OK changes nothing. See [relaunch](#relaunch-and-the-alert).
+
+User, 2026-12-01, from the walkthrough (see [Walkthrough](#walkthrough) in Results for each screen):
+
+- **Scope of routines:** Guided Break routines are short and fit inside a Break. A long session such as an 18-minute "Morning mobility" belongs in an exercise app, which FocusTimer is not. Future examples, library content, and designs use short routines.
+- **Design review before building:** every phase that builds or changes a screen or flow starts by reviewing its designs with the user and either approves them as they are, updates them, or redesigns them, and records which. Several I36 screens are now marked Revisit and must be redesigned in their phase.
+- **Settings and the main screen need their own design phase (I52):** in idle the header should offer Settings instead of × (there is nothing to cancel); the routine line should be hidden when Plain Break is chosen; Settings becomes a general screen in which Break routine is one item, with room for Help and About.
+- **Example routine:** "Add example routine" should not be a main action, since users will create their own routines almost always. It may become help or a note; an example or demo feature gets its own phase (I53) instead of being part of I38.
+- **Step timing needs design first:** counted repetitions have no known duration (the user counts, the timer only clicks), and holds are timed separately. I37 designs this with the user before any model is built.
+- **Guidance screens need redesign:** the step screen is too complicated, and the user sees no need for Back and Skip; rest should be simpler, close to today's plain countdown. Whether the "routine longer than the Break" screen is needed at all is reviewed in I40.
 
 Agent decisions, open to revision:
 
@@ -55,8 +64,9 @@ Tick an item only when it is done.
 - [x] Revise the later roadmap rows and design topics to match, without deciding their internals; place the extras in phases or Later candidates.
 - [x] Update the mission's Guided Break section with the agreed direction, still marked as not built.
 - [x] Check links and `git diff --check`; record in Results.
-- [ ] User: walk through the screens against the example routine and a 15-minute Break; record in Results as user-reported.
-- [ ] Set `Status: verified` and move the roadmap row to Completed.
+- [x] User: walk through the screens against the example routine and a 15-minute Break; record in Results as user-reported.
+- [x] Track the walkthrough feedback: screen statuses, a design-review step in every phase that builds a screen, new design phases I52 and I53, and the scope of routines.
+- [x] Set `Status: verified` and move the roadmap row to Completed.
 - [x] Open the PR; fix correctness findings from the Codex review and rerun the affected checks.
 
 ## Checks
@@ -88,7 +98,7 @@ The flow at a glance, eleven screens with text wireframes, and their mockups are
 
 Recommendation: A, also reachable through Manage routines in the picker. Settings opens in idle and completed only, like the duration steppers, so a routine cannot change during its own run. I39 can revisit this.
 
-Decision: recommendation accepted, round 1, 2026-12-01. After the Codex review: while waiting for Break the picker is choose-only (screen `guided-break/11-picker-while-waiting`), with no Manage routines or Create a routine, so Settings is never reachable mid-cycle.
+Decision: recommendation accepted, round 1, 2026-12-01. Walkthrough: Settings becomes a general screen with Break routine as one item, plus Help and About, designed in I52. After the Codex review: while waiting for Break the picker is choose-only (screen `guided-break/11-picker-while-waiting`), with no Manage routines or Create a routine, so Settings is never reachable mid-cycle.
 
 ### Topic 2: choosing a plain or guided Break and the routine
 
@@ -97,6 +107,8 @@ Decision: recommendation accepted, round 1, 2026-12-01. After the Codex review: 
 | **A. A saved choice on the Break row, also changeable while waiting for Break** (recommended) | Set once, used every cycle; can still switch to plain when tired | Changing it while waiting is a new edit in a state where durations are locked today |
 | B. A saved choice on the Break row only | Simplest; matches when durations can change | Cannot switch after Focus without cancelling |
 | C. Choose each time, on "Focus complete" | Always deliberate | An extra decision every cycle; the Focus alert's OK cannot know the choice |
+
+Walkthrough: the routine line is hidden when Plain Break is chosen, and where the choice is made (the Break row or Settings) is redesigned in I52; the saved choice and the waiting-state rule stand.
 
 Recommendation: A. The choice is saved with the configuration (a saved-format change in I37). The picker lists Plain Break first, then routines by name with their length and the rest left over; a routine that cannot run dims its control and name, with the reason at full contrast. The choice can change in idle, completed, and while waiting, not while a timer runs. Durations stay locked while waiting; only the routine choice changes.
 
@@ -161,6 +173,8 @@ The launch reset from I15 is unchanged.
 | Exercise library | A built-in list of steps to add to a routine, copied in and then editable | Content must be written and checked (wording, safety, VoiceOver); English only until localization; the model needs no link back if steps are copied | After the first version: new phase **I49**, after I40. Until then the example routine is the starting point |
 | Images or video | A picture, or a short clip, shown with a step during guidance | Files outside UserDefaults, a new storage area with its own size limits and missing-file handling; photos come from the system picker, which needs no permission; video adds playback during Break; makes sharing heavier | Images, picked by the user: new phase **I50**, after I49. Video: Later candidates |
 | Sharing routines | Send a routine as a file through the share sheet (AirDrop, Messages, Files); open one to preview and add it | A new file type in the app's settings; imported files are untrusted and need size and bounds checks; stays local, no server | New phase **I51**, after I40. Media in shared files only after I50 |
+
+Walkthrough: the example routine is no longer a first-version main action; an example or demo feature is its own phase, I53. The library holds only short Break exercises.
 
 Recommendation: the example routine in the first version; the library, images, and sharing as I49 to I51 after on-screen guidance (I40), and before the sound, speech, and background phases unless the user prefers otherwise. I37 does not need to model them now; a later schema version can add fields.
 
@@ -244,3 +258,29 @@ Codex review of the PR, posted 2026-12-01: the first-iteration direction is soun
 Agent-run after the fixes, 2026-12-01: 14 SVGs regenerate identically and parse as XML; every relative link, image path, and heading anchor in the changed Markdown resolves; the wireframes keep their box widths; the capture script passes `zsh -n`; `git diff --check` is clean. Two boards and two single screens were checked by eye. The screenshots were not recaptured, because the app did not change.
 
 The user's walkthrough is still pending, and it now includes screens 10 and 11 and the behavior table.
+
+### Walkthrough
+
+User-reported, 2026-12-01: the user walked through screens 1 to 11 with the example routine and a 15-minute Break and gave the notes below, then judged the rest not worth reviewing in detail at this stage. The overall flow, the behavior table, and the relaunch rules stand; the screens marked Revisit are redesigned in the phase named before they are built. The design folder records each status.
+
+| Screen | User's note | Outcome | Where |
+| --- | --- | --- | --- |
+| 1 Main screen | Settings instead of × in idle, since there is nothing to cancel; hide the routine line in Plain mode | Revisit | I52 designs, I38 builds the header change |
+| 2 Routine picker | Settings becomes a general screen with Break routine as one item, plus Help or About | Revisit | I52 |
+| 3 Settings | Routines are short Break routines; "Morning mobility" belongs in an exercise app | Revisit; scope recorded in the mission | I52, I38 |
+| 4 Routine editor | Not reviewed in detail | Agreed, with the design review in I38 | I38 |
+| 5 Step editor | Does not make sense: counted repetitions have no known duration, and holds are timed separately | Revisit; design before implementing | I37, then I38 |
+| 6 Focus complete | Fine for now | Agreed | I40 |
+| 7 A step running | Too complicated; Back and Skip probably not needed | Revisit; design before implementing | I39, I40 |
+| 8 Rest | Needs to be simpler, close to today's plain countdown | Revisit | I40 |
+| 9 Routine too long | Fine for now, but review whether it is needed at all | Agreed; need reviewed in I40 | I40 |
+| 10 Settings, empty | "Add example routine" is rarely used; make it help or a note, or a separate demo feature | Revisit | I52, I53 |
+| 11 Picker while waiting | Fine | Agreed | I40 |
+
+### Verification
+
+User, 2026-12-01: verified I36 with the walkthrough outcome above. The overall experience, the behavior table, and the relaunch rules are the baseline for later phases; screens marked Revisit are redesigned in their phases, each of which starts with a design review.
+
+Codex re-review of the follow-up, posted 2026-12-01: the earlier findings are addressed, with no new blocking findings, and the design is accepted as the first-iteration baseline. The walkthrough changes came after that re-review and are documentation only.
+
+Remaining limitations: nothing is built, so no behavior is verified; seven screens await redesign; the mockups show only the light theme at the default text size; locked or background guidance stays unknown until I43.

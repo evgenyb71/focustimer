@@ -26,6 +26,8 @@ The phase is `$ARGUMENTS` if given, otherwise the first row in "Next phases". If
 
 Call `AskUserQuestion` with only what the documents leave open: scope, design decisions, and which checks the user will run. Put the recommended option first and state the exit check. Nothing is written until the user answers.
 
+If the phase builds or changes a screen or flow, the spec's Plan starts with a design review: go through the affected screens in `specs/ios/design/` with the user and record each as approved, updated, or redesigned before implementing. A screen marked Revisit must be redesigned; a screen with no design gets one first.
+
 ## 3. Branch and spec
 
 Run `git switch -c feat/Ixx-short-name`, then write `specs/ios/phases/Ixx-short-name.md`, about one page, with these sections:
