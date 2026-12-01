@@ -44,7 +44,7 @@ The user's example items, spelling corrected:
 
 - **Step:** one activity, such as a stretch or a rest, with a name the user writes.
 - **Routine:** a named, ordered list of steps.
-- **Repetition:** one of several equal parts of a step. **Hold:** the seconds a position is kept in each repetition.
+- **Repetition:** one of several equal, timed parts of a step. **Wait after each:** a timed wait after every repetition, the last one included. (I36 used "hold" for a repetition's time; I37 calls it the step's duration.)
 - **Guided Break:** a Break that follows a routine. **Plain Break:** today's Break.
 - **Timer pause:** the user's Pause action stops the countdown; Resume creates a new deadline from the remaining time, as it does today.
 - **Between-repetition pause:** a timed gap inside a routine, which uses Break time while the timer is running. Gaps between sides or before steps, if supported, also use Break time; their rules are left for design.
@@ -58,8 +58,8 @@ The user's answers so far, as the starting point for design. The phase that desi
 - **Optional:** Break can be guided or plain. Focus does not change.
 - **Explicit start:** a guided Break, like a plain one, starts only on the user's action.
 - **Routines:** several from the first version, each with a name.
-- **Step names:** written by the user; the user marked this as important.
-- **Step capabilities:** all four below are wanted in the first version. The table describes what users can express, not the editor layout or data model.
+- **Step names:** written by the user; the user marked this as important. Since I37 a name is optional: the user names a step when it makes sense.
+- **Step capabilities:** the four below were the starting point. [I37](phases/I37-step-timing-design.md) replaced them with one step form; see [Agreed step timing](#agreed-step-timing-i37). The table is kept for the record.
 - **Advance:** every step is timed and the next one starts by itself. The user can pause, skip, and go back. On 2026-12-01 the user said Back and Skip are probably not needed; I39 decides.
 - **Length:** Break keeps its fixed duration. Spare time after the routine is rest. A routine longer than the Break cannot be started.
 - **Guidance:** on screen with the screen kept awake, sounds and vibration, spoken instructions, and guidance while the phone is locked or another app is open. All four are wanted. Their controls, cue behavior, and technical approach are left for design; locked/background guidance also needs feasibility evidence.
@@ -88,11 +88,22 @@ Agreed with the user on 2026-12-01 as the overall experience; later phases refin
 - **Guidance and rest:** the guidance screen shows the current step and the Break's time left, with Pause, and keeps the screen awake; after the routine, the Break continues as rest, shown simply, close to today's countdown. Completion is unchanged. The I36 step and rest screens were judged too complicated and are redesigned in I39 and I40.
 - **Extras:** an exercise library of short Break exercises, example or demo routines (offered as help, not a main action), user-picked images, and sharing routines as files, as later phases (I49, I53, I50, I51); video later still.
 
+### Agreed step timing (I37)
+
+Agreed with the user on 2026-12-01; I54 builds it and I38 designs the editor.
+
+- **One step form:** an optional name or description, a duration, a repeat count, and a wait after each repetition. Repeat starts at Once, which makes a plain timed step such as "Relax", 30 s; Wait after each appears only from 2 repetitions.
+- **Length:** repeat × (duration + wait after each): N repetitions have N waits, so totals are round and easy to predict. Every repetition is timed, so nothing in a routine is untimed. The user's example routine (neck 10 × 5 s with a 2 s wait, shoulders 10 × 3 s, left hand 10 × 5 s with a 2 s wait, relax 30 s) takes 3:20 and fits a 5- or 15-minute Break.
+- **No both sides:** left and right are two steps; Duplicate makes the second.
+- **Bounds:** whole seconds; every duration 1 s to 60 min, wait after each 0 s to 60 min, repeat 1 to 100, name up to 200 characters. Empty fields show examples as placeholders. The Break, not the field limits, keeps routines short.
+- **Get-ready time:** none built in; a step such as "Get ready", 5 s, does it.
+- **Extensible:** one place owns a step's rules, and steps become timed segments that totals, guidance, and cues read. A second kind of step would add a type choice when adding (a menu, kept as a set-aside design) and a migration, without changing those.
+
 ### Design still to do
 
-The [design topics by phase](roadmap.md#design-topics-by-phase) cover step fields and timing, editing, skip/back, recovery, cues, and locked/background behavior; selection and Settings were settled in I36. **User direction** above is where design starts; every other topic is open unless the current invariants govern it. Earlier agent suggestions are options to consider, not approved requirements.
+The [design topics by phase](roadmap.md#design-topics-by-phase) cover editing, skip/back, recovery, cues, and locked/background behavior; selection and Settings were settled in I36, and step fields and timing in I37 ([above](#agreed-step-timing-i37)). **User direction** above is where design starts; every other topic is open unless the current invariants govern it. Earlier agent suggestions are options to consider, not approved requirements.
 
-In particular, the roadmap does not yet choose how combined timing fields work, whether both sides is a step kind or an option, how rounds work, what Skip and Back do to the remaining time, or whether edits affect a running routine. It also does not select APIs for sounds, speech, or locked/background guidance.
+Still open: whether Back and Skip exist and what they do to the remaining time (I39), whether a run keeps its own copy of the routine (decided before I54 stores anything), whether a routine can repeat to fill the Break, and the redesigns marked Revisit in the design folder. It also does not select APIs for sounds, speech, or locked/background guidance.
 
 ### Boundaries for the design
 

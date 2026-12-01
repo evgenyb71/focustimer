@@ -24,6 +24,7 @@ TEXT, SECONDARY, MESSAGE = "#000000", "#4C4742", "#1F544F"
 FOCUS, BREAK, AMBER = "#1F635E", "#3B6336", "#94520A"
 # Mockup-only colours: sheets, steppers, switches, destructive text.
 SHEET, CONTROL, CONTROL_OFF, DESTRUCTIVE = "#F6EFE5", "#EFE6DA", "#DDD3C6", "#A3231F"
+PLACEHOLDER = "#9A918A"   # placeholder text in empty fields
 FONT = "-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif"
 ROUNDED = "'SF Pro Rounded', -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif"
 
@@ -384,6 +385,68 @@ def routine_too_long(p):
     p.button(474, "Start Plain Break", AMBER)
 
 
+def step_form(p, title, name_lines, fields, length, placeholder_name=False):
+    """The I37 step editor sketch: one form. Repeat at Once hides Wait after each."""
+    sheet(p, title, action=None, center=True)
+    p.text(24, 100, "Cancel", size=17, fill=FOCUS)
+    p.text(PW - 24, 100, "Save", size=17, weight=700, fill=FOCUS, anchor="end")
+    p.caps(32, 140, "Name or description (optional)")
+    p.group(150, 24 + 22 * len(name_lines))
+    for k, line in enumerate(name_lines):
+        p.text(32, 176 + 22 * k, line, size=16, fill=PLACEHOLDER if placeholder_name else TEXT)
+    y = 150 + 24 + 22 * len(name_lines) + 24
+    p.group(y, 54 * len(fields))
+    for i, (label, value, is_placeholder) in enumerate(fields):
+        fy = y + i * 54
+        if i:
+            p.divider(fy)
+        p.text(32, fy + 33, label, size=15)
+        p.add(f'<rect x="{PW - 126}" y="{fy + 11}" width="94" height="32" rx="10" fill="{CONTROL}"/>')
+        p.text(PW - 79, fy + 33, value, size=15, weight=400 if is_placeholder else 600,
+               fill=PLACEHOLDER if is_placeholder else TEXT, anchor="middle")
+    y += 54 * len(fields) + 20
+    p.card(y, 62, tint=(BREAK, 0.10), stroke=BREAK)
+    p.text(36, y + 37, length, size=16, weight=700, fill=BREAK if not placeholder_name else SECONDARY)
+    y += 86
+    p.text(32, y, "Duplicate step", size=16, weight=600, fill=FOCUS)
+    p.text(32, y + 34, "Delete step", size=16, weight=600, fill=DESTRUCTIVE)
+
+
+def add_step_menu(p):
+    """Choosing a type when adding: a menu from Add step, over the routine editor."""
+    routine_editor(p)
+    p.add(f'<rect width="{PW}" height="{PH}" fill="#000" fill-opacity="0.12"/>')
+    x, y, w = 28, 506, 286
+    items = [("Timed", "One duration, like Relax 30 s"), ("Repeat", "Timed repetitions, with a wait")]
+    p.add(f'<rect x="{x}" y="{y}" width="{w}" height="{len(items) * 60}" rx="14" fill="#FFFFFF" '
+          f'stroke="{BORDER}"/>')
+    for i, (name, detail) in enumerate(items):
+        iy = y + i * 60
+        if i:
+            p.divider(iy, x=x + 12, w=w - 24)
+        p.text(x + 18, iy + 26, name, size=16, weight=600)
+        p.text(x + 18, iy + 46, detail, size=13, fill=SECONDARY)
+        if name == "Timed":
+            p.add(f'<circle cx="{x + w - 30}" cy="{iy + 30}" r="10" fill="none" stroke="{BREAK}" stroke-width="2"/>'
+                  f'<path d="M{x + w - 30} {iy + 24} L{x + w - 30} {iy + 30} L{x + w - 26} {iy + 33}" stroke="{BREAK}" '
+                  f'stroke-width="2" fill="none" stroke-linecap="round"/>')
+        else:
+            p.add(f'<path d="M{x + w - 40} {iy + 27} a10 10 0 0 1 18 -3 m0 -5 v5 h-5 M{x + w - 20} {iy + 33} '
+                  f'a10 10 0 0 1 -18 3 m0 5 v-5 h5" fill="none" stroke="{BREAK}" stroke-width="2" '
+                  f'stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def step_editor_repeat(p):
+    step_form(p, "Step", ["Stretch your neck, move it back to", "the max and hold"],
+              [("Duration", "5 s", False), ("Repeat", "10 ×", False), ("Wait after each", "2 s", False)],
+              "Step length 1:10")
+
+
+def step_editor_new(p):
+    step_form(p, "New step", ["Relax"], [("Duration", "30 s", True), ("Repeat", "Once", False)],
+              "Step length appears when filled in", placeholder_name=True)
+
+
 # Stable ID (file name) → caption, drawing function, and annotations. Annotations are design notes drawn
 # below the phone, never app text. Numbers match the screen catalogue in specs/ios/design/ and are never reused.
 SCREENS = {
@@ -408,6 +471,12 @@ SCREENS = {
                           ["Alternative state of screen 3."]),
     "11-picker-while-waiting": ("11 · Picker while waiting", picker_while_waiting,
                                 ["Choose only: no Manage routines", "or Create a routine until the cycle ends."]),
+    "12-step-editor-proposed": ("12 · Step editor (proposed)", step_editor_repeat,
+                                ["One form for every step.", "10 × (5 s + 2 s wait) = 1:10."]),
+    "13-new-timed-step-proposed": ("13 · New step (proposed)", step_editor_new,
+                                   ["Grey text is placeholder. Repeat starts at", "Once; Wait after each appears from 2."]),
+    "14-add-step-menu-proposed": ("14 · Add step menu (later)", add_step_menu,
+                                  ["Set aside: only when a second kind", "of step is needed."]),
 }
 
 BOARDS = {
@@ -416,6 +485,8 @@ BOARDS = {
     "overview-manage": ("Managing routines", ["03-settings-routines", "10-settings-empty", "04-routine-editor",
                                               "05-step-editor"]),
     "overview-follow": ("Following a routine", ["07-step-running", "08-rest", "09-routine-too-long"]),
+    "overview-steps": ("Step editor (proposed in I37)", ["12-step-editor-proposed", "13-new-timed-step-proposed",
+                                                         "14-add-step-menu-proposed"]),
 }
 
 NOTE_LINE = 20

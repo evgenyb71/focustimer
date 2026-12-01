@@ -1,10 +1,10 @@
 # Guided Break screens
 
-Eleven planned screens from [I36](../phases/I36-guided-break-design.md). **None is built**, and several are marked Revisit after the user's walkthrough: their phase redesigns them before building. Every phase that builds a screen reviews its design with the user first ([rule](README.md#design-review-before-building)). Each screen has its own status line; the [catalogue](README.md#screen-catalogue) lists the same values. Wording, layout, and controls are refined by the phase that builds each screen, and the decisions behind them are in the I36 spec.
+Planned screens from [I36](../phases/I36-guided-break-design.md) (1 to 11) and [I37](../phases/I37-step-timing-design.md) (12 to 14). **None is built**, and several are marked Revisit after the user's walkthrough: their phase redesigns them before building. Every phase that builds a screen reviews its design with the user first ([rule](README.md#design-review-before-building)). Each screen has its own status line; the [catalogue](README.md#screen-catalogue) lists the same values. Wording, layout, and controls are refined by the phase that builds each screen, and the decisions behind them are in the I36 spec.
 
 The example throughout: Focus 45 min, Break 15 min, and the routine "Desk stretches" with four steps taking 2 min 40 s (the shoulder repetitions at 3 s, an illustration only), which leaves 12 min 20 s of rest. Times on different screens are consistent with one Break deadline.
 
-Overview boards: [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg).
+Overview boards: [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg), [step editor](mockups/guided-break/overview-steps.svg).
 
 ## Flow
 
@@ -148,7 +148,7 @@ Annotation: Share routine arrives with I51.
 
 ### 5. Step editor
 
-**ID** `guided-break/05-step-editor` · **Status** Revisit: I37 and I38 design step timing first · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I38 · **Superseded by** none
+**ID** `guided-break/05-step-editor` · **Status** Superseded by screens 12 and 13 (I37) · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** none · **Superseded by** [12](#12-step-editor-proposed) and [13](#13-new-step-proposed)
 
 Walkthrough note (2026-12-01): this does not work. Counted repetitions have no known duration (the user counts and the timer only clicks), and holds are timed separately. I37 designs step timing with the user before any model, and I38 redraws the editor.
 
@@ -347,3 +347,87 @@ Opened by Change on "Focus complete". Annotation: choose only. Manage routines a
 </details>
 
 ![Screen 11 mockup](mockups/guided-break/11-picker-while-waiting.svg)
+
+### 12. Step editor (proposed)
+
+**ID** `guided-break/12-step-editor-proposed` · **Status** Agreed; I38 designs the real editor from it · **Decided in** [I37](../phases/I37-step-timing-design.md) · **Builds it** I38 · **Superseded by** none
+
+One form for every step, from the user's direction in I37: an optional name or description, a duration, a repeat count, and a wait after each repetition, which shows only when Repeat is 2 or more. Add step opens this form directly. It replaces screen 5; I38 designs the real editor from it. Annotation: 10 × (5 s + 2 s wait) is 1:10; N repetitions have N waits.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Cancel          Step           Save │
+├─────────────────────────────────────┤
+│ NAME OR DESCRIPTION (OPTIONAL)      │
+│ Stretch your neck, move it back to  │
+│ the max and hold                    │
+├─────────────────────────────────────┤
+│ Duration                    [ 5 s ] │
+│ Repeat                      [ 10 ×] │
+│ Wait after each             [ 2 s ] │
+├─────────────────────────────────────┤
+│ Step length 1:10                    │
+├─────────────────────────────────────┤
+│ Duplicate step                      │
+│ Delete step                         │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 12 mockup](mockups/guided-break/12-step-editor-proposed.svg)
+
+### 13. New step (proposed)
+
+**ID** `guided-break/13-new-timed-step-proposed` · **Status** Agreed; I38 designs the real editor from it · **Decided in** [I37](../phases/I37-step-timing-design.md) · **Builds it** I38 · **Superseded by** none
+
+A new step: examples show as placeholder text (grey), not values. Repeat starts at Once, so Wait after each is hidden and the step is a plain timed step until the user raises the count. Annotation: placeholders in the wireframe are in angle brackets. The ID predates the single form; at Once a new step is the timed step the ID names.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Cancel        New step         Save │
+├─────────────────────────────────────┤
+│ NAME OR DESCRIPTION (OPTIONAL)      │
+│ <Relax>                             │
+├─────────────────────────────────────┤
+│ Duration                   [ <30 s>]│
+│ Repeat                     [ Once ] │
+├─────────────────────────────────────┤
+│ Step length appears when filled in  │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 13 mockup](mockups/guided-break/13-new-timed-step-proposed.svg)
+
+### 14. Add step menu (for later)
+
+**ID** `guided-break/14-add-step-menu-proposed` · **Status** Proposed, set aside until a second kind of step is needed · **Decided in** [I37](../phases/I37-step-timing-design.md) · **Builds it** not scheduled · **Superseded by** none
+
+Choosing a kind when adding a step, for the day a second, different kind of step exists: Add step opens a menu of kinds, each with a symbol and a one-line description. Not part of the first version, where Add step opens screen 12 directly. Annotation: the routine editor behind it is screen 4 as agreed in I36, whose step lengths predate the I37 rules.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ STEPS                               │
+│ ≡ Stretch your neck   10 × 5 s  1:10│
+│ ≡ Relax               30 s      0:30│
+│ + Add step                          │
+│   ┌─────────────────────────────┐   │
+│   │ Timed                    ◷  │   │
+│   │ One duration                │   │
+│   │ Repeat                   ⟳  │   │
+│   │ Repetitions, with a wait    │   │
+│   └─────────────────────────────┘   │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 14 mockup](mockups/guided-break/14-add-step-menu-proposed.svg)

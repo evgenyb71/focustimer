@@ -4,7 +4,7 @@ One place for how FocusTimer looks and is meant to look: screenshots of the buil
 
 - [Built app screens](built-app.md): screenshots of today's app in light and dark and at the largest text size, captured by [capture-design-screens.sh](../../../scripts/capture-design-screens.sh).
 - [Visual language](visual-language.md): colours, type, components, and accessibility rules of the built app.
-- [Guided Break screens](guided-break.md): the flow and eleven screens from [I36](../phases/I36-guided-break-design.md), each with a mockup and a text wireframe.
+- [Guided Break screens](guided-break.md): the flow and the planned screens from [I36](../phases/I36-guided-break-design.md), each with a mockup and a text wireframe.
 - [mockups/](mockups/): the SVG files, one per screen plus overview boards, drawn by [make-design-mockups.py](../../../scripts/make-design-mockups.py).
 
 ## Status
@@ -37,13 +37,16 @@ Each screen has a stable ID, `<area>/<NN-name>`, such as `guided-break/07-step-r
 | [guided-break/02-routine-picker](mockups/guided-break/02-routine-picker.svg) | Break routine picker | Revisit: I52 redesigns | [I36](../phases/I36-guided-break-design.md) | I40 |
 | [guided-break/03-settings-routines](mockups/guided-break/03-settings-routines.svg) | Settings with routines | Revisit: I52 redesigns | [I36](../phases/I36-guided-break-design.md) | I38 |
 | [guided-break/04-routine-editor](mockups/guided-break/04-routine-editor.svg) | Routine editor | Agreed; reviewed again in I38 | [I36](../phases/I36-guided-break-design.md) | I38 |
-| [guided-break/05-step-editor](mockups/guided-break/05-step-editor.svg) | Step editor (fields illustrative) | Revisit: I37 and I38 design step timing first | [I36](../phases/I36-guided-break-design.md) | I38 |
+| [guided-break/05-step-editor](mockups/guided-break/05-step-editor.svg) | Step editor (fields illustrative) | Superseded by guided-break/12 and 13 (I37) | [I36](../phases/I36-guided-break-design.md) | None |
 | [guided-break/06-focus-complete-guided](mockups/guided-break/06-focus-complete-guided.svg) | Focus complete, guided Break next | Agreed | [I36](../phases/I36-guided-break-design.md) | I40 |
 | [guided-break/07-step-running](mockups/guided-break/07-step-running.svg) | Guided Break, a step running | Revisit: I39 and I40 redesign, likely without Back and Skip | [I36](../phases/I36-guided-break-design.md) | I40 |
 | [guided-break/08-rest](mockups/guided-break/08-rest.svg) | Rest after the routine | Revisit: I40 simplifies | [I36](../phases/I36-guided-break-design.md) | I40 |
 | [guided-break/09-routine-too-long](mockups/guided-break/09-routine-too-long.svg) | Routine longer than the Break | Agreed; I40 reviews whether it is needed | [I36](../phases/I36-guided-break-design.md) | I40 |
 | [guided-break/10-settings-empty](mockups/guided-break/10-settings-empty.svg) | Settings, no routines yet | Revisit: I52 redesigns; example feature in I53 | [I36](../phases/I36-guided-break-design.md) | I38 |
 | [guided-break/11-picker-while-waiting](mockups/guided-break/11-picker-while-waiting.svg) | Picker while waiting for Break | Agreed | [I36](../phases/I36-guided-break-design.md) | I40 |
+| [guided-break/12-step-editor-proposed](mockups/guided-break/12-step-editor-proposed.svg) | Step editor, one form | Agreed | [I37](../phases/I37-step-timing-design.md) | I38 |
+| [guided-break/13-new-timed-step-proposed](mockups/guided-break/13-new-timed-step-proposed.svg) | New step, placeholders | Agreed | [I37](../phases/I37-step-timing-design.md) | I38 |
+| [guided-break/14-add-step-menu-proposed](mockups/guided-break/14-add-step-menu-proposed.svg) | Add step menu of kinds | Proposed, set aside until a second kind of step | [I37](../phases/I37-step-timing-design.md) | Not scheduled |
 
 The current screens (idle, Focus and Break running, paused, Focus complete, Cycle complete) are Built and have no mockups: see the [built app screens](built-app.md).
 
