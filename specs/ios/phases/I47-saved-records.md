@@ -41,7 +41,7 @@ Tick an item only when it is done.
 - [x] User: run Cmd+U and the relaunch set; record in Results as user-reported.
 - [x] Update the [tech stack](../tech-stack.md) source map and design notes. The [mission](../mission.md) changes only if behavior does.
 - [x] Set `Status: verified` and move the roadmap row to Completed.
-- [ ] Open the PR; fix correctness findings from the Codex review and rerun the affected checks.
+- [x] Open the PR; fix correctness findings from the Codex review and rerun the affected checks.
 
 ## Checks
 
@@ -74,3 +74,7 @@ Implementation notes: launch decodes each record once; `TimerStore` keeps `curre
 User-reported, 2026-12-01, on the user's simulator with `scripts/debug-minute.sh 10`: all six checks passed, including Cmd+U (all unit tests). For check 5 the user confirmed the app was idle ("Ready") after relaunch, the expected launch reset. The device, OS version, and test count were not stated.
 
 Remaining limitations: a physical device; data saved by older app versions on a device, covered only by seeded-record tests.
+
+### Review
+
+Codex review of the PR, posted 2026-12-01: no actionable correctness findings, approved for merge. It confirmed the extraction keeps the keys, encoded format, schema version, migrations, and write order, and that `TimerStore` keeps the timer decisions. Codex ran `scripts/test.sh` itself (276 passed) and `git diff --check`. No code changed, so no checks were rerun.
