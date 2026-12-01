@@ -1,0 +1,80 @@
+# iOS design
+
+One place for how FocusTimer looks and is meant to look: screenshots of the built app, mockups of planned screens with their text wireframes, and the visual language. Phase specs keep the decisions and evidence; this folder keeps the pictures, so a later phase can find every screen without reading old specs.
+
+- [Built app screens](built-app.md): screenshots of today's app in light and dark and at the largest text size, captured by [capture-design-screens.sh](../../../scripts/capture-design-screens.sh).
+- [Visual language](visual-language.md): colours, type, components, and accessibility rules of the built app.
+- [Guided Break screens](guided-break.md): the flow and eleven screens from [I36](../phases/I36-guided-break-design.md), each with a mockup and a text wireframe.
+- [mockups/](mockups/): the SVG files, one per screen plus overview boards, drawn by [make-design-mockups.py](../../../scripts/make-design-mockups.py).
+
+## Status
+
+Every screen has one status, shown on its own entry in the screen document and in the catalogue below; the two must match. A screen document can hold screens in different states, for example editor screens built by I38 while guidance screens wait for I40.
+
+| Status | Meaning |
+| --- | --- |
+| Proposed | Drafted for review; not agreed |
+| Agreed | The user approved it in a phase spec; not built |
+| Revisit | Agreed in direction, but the user asked for a redesign; the phase named redesigns it, with the user, before building it |
+| Built | In the app, in a verified phase; the app is now the reference and the mockup is history |
+| Superseded | Replaced by a later design; kept for the record, with a link to its replacement |
+
+A mockup is never evidence of behavior. Built screens are checked in the app, and the phase spec records that check.
+
+## Design review before building
+
+Every phase that builds or changes a screen or flow starts by reviewing its designs here with the user, before any code. For each screen it records one outcome in its phase spec: approved as drawn, updated (redraw and note what changed), or redesigned (new design agreed first). A screen with status Revisit can only be redesigned. A screen with no design yet gets one, agreed with the user, first. After the review, update the screen's status and its entry here.
+
+## Screen IDs
+
+Each screen has a stable ID, `<area>/<NN-name>`, such as `guided-break/07-step-running`. It is the mockup's file name without `.svg`, the key in the script's `SCREENS`, and the anchor phase specs and reviews use to refer to a screen. Numbers are never reused, and an ID keeps its meaning: a different screen gets a new number.
+
+## Screen catalogue
+
+| ID | Screen | Status | Decided in | Builds it |
+| --- | --- | --- | --- | --- |
+| [guided-break/01-main-routine-chosen](mockups/guided-break/01-main-routine-chosen.svg) | Main screen, routine chosen | Revisit: I52 redesigns | [I36](../phases/I36-guided-break-design.md) | I38, I40 |
+| [guided-break/02-routine-picker](mockups/guided-break/02-routine-picker.svg) | Break routine picker | Revisit: I52 redesigns | [I36](../phases/I36-guided-break-design.md) | I40 |
+| [guided-break/03-settings-routines](mockups/guided-break/03-settings-routines.svg) | Settings with routines | Revisit: I52 redesigns | [I36](../phases/I36-guided-break-design.md) | I38 |
+| [guided-break/04-routine-editor](mockups/guided-break/04-routine-editor.svg) | Routine editor | Agreed; reviewed again in I38 | [I36](../phases/I36-guided-break-design.md) | I38 |
+| [guided-break/05-step-editor](mockups/guided-break/05-step-editor.svg) | Step editor (fields illustrative) | Revisit: I37 and I38 design step timing first | [I36](../phases/I36-guided-break-design.md) | I38 |
+| [guided-break/06-focus-complete-guided](mockups/guided-break/06-focus-complete-guided.svg) | Focus complete, guided Break next | Agreed | [I36](../phases/I36-guided-break-design.md) | I40 |
+| [guided-break/07-step-running](mockups/guided-break/07-step-running.svg) | Guided Break, a step running | Revisit: I39 and I40 redesign, likely without Back and Skip | [I36](../phases/I36-guided-break-design.md) | I40 |
+| [guided-break/08-rest](mockups/guided-break/08-rest.svg) | Rest after the routine | Revisit: I40 simplifies | [I36](../phases/I36-guided-break-design.md) | I40 |
+| [guided-break/09-routine-too-long](mockups/guided-break/09-routine-too-long.svg) | Routine longer than the Break | Agreed; I40 reviews whether it is needed | [I36](../phases/I36-guided-break-design.md) | I40 |
+| [guided-break/10-settings-empty](mockups/guided-break/10-settings-empty.svg) | Settings, no routines yet | Revisit: I52 redesigns; example feature in I53 | [I36](../phases/I36-guided-break-design.md) | I38 |
+| [guided-break/11-picker-while-waiting](mockups/guided-break/11-picker-while-waiting.svg) | Picker while waiting for Break | Agreed | [I36](../phases/I36-guided-break-design.md) | I40 |
+
+The current screens (idle, Focus and Break running, paused, Focus complete, Cycle complete) are Built and have no mockups: see the [built app screens](built-app.md).
+
+## Working with this folder
+
+- **Changing a screen:** edit its drawing function in the script and its text wireframe together, regenerate, and record the decision in the current phase spec. Change the status if the change is agreed or built.
+- **Adding a screen:** add a drawing function and a `SCREENS` entry in the script, an entry with its status line in the screen document, and a catalogue row here. Number screens in order within their area.
+- **Annotations** (phase IDs, notes on rules, "illustrative") go in the `SCREENS` notes, drawn below the phone, and in the screen entry's text. Only text the app would show goes inside the phone. Alternative states, such as an empty list, get their own screen.
+- **A new area** (for example Stage 3's Live Activity) gets its own screen document and its own folder under `mockups/`.
+- **When a screen is built,** mark it Built here and in its entry, name the phase that built it and the design it implemented (its ID and the phase that agreed it), and recapture the [built app screens](built-app.md#refreshing) with it added. Keep the mockup.
+
+## Revisions
+
+Edits that keep what was agreed (wording, spacing, fixing an example) overwrite the drawing; Git history keeps the earlier one.
+
+When a later phase replaces an agreed design, keep the old one referable:
+
+1. Before regenerating, copy the old SVG to a versioned name, `NN-name.<phase that agreed it>.svg` (for example `07-step-running.I36.svg`). The script never writes versioned names, so the copy stays.
+2. Add a catalogue row for the versioned file with status "Superseded by" the current ID, and set the same on a versioned entry in the screen document.
+3. Record in the new phase spec which version it replaced and why.
+
+The unversioned ID always shows the current design, so current links stay short.
+
+From the repository root, regenerate every mockup (needs only Python 3), or recapture the screenshots (builds the app; use a simulator you are not using):
+
+```sh
+python3 scripts/make-design-mockups.py
+```
+
+```sh
+scripts/capture-design-screens.sh
+```
+
+Check the result by opening the files, for example in Xcode, Safari, or on GitHub, and with `git diff`.

@@ -28,7 +28,7 @@ Under `ios/FocusTimer/`:
 - `FocusTimerUITests/AccessibilityAuditTests.swift`: Apple's accessibility audit on idle, Focus running, paused, waiting for Break, and Cycle complete, at the default and largest text size. Each screen is reached by seeding `config`, `state`, and `schemaVersion` through launch arguments for that launch; the app has no test code.
 - `FocusTimerTests/`: one `*Tests.swift` file per suite; `TestDoubles.swift` has the fake clock, in-memory store, recording notification scheduler, and test arguments shared across suites.
 
-`scripts/test.sh` runs the unit tests and checks the executed count; `scripts/test.sh --ui` runs the UI tests the same way. `scripts/make-app-icon.swift` redraws the three icon PNGs with CoreGraphics (`swift scripts/make-app-icon.swift`); it is not part of the build. `scripts/debug-minute.sh` sets the Debug-only short minute on a simulator, or sets it back to 60 with `off`.
+`scripts/test.sh` runs the unit tests and checks the executed count; `scripts/test.sh --ui` runs the UI tests the same way. `scripts/make-app-icon.swift` redraws the three icon PNGs with CoreGraphics (`swift scripts/make-app-icon.swift`); it is not part of the build. `scripts/make-design-mockups.py` draws the SVG mockups in [specs/ios/design/](design/README.md) (`python3 scripts/make-design-mockups.py`, standard library only); it is not part of the build either. `scripts/capture-design-screens.sh` builds the app and captures the screenshots in the same folder on a simulator. `scripts/debug-minute.sh` sets the Debug-only short minute on a simulator, or sets it back to 60 with `off`.
 
 ## Design notes
 
