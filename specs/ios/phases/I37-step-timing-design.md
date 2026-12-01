@@ -55,7 +55,7 @@ Tick an item only when it is done.
 - [x] Check links and `git diff --check`; record in Results.
 - [x] User: walk the four example steps through a 5- and a 15-minute Break; record in Results as user-reported.
 - [x] Set `Status: verified` and move the roadmap row to Completed.
-- [ ] Open the PR; fix correctness findings from the Codex review and rerun the affected checks.
+- [x] Open the PR; fix correctness findings from the Codex review and rerun the affected checks.
 
 ## Checks
 
@@ -151,7 +151,7 @@ Simple now, without closing the door:
 1. **One place owns a step's rules:** its fields, bounds, length, validity, and row text. Nothing else in the app calculates step time.
 2. **Steps turn into timed segments** ("Repetition 3 of 10", "Wait", or the whole duration), each with a length. The routine total, the fits-the-Break check, guidance (I40), and cues (I41, I42) read segments, not step fields. This is what guidance needs anyway, so it is not extra work.
 3. **When a second, different kind of step is needed,** add a type choice (the Add step menu, screen 14, kept as Proposed for that day), a type tag in saved data with a migration that marks existing steps as the current kind, and the new kind's fields and segments. Totals, guidance, and cues stay unchanged.
-4. **Saved data from a newer version** that this version cannot read makes its routine unusable rather than breaking the timer, as damaged data does today.
+4. **Routine data this version cannot read,** such as a kind of step from a newer version, or damaged data, makes only that routine unusable rather than breaking the timer. This is separate from an unsupported overall `schemaVersion`, which keeps today's policy (defaults in memory, nothing written at launch, claimed on the first save) unless the user agrees a change; I54 keeps the two apart.
 
 Recommendation: adopt this as the rule I54 builds to.
 
@@ -202,3 +202,13 @@ User-reported, 2026-12-01: review round 1 accepted every recommendation after tw
 User-reported, 2026-12-01: walked the four example steps through a 15-, 5-, and 3-minute Break; during it the user changed the wait rule to N waits for N repetitions (round 2), and after the update confirmed every result as expected: neck and left hand 1:10 each, shoulders 0:30, relax 0:30, total 3:20; 11:40 and 1:40 of rest in a 15- and 5-minute Break; 20 s too long for a 3-minute Break.
 
 Remaining limitations: nothing is built, so no behavior is verified; the editor screens are sketches for I38's design review.
+
+### Review
+
+Codex review of the PR, posted 2026-12-01: the design is sound and the arithmetic consistent (70 + 30 + 70 + 30 = 200 s). One finding, fixed:
+
+- **[P2] Planning documents still described two step types.** The roadmap's I37 and I54 design topics still spoke of a first and second type and left settled topics open, the mission's "Design still to do" still called combined timing and both sides undecided, and the I38 row still pointed at screen 05. All three now state the final one-form rules and list only genuinely open decisions; I38 points at screens 12 and 13.
+
+Its three non-blocking handoff notes were recorded for I54: in the roadmap's I54 topic and row, and in topic 4 above. They cover keeping an unsupported overall `schemaVersion` (today's policy) apart from an unusable routine, making the Once rule explicit for saved data along with boundary tests, and agreeing the per-run routine copy before I54 stores anything.
+
+Agent-run after the fix, 2026-12-01: every relative link and heading anchor in the changed Markdown resolves, and `git diff --check` is clean. No mockups changed.

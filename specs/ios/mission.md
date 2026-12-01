@@ -101,9 +101,9 @@ Agreed with the user on 2026-12-01; I54 builds it and I38 designs the editor.
 
 ### Design still to do
 
-The [design topics by phase](roadmap.md#design-topics-by-phase) cover step fields and timing, editing, skip/back, recovery, cues, and locked/background behavior; selection and Settings were settled in I36. **User direction** above is where design starts; every other topic is open unless the current invariants govern it. Earlier agent suggestions are options to consider, not approved requirements.
+The [design topics by phase](roadmap.md#design-topics-by-phase) cover editing, skip/back, recovery, cues, and locked/background behavior; selection and Settings were settled in I36, and step fields and timing in I37 ([above](#agreed-step-timing-i37)). **User direction** above is where design starts; every other topic is open unless the current invariants govern it. Earlier agent suggestions are options to consider, not approved requirements.
 
-In particular, the roadmap does not yet choose how combined timing fields work, whether both sides is a step kind or an option, how rounds work, what Skip and Back do to the remaining time, or whether edits affect a running routine. It also does not select APIs for sounds, speech, or locked/background guidance.
+Still open: whether Back and Skip exist and what they do to the remaining time (I39), whether a run keeps its own copy of the routine (decided before I54 stores anything), whether a routine can repeat to fill the Break, and the redesigns marked Revisit in the design folder. It also does not select APIs for sounds, speech, or locked/background guidance.
 
 ### Boundaries for the design
 
