@@ -18,10 +18,15 @@ nonisolated struct Routine: Codable, Equatable, Identifiable {
         }
     }
 
-    /// The routine's length; nil if a step is invalid.
+    /// The routine's length, always worked out from its steps and never saved; nil if a step is invalid.
+    /// Each step's own length comes from its segments, so the routine needs no flattened list.
     var totalSeconds: Int? {
-        guard steps.allSatisfy(\.isValid) else { return nil }
-        return segments.reduce(0) { $0 + $1.segment.seconds }
+        var total = 0
+        for step in steps {
+            guard let length = step.lengthSeconds else { return nil }
+            total += length
+        }
+        return total
     }
 
     /// Why a routine cannot run.
@@ -38,10 +43,13 @@ nonisolated struct Routine: Codable, Equatable, Identifiable {
     /// Why this routine cannot run in a Break of `breakSeconds`, or nil if it can. An exact fit can run.
     func unavailability(inBreakOf breakSeconds: Int) -> Unavailability? {
         guard !steps.isEmpty else { return .noSteps }
-        if let index = steps.firstIndex(where: { !$0.isValid }), let problem = steps[index].problem {
-            return .invalidStep(index: index, problem: problem)
+        var total = 0
+        for (index, step) in steps.enumerated() {
+            guard let length = step.lengthSeconds else {
+                return .invalidStep(index: index, problem: step.problem ?? .durationOutOfRange)
+            }
+            total += length
         }
-        let total = totalSeconds ?? 0
         return total > breakSeconds ? .longerThanBreak(bySeconds: total - breakSeconds) : nil
     }
 }

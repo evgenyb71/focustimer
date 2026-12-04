@@ -49,7 +49,7 @@ Tick an item only when it is done.
 - [x] User: run Cmd+U and the upgrade relaunch; record in Results as user-reported.
 - [x] Update the [tech stack](../tech-stack.md) source map and saved-format notes, and the [mission](../mission.md) only if built behavior changes.
 - [x] Set `Status: verified` and move the roadmap row to Completed.
-- [ ] Open the PR; fix correctness findings from the Codex review and rerun the affected checks.
+- [x] Open the PR; fix correctness findings from the Codex review and rerun the affected checks.
 
 ## Checks
 
@@ -99,3 +99,18 @@ Implementation notes:
 - The mission is unchanged, because no behavior the user can see changed.
 
 Remaining limitations: an upgrade over a running or paused cycle saved by `main` is covered only by the seeded-record tests, because checks 2 and 3 were skipped. A physical device is untested. No screen uses routines yet, so how they are shown and run is unverified.
+
+### Review
+
+Codex review of the PR, posted 2026-12-04: no blocking correctness findings; approved for merge. Codex ran `scripts/test.sh` (317 passed) and `scripts/test.sh --ui` (2 passed), and checked the Markdown links and `git diff --check`.
+
+One optional efficiency note was taken: `Routine.unavailability` validated the steps twice and built the whole routine's segment list only to add it up. Now the total and the fit check go through the steps once and add each step's `lengthSeconds`, which still comes from that step's segments, so `RoutineStep` stays the one owner of the rules. The routine total is still worked out every time it is read and is never saved, so a damaged record cannot leave a wrong total behind (the user's question in review).
+
+Agent-run after the change, 2026-12-04, `scripts/test.sh` on iPhone 17 Pro, iOS 26.5:
+
+```text
+FocusTimer on iPhone 17 Pro, iOS 26.5: total 317, passed 317, failed 0, skipped 0, expected failures 0
+PASSED
+```
+
+No screen changed, so the UI tests were not rerun.
