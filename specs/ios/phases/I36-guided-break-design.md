@@ -277,6 +277,8 @@ User-reported, 2026-12-01: the user walked through screens 1 to 11 with the exam
 | 10 Settings, empty | "Add example routine" is rarely used; make it help or a note, or a separate demo feature | Revisit | I52, I53 |
 | 11 Picker while waiting | Fine | Agreed | I40 |
 
+Later: [I52](I52-settings-design.md) redesigned screens 1, 2, 3, and 10 and added 15 and 16.
+
 ### Verification
 
 User, 2026-12-01: verified I36 with the walkthrough outcome above. The overall experience, the behavior table, and the relaunch rules are the baseline for later phases; screens marked Revisit are redesigned in their phases, each of which starts with a design review.

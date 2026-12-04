@@ -80,10 +80,10 @@ If the shoulder repetitions take 3 seconds each, the four example steps take 2 m
 Agreed with the user on 2026-12-01 as the overall experience; later phases refine the details with the user. Every phase that builds a screen first reviews its design with the user and approves, updates, or redesigns it.
 
 - **Scope:** routines are short and fit inside a Break, such as a few stretches and a rest. Long sessions belong in an exercise app, which FocusTimer is not; examples and library content stay short.
-- **Managing routines:** Settings, open in idle and completed only, so a routine cannot change during its own run. It becomes a general screen in which Break routine is one item, with Help, About, and later the guidance controls; in idle the header offers Settings instead of ×. I52 designs it.
-- **Choosing:** the choice of Plain Break or a routine is saved; the main screen shows the chosen routine, and shows no routine line in Plain mode. Where the choice is made is redesigned in I52. It can change in idle and completed, and while waiting for Break, not while a timer runs. While waiting, the picker is choose-only: no managing or creating routines until the cycle ends, and durations stay locked.
+- **Managing routines:** Settings, open in idle and completed only, so a routine cannot change during its own run. It becomes a general screen with the routine list, Help and About, and later the guidance controls; in idle the header offers Settings instead of ×. [I52](#agreed-settings-and-main-screen-i52) designed it.
+- **Choosing:** the choice of Plain Break or a routine is saved; the main screen shows the chosen routine, and shows no routine line in Plain mode. The choice is made in Settings or from the main screen's routine line ([I52](#agreed-settings-and-main-screen-i52)). It can change in idle and completed, and while waiting for Break, not while a timer runs. While waiting, the picker is choose-only: no managing or creating routines until the cycle ends, and durations stay locked.
 - **Starting:** "Focus complete" names the next Break, and one explicit action starts it: Start Guided Break or Start Break in the app, or the Focus alert's OK. OK starts Break only if the current choice is the one the alert named and it can run; otherwise it starts nothing and opens "Focus complete" with the reason. The [I36 behavior table](phases/I36-guided-break-design.md#behavior-table-for-starting-break) lists the cases.
-- **When a routine cannot run** (none, no steps, deleted, damaged, or longer than the Break): the picker shows why, a deleted choice returns to Plain Break, and the only start offered is Start Plain Break.
+- **When a routine cannot run** (none, no steps, deleted, damaged, or longer than the Break): the main screen and its picker show why (Settings does not check, since I52), a deleted choice returns to Plain Break, and the only start offered is Start Plain Break.
 - **Relaunch:** the launch reset stays as it is. A Focus that expired while the app was closed shows "Focus complete" once, with the routine's reason if it cannot run; a state already waiting when the app closed resets to idle, and a later OK changes nothing.
 - **Guidance and rest:** the guidance screen shows the current step and the Break's time left, with Pause, and keeps the screen awake; after the routine, the Break continues as rest, shown simply, close to today's countdown. Completion is unchanged. The I36 step and rest screens were judged too complicated and are redesigned in I39 and I40.
 - **Extras:** an exercise library of short Break exercises, example or demo routines (offered as help, not a main action), user-picked images, and sharing routines as files, as later phases (I49, I53, I50, I51); video later still.
@@ -99,11 +99,20 @@ Agreed with the user on 2026-12-01; I54 builds it and I38 designs the editor.
 - **Get-ready time:** none built in; a step such as "Get ready", 5 s, does it.
 - **Extensible:** one place owns a step's rules, and steps become timed segments that totals, guidance, and cues read. A second kind of step would add a type choice when adding (a menu, kept as a set-aside design) and a migration, without changing those.
 
+### Agreed Settings and main screen (I52)
+
+Agreed with the user on 2026-12-04; I38 builds Settings and the header, and I40 the main-screen picker. Screens are in the [design folder](design/guided-break.md).
+
+- **Header:** Settings (a gear) in idle and completed, × while a timer runs or waits for Break, never both.
+- **Settings:** one list in two sections. Routines starts with None (Plain Break), which can be chosen but not edited, then each routine, chosen with a checkmark and edited through its own control, then New Break routine. The second section holds Help and About, which [I55](roadmap.md) designs and builds. The choose and edit controls follow the current Apple Human Interface Guidelines. With no routines, Settings shows only New Break routine, Help, and About.
+- **No checks in Settings:** Settings is for designing routines. It shows each routine's steps and length but never checks it against the Break, so a routine can be designed first and the Break length set afterwards.
+- **Main screen:** no routine line in Plain mode. With a routine chosen, the Break row shows its name and length, and opens a choose-only copy of the Settings list that disables a routine that cannot run in this Break. A chosen routine that cannot run shows its reason in amber on the main screen; only a plain Break can start.
+
 ### Design still to do
 
-The [design topics by phase](roadmap.md#design-topics-by-phase) cover editing, skip/back, recovery, cues, and locked/background behavior; selection and Settings were settled in I36, and step fields and timing in I37 ([above](#agreed-step-timing-i37)). **User direction** above is where design starts; every other topic is open unless the current invariants govern it. Earlier agent suggestions are options to consider, not approved requirements.
+The [design topics by phase](roadmap.md#design-topics-by-phase) cover editing, skip/back, recovery, cues, and locked/background behavior; the overall flow was settled in I36, step fields and timing in I37, and Settings and the main screen in I52 ([above](#agreed-step-timing-i37)). **User direction** above is where design starts; every other topic is open unless the current invariants govern it. Earlier agent suggestions are options to consider, not approved requirements.
 
-Still open: whether Back and Skip exist and what they do to the remaining time (I39), whether a run keeps its own copy of the routine (decided before I54 stores anything), whether a routine can repeat to fill the Break, and the redesigns marked Revisit in the design folder. It also does not select APIs for sounds, speech, or locked/background guidance.
+Still open: whether Back and Skip exist and what they do to the remaining time (I39), whether a routine can repeat to fill the Break, and the redesigns marked Revisit in the design folder. It also does not select APIs for sounds, speech, or locked/background guidance.
 
 ### Boundaries for the design
 
