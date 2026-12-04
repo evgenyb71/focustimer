@@ -69,6 +69,15 @@ struct PaletteContrastTests {
         }
     }
 
+    @Test(arguments: Theme.allCases)
+    func settingsTextMeetsAAOnTheCard(theme: Theme) {
+        // I38's Settings rows: names, summaries, New Break routine, "Can't be read", and Delete Break routine.
+        let card = value(Palette.card, theme)
+        for text in [Palette.primaryText, Palette.secondaryText, Palette.focus, Palette.focusComplete, Palette.destructive] {
+            #expect(value(text, theme).contrast(with: card) >= Self.smallText, "\(text) on \(card)")
+        }
+    }
+
     @Test func filledButtonsKeepWhiteLabelsReadable() {
         let white = Palette.RGB(red: 1, green: 1, blue: 1)
         // Phase fills, and the neutral fill of the Done button (I28).

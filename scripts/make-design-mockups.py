@@ -299,6 +299,88 @@ def settings_no_routines(p):
     settings_more(p, 270)
 
 
+def settings_authoring_list(p):
+    """I38 interim: the routine list for authoring only. No None row or checkmarks until I40 makes choosing work,
+    and no Help or About until I55. A row opens its routine page; a damaged routine offers only removal."""
+    p.caps(32, 150, "Routines")
+    rows = [("Desk stretches", "No steps yet", False), ("Eye rest", "No steps yet", False),
+            ("Morning set", "Can't be read", True)]
+    p.group(162, len(rows) * 62 + 54)
+    for i, (name, detail, damaged) in enumerate(rows):
+        y = 162 + i * 62
+        if i:
+            p.divider(y, x=32, w=PW - 48)
+        p.text(32, y + 27, name, size=16, weight=600, fill=SECONDARY if damaged else TEXT)
+        p.text(32, y + 47, detail, size=13, fill=AMBER if damaged else SECONDARY)
+        p.chevron(PW - 40, y + 31)
+    y = 162 + len(rows) * 62
+    p.divider(y, x=32, w=PW - 48)
+    p.text(32, y + 33, "+  New Break routine", size=16, weight=600, fill=FOCUS)
+
+
+def settings_authoring(p):
+    sheet(p, "Settings")
+    settings_authoring_list(p)
+
+
+def settings_authoring_empty(p):
+    sheet(p, "Settings")
+    p.caps(32, 150, "Routines")
+    p.group(162, 76)
+    p.button(178, "New Break routine", FOCUS, x=32, w=PW - 64, h=44)
+
+
+def name_field(p, y, value, placeholder=False):
+    p.caps(32, y, "Name")
+    p.group(y + 12, 50)
+    p.text(32, y + 43, value, size=16, fill=PLACEHOLDER if placeholder else TEXT)
+
+
+def routine_new(p):
+    """Creating a routine: a modal page with Cancel and Save; Save is unavailable until the name has text."""
+    sheet(p, "New Break routine", action=None, center=True)
+    p.text(24, 100, "Cancel", size=17, fill=FOCUS)
+    p.text(PW - 24, 100, "Save", size=17, weight=700, fill=PLACEHOLDER, anchor="end")
+    name_field(p, 150, "Desk stretches", placeholder=True)
+
+
+def routine_page(p):
+    """An existing routine in I38: its name and Delete. I56 adds the steps and grows it into screen 4."""
+    sheet(p, "Desk stretches", action=None, center=True)
+    p.add(f'<path d="M32 88 L26 94 L32 100" fill="none" stroke="{FOCUS}" stroke-width="2.4" '
+          f'stroke-linecap="round" stroke-linejoin="round"/>')
+    p.text(38, 100, "Settings", size=17, fill=FOCUS)
+    name_field(p, 150, "Desk stretches")
+    p.group(244, 54)
+    p.text(32, 277, "Delete Break routine", size=16, weight=600, fill=DESTRUCTIVE)
+
+
+def action_sheet(p, message_lines, action):
+    """The standard iOS confirmation: a message, a destructive action, and Cancel, at the bottom."""
+    p.add(f'<rect width="{PW}" height="{PH}" fill="#000" fill-opacity="0.25"/>')
+    top = PH - 40 - 56 - 10 - (len(message_lines) * 20 + 30) - 56
+    h = len(message_lines) * 20 + 30 + 56
+    p.add(f'<rect x="10" y="{top}" width="{PW - 20}" height="{h}" rx="14" fill="#FFFFFF" fill-opacity="0.96"/>')
+    for k, line in enumerate(message_lines):
+        p.text(PW / 2, top + 28 + k * 20, line, size=13, fill=SECONDARY, anchor="middle")
+    ay = top + len(message_lines) * 20 + 30
+    p.add(f'<line x1="10" y1="{ay}" x2="{PW - 10}" y2="{ay}" stroke="{BORDER}"/>')
+    p.text(PW / 2, ay + 35, action, size=18, fill=DESTRUCTIVE, anchor="middle")
+    cy = top + h + 10
+    p.add(f'<rect x="10" y="{cy}" width="{PW - 20}" height="56" rx="14" fill="#FFFFFF"/>')
+    p.text(PW / 2, cy + 35, "Cancel", size=18, weight=600, fill=FOCUS, anchor="middle")
+
+
+def routine_delete_confirm(p):
+    routine_page(p)
+    action_sheet(p, ["Delete “Desk stretches”?", "This can't be undone."], "Delete Break routine")
+
+
+def damaged_remove_confirm(p):
+    settings_authoring(p)
+    action_sheet(p, ["“Morning set” can't be read, so it", "can't be opened. Remove it?"], "Remove routine")
+
+
 def routine_picker(p, waiting=False):
     if waiting:
         header(p, buttons=("x",), dim=True)
@@ -553,9 +635,25 @@ SCREENS = {
     "16-main-routine-unavailable": ("16 · Main screen, routine can't run", main_routine_unavailable,
                                     ["Break shortened to 3 min. Start still runs", "Focus; at Focus complete only Plain Break",
                                      "can start (I36). Tap opens the picker."]),
+    "17-settings-authoring": ("17 · Settings, authoring only (I38)", settings_authoring,
+                              ["Interim until I40: no None, no checkmarks.", "A row opens its routine page.",
+                               "Help and About arrive with I55."]),
+    "18-settings-authoring-empty": ("18 · Settings, no routines (I38)", settings_authoring_empty,
+                                    ["Interim version of 10 until I55."]),
+    "19-routine-new": ("19 · New Break routine", routine_new,
+                       ["Save is unavailable until the name has text.", "Grey text is placeholder."]),
+    "20-routine-page": ("20 · Routine page (I38)", routine_page,
+                        ["Name saves when you go back.", "I56 adds steps, growing it into screen 4."]),
+    "21-routine-delete-confirm": ("21 · Delete confirmation", routine_delete_confirm,
+                                  ["Standard iOS confirmation."]),
+    "22-damaged-remove-confirm": ("22 · Remove a damaged routine", damaged_remove_confirm,
+                                  ["Tapping a damaged row asks to remove it;", "it is never opened as a blank routine."]),
 }
 
 BOARDS = {
+    "overview-authoring": ("Authoring routines (I38)", ["17-settings-authoring", "19-routine-new", "20-routine-page"]),
+    "overview-authoring-states": ("I38 states", ["18-settings-authoring-empty", "21-routine-delete-confirm",
+                                                 "22-damaged-remove-confirm"]),
     "overview-main": ("Main screen", ["15-main-plain-break", "01-main-routine-chosen", "16-main-routine-unavailable"]),
     "overview-choose": ("Choosing a routine", ["02-routine-picker", "06-focus-complete-guided", "11-picker-while-waiting"]),
     "overview-manage": ("Managing routines", ["03-settings-routines", "10-settings-empty", "04-routine-editor",

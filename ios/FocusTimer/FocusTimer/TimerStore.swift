@@ -260,6 +260,9 @@ final class TimerStore: ObservableObject {
     }
 
     var canEditDurations: Bool { state.phase == .idle || state.phase == .completed }
+    /// Settings, and every routine change, are available only in idle and completed, so a routine never changes
+    /// during its cycle (I36, I54). The header offers Settings exactly when this is true.
+    var canEditRoutines: Bool { state.phase == .idle || state.phase == .completed }
     var canStart: Bool { state.phase == .idle || state.phase == .waitingForAConfirm || state.phase == .completed }
     var canPause: Bool { state.phase == .runningA || state.phase == .runningB }
     var canFinish: Bool { state.phase == .completed }
@@ -455,6 +458,45 @@ final class TimerStore: ObservableObject {
         resetToIdle()
     }
 
+    // MARK: Routines
+
+    /// Adds a routine with no steps at the end of the list and saves it. Returns its ID, or nil when routines
+    /// cannot change now or the name is empty or too long.
+    @discardableResult
+    func createRoutine(named name: String) -> UUID? {
+        guard canEditRoutines, let name = Routine.validatedName(name) else { return nil }
+        let routine = Routine(id: UUID(), name: name, steps: [])
+        routines.append(.readable(routine))
+        persistRoutines()
+        return routine.id
+    }
+
+    /// Renames a readable routine and saves it. Returns false, changing nothing, when routines cannot change now,
+    /// the routine is gone or damaged, or the name is empty or too long.
+    @discardableResult
+    func renameRoutine(id: UUID, to name: String) -> Bool {
+        guard canEditRoutines, let name = Routine.validatedName(name),
+              let index = routines.firstIndex(where: { $0.id == id }),
+              case .readable(var routine) = routines[index] else { return false }
+        guard routine.name != name else { return true }
+        routine.name = name
+        routines[index] = .readable(routine)
+        persistRoutines()
+        return true
+    }
+
+    /// Removes one entry, readable or damaged, and saves the rest. Removing the routine the configuration names
+    /// returns the choice to Plain Break. Damaged entries are removed only here, by the user's explicit action.
+    func deleteRoutine(at index: Int) {
+        guard canEditRoutines, routines.indices.contains(index) else { return }
+        let removed = routines.remove(at: index)
+        if let id = removed.id, configuration.breakRoutineID == id {
+            configuration.breakRoutineID = nil
+            persistConfiguration()
+        }
+        persistRoutines()
+    }
+
     /// The reset shared by Cancel and Done. Alerts are removed from every phase, because a request can outlive
     /// the state (see `startFocus()`).
     private func resetToIdle() {
@@ -608,6 +650,10 @@ final class TimerStore: ObservableObject {
 
     private func persistConfiguration() {
         records.save(.configuration, configuration: configuration, state: state)
+    }
+
+    private func persistRoutines() {
+        records.saveRoutines(routines, configuration: configuration, state: state)
     }
 
     private func persistState() {

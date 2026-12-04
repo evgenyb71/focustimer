@@ -14,7 +14,7 @@ Work on one phase at a time, on one short-lived branch in the main checkout. Bef
 
 1. **Start.** The user runs `$start-phase`, which agrees the open decisions, creates `feat/Ixx-short-name`, and writes the spec. Do not invoke it yourself.
 2. **Build.** Implement only that phase; split it if it is too large to review. Add Swift Testing tests for changed logic. Tick each item in the spec's Plan as soon as it is done, and only then, through the remaining steps too.
-3. **Verify.** Run `scripts/test.sh`. If the phase changes any screen, text, or flow, also run `scripts/test.sh --ui` and extend the UI tests to cover new screens. The user runs the spec's Xcode checks.
+3. **Verify.** Run `scripts/test.sh`. If the phase changes any screen, text, or flow, also run `scripts/test.sh --ui` and extend the UI tests to cover new screens. Tests that only check larger text sizes belong in the `--allui` set, not `--ui`. The user runs the spec's Xcode checks.
 4. **Record, on the same branch.** Spec results and `Status: verified`, the roadmap row moved to Completed, and the mission and tech stack if they changed. If the phase changed what the user sees, also update the [design folder](specs/ios/design/README.md): each screen's status and entry, and recaptured [built app screens](specs/ios/design/built-app.md#refreshing). Nothing is left for after the merge.
 5. **Review.** Open a PR with a clear title. The user has Codex review it. Fix findings that affect correctness and skip style. After any fix, rerun the affected checks and update the results.
 6. **Merge.** Squash with `gh pr merge <number> --squash`, so the phase is one commit on `main`. Then update the local copy: `git switch main`, then `git pull --ff-only`.
@@ -42,7 +42,8 @@ Run the unit tests from the repository root, on a simulator the user is not usin
 ```sh
 scripts/test.sh                      # iPhone 17 Pro, iOS 26.5
 scripts/test.sh "iPhone 17" 26.5     # another installed simulator
-scripts/test.sh --ui                 # the UI tests (accessibility audit), about a minute
+scripts/test.sh --ui                 # minimal UI tests: screen flows and the audit at the default text size
+scripts/test.sh --allui              # every UI test, including the largest-text audit; once before App Store submission
 ```
 
 It prints the executed counts and exits non-zero if the build or a test fails, or if no tests ran. Record its output in the spec.

@@ -69,6 +69,9 @@ enum Palette {
     static let focusComplete = Pair(light: RGB(red: 0.58, green: 0.32, blue: 0.04), dark: RGB(red: 0.95, green: 0.68, blue: 0.33))
     static let breakComplete = Pair(light: RGB(red: 0.16, green: 0.44, blue: 0.24), dark: RGB(red: 0.48, green: 0.82, blue: 0.55))
 
+    /// Destructive actions such as Delete Break routine: the system red falls just short of AA on the cream card (I38).
+    static let destructive = Pair(light: RGB(red: 0.64, green: 0.14, blue: 0.12), dark: RGB(red: 1.0, green: 0.50, blue: 0.47))
+
     /// Filled buttons keep the light accent in both themes, so their white label stays readable.
     static func buttonFill(_ accent: Pair) -> Color {
         Color(uiColor: accent.light.uiColor)
