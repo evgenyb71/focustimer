@@ -1,15 +1,15 @@
 # Guided Break screens
 
-Planned screens from [I36](../phases/I36-guided-break-design.md) (1 to 11) and [I37](../phases/I37-step-timing-design.md) (12 to 14). **None is built**, and several are marked Revisit after the user's walkthrough: their phase redesigns them before building. Every phase that builds a screen reviews its design with the user first ([rule](README.md#design-review-before-building)). Each screen has its own status line; the [catalogue](README.md#screen-catalogue) lists the same values. Wording, layout, and controls are refined by the phase that builds each screen, and the decisions behind them are in the I36 spec.
+Planned screens from [I36](../phases/I36-guided-break-design.md) (1 to 11), [I37](../phases/I37-step-timing-design.md) (12 to 14), and [I52](../phases/I52-settings-design.md) (15 and 16, and the redesigns of 1, 2, 3, and 10). **None is built**, and several were marked Revisit after the user's walkthrough: their phase redesigns them before building. Every phase that builds a screen reviews its design with the user first ([rule](README.md#design-review-before-building)). Each screen has its own status line; the [catalogue](README.md#screen-catalogue) lists the same values. Wording, layout, and controls are refined by the phase that builds each screen, and the decisions behind them are in the I36 spec.
 
-The example throughout: Focus 45 min, Break 15 min, and the routine "Desk stretches" with four steps taking 2 min 40 s (the shoulder repetitions at 3 s, an illustration only), which leaves 12 min 20 s of rest. Times on different screens are consistent with one Break deadline.
+The example throughout: Focus 45 min, Break 15 min, and the routine "Desk stretches" with four steps taking 2 min 40 s (the shoulder repetitions at 3 s, an illustration only), which leaves 12 min 20 s of rest. Times on different screens are consistent with one Break deadline. Screens redesigned or added in I52 use the I37 timing instead: the same routine takes 3 min 20 s, leaving 11 min 40 s of rest.
 
-Overview boards: [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg), [step editor](mockups/guided-break/overview-steps.svg).
+Overview boards: [main screen](mockups/guided-break/overview-main.svg), [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg), [step editor](mockups/guided-break/overview-steps.svg).
 
 ## Flow
 
-1. **Set up, once.** Settings (gear in the header, in idle and completed) → Routines → New routine, or Add example routine. Name it, add steps, see the total.
-2. **Choose.** On the main screen, the Break row shows the chosen routine ("Desk stretches · 2 min 40 s") or "Plain Break". Tapping it opens a picker: Plain Break, each routine with its length, and Manage routines.
+1. **Set up, once.** Settings (gear in the header, in idle and completed) → New Break routine. Name it, add steps, see the total. With no routines, Settings offers only New Break routine, Help, and About.
+2. **Choose.** Settings lists None (Plain Break) and each routine; tapping a row moves the checkmark, and ⓘ edits a routine. With a routine chosen, the main screen's Break row shows it ("Desk stretches · 3 min 20 s"), and tapping it opens the same list to choose only, which disables a routine that cannot run in this Break; in Plain mode the row shows only the duration, as today. Settings makes no such checks. Agreed in I52.
 3. **Focus.** Unchanged: Start, the countdown, Pause and Cancel.
 4. **Confirm Break.** "Focus complete" names what comes next ("Next: Desk stretches, 2 min 40 s, then rest") with Change, which opens the picker in choose-only form. One button starts it: "Start Guided Break" or "Start Break". The Focus alert's OK starts it only if the choice still matches what the alert named and can run; see the [behavior table](../phases/I36-guided-break-design.md#behavior-table-for-starting-break).
 5. **Follow.** The guidance screen shows the current step and the Break's time left, with Pause, and keeps the screen awake. Screens 7 and 8 are being redesigned more simply; whether Back and Skip exist is decided in I39.
@@ -22,17 +22,15 @@ Each screen fixes only what it must offer. The mockup shows intent in the light 
 
 ### 1. Main screen, idle, routine chosen
 
-**ID** `guided-break/01-main-routine-chosen` · **Status** Revisit: I52 redesigns · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I38, I40 · **Superseded by** none
+**ID** `guided-break/01-main-routine-chosen` · **Status** Agreed: redesigned in I52 · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38, I40 · **Superseded by** none
 
-Walkthrough note (2026-12-01): in idle the header should offer Settings instead of ×, since there is nothing to cancel, and the routine line should be hidden when Plain Break is chosen.
-
-The Break row gains a routine line; the gear opens Settings.
+I52 design, approved: in idle the header offers only Settings, since there is nothing to cancel. The Break row's routine line shows the chosen routine and its length, and opens the Break routine picker (screen 2). Plain mode is screen 15, and a chosen routine that cannot run is screen 16. The [I36 version](#1-i36-version) is kept below.
 
 <details><summary>Text wireframe</summary>
 
 ```text
 ┌─────────────────────────────────────┐
-│ Focus / Break Timer         [⚙] [×] │
+│ Focus / Break Timer             [⚙] │
 │ Run Focus, confirm, then run Break. │
 ├─────────────────────────────────────┤
 │ FOCUS TIMER                [−] [+]  │
@@ -40,7 +38,7 @@ The Break row gains a routine line; the gear opens Settings.
 │ ─────────────────────────────────── │
 │ BREAK TIMER                [−] [+]  │
 │ 15 min                              │
-│ ⟳ Desk stretches · 2 min 40 s     › │
+│ ◷ Desk stretches · 3 min 20 s     › │
 ├─────────────────────────────────────┤
 │                READY                │
 │                --:--                │
@@ -56,11 +54,9 @@ The Break row gains a routine line; the gear opens Settings.
 
 ### 2. Break routine picker
 
-**ID** `guided-break/02-routine-picker` · **Status** Revisit: I52 redesigns · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I40 · **Superseded by** none
+**ID** `guided-break/02-routine-picker` · **Status** Agreed: redesigned in I52 · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38 (from Settings), I40 (from the main screen) · **Superseded by** none
 
-Walkthrough note (2026-12-01): Settings becomes a general screen with Break routine as one item, plus Help and About; I52 decides how this picker fits.
-
-A sheet from the routine line in idle and completed. Annotation: an unavailable routine dims its control and name, never its reason.
+I52 design, approved: the picker only chooses. It is the Settings list (screen 3) without its edit buttons: None (Plain Break) and each routine, with its length and the rest it leaves, and a checkmark on the current choice. Choosing takes effect at once, and Done closes the sheet. It has no Manage routines row: routines are managed in Settings, one tap away in the header. The main screen's routine line opens it. Unlike Settings, it checks each routine against the current Break: one that cannot run is disabled, with its name dimmed and its reason at full contrast. The [I36 version](#2-i36-version) is kept below.
 
 <details><summary>Text wireframe</summary>
 
@@ -68,14 +64,14 @@ A sheet from the routine line in idle and completed. Annotation: an unavailable 
 ┌─────────────────────────────────────┐
 │ Break routine                  Done │
 ├─────────────────────────────────────┤
-│ ○ Plain Break                       │
-│   Countdown only                    │
-│ ● Desk stretches        2 min 40 s  │
-│   4 steps · 12 min 20 s rest        │
-│ ○ Morning mobility        18 min    │  control and name dimmed
-│   Needs 18 min; Break is 15 min     │  reason at full contrast
-├─────────────────────────────────────┤
-│ Manage routines                   › │
+│   None                              │
+│   Plain Break, countdown only       │
+│ ✓ Desk stretches                    │
+│   3 min 20 s · 11 min 40 s rest     │
+│   Eye rest                          │
+│   1 min · 14 min rest               │
+│   Neck reset                        │  name dimmed
+│   No steps yet                      │  reason at full contrast
 └─────────────────────────────────────┘
 ```
 
@@ -85,11 +81,9 @@ A sheet from the routine line in idle and completed. Annotation: an unavailable 
 
 ### 3. Settings with routines
 
-**ID** `guided-break/03-settings-routines` · **Status** Revisit: I52 redesigns · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I38 · **Superseded by** none
+**ID** `guided-break/03-settings-routines` · **Status** Agreed: redesigned in I52 · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38; Help and About I55 · **Superseded by** none
 
-Walkthrough note (2026-12-01): routines are short Break routines. "Morning mobility" (18 min) is out of scope, since FocusTimer is not an exercise app; redesigns use short examples.
-
-Annotations: opens in idle and completed only. The Guidance rows arrive with I41 and I42. Screen 10 is the same sheet before any routine exists.
+I52 design, approved (the user's layout): one general Settings list, opened from the gear in idle and completed, with two sections. **Routines** starts with None (Plain Break), which can be chosen but not edited, then lists each routine with its steps and length, and ends with New Break routine. Tapping a row chooses it and moves the checkmark; the info button (ⓘ) on a routine opens it for editing. Round 2: Settings is for designing routines, so it makes no checks against the Break. Any routine, even one with no steps or longer than the Break, can be chosen or edited here, and its row shows only facts such as its steps and length. A user can design a routine first and set the Break length afterwards. The checks happen on the main screen: the routine line (screens 1 and 16), its picker (screen 2), and starting Break. The second section holds Help and About, whose content I55 designs. The choose and edit controls follow the current Apple Human Interface Guidelines, checked at I38's design review; the mockup uses the Wi-Fi list pattern (checkmark on the left, ⓘ on the right). Guidance settings join later as their own section (I41, I42). Screen 10 is the same sheet before any routine exists. The [I36 version](#3-i36-version) is kept below.
 
 <details><summary>Text wireframe</summary>
 
@@ -98,12 +92,18 @@ Annotations: opens in idle and completed only. The Guidance rows arrive with I41
 │ Settings                       Done │
 ├─────────────────────────────────────┤
 │ ROUTINES                            │
-│ Desk stretches   4 steps · 2:40   › │
-│ Morning mobility 9 steps · 18:00  › │
-│ + New routine                       │
+│   None                              │
+│   Plain Break, countdown only       │
+│ ✓ Desk stretches                (i) │
+│   4 steps · 3 min 20 s              │
+│   Eye rest                      (i) │
+│   2 steps · 1 min                   │
+│   Neck reset                    (i) │
+│   No steps                          │  a fact, not a warning
+│ + New Break routine                 │
 ├─────────────────────────────────────┤
-│ GUIDANCE                            │
-│ Sounds, vibration, speech         › │
+│ Help                              › │
+│ About                             › │
 └─────────────────────────────────────┘
 ```
 
@@ -116,6 +116,8 @@ Annotations: opens in idle and completed only. The Guidance rows arrive with I41
 **ID** `guided-break/04-routine-editor` · **Status** Agreed; reviewed again in I38 · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I38 · **Superseded by** none
 
 Walkthrough note (2026-12-01): not reviewed in detail; I38 reviews it before building.
+
+I52 note (2026-12-04): Settings makes no checks against the Break, so I38 drops the "Fits your 15 min Break" line and keeps only the total.
 
 Annotation: Share routine arrives with I51.
 
@@ -294,11 +296,9 @@ Annotation: the Focus alert's OK starts nothing in this case; it opens this scre
 
 ### 10. Settings, no routines yet
 
-**ID** `guided-break/10-settings-empty` · **Status** Revisit: I52 redesigns; example feature in I53 · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I38 · **Superseded by** none
+**ID** `guided-break/10-settings-empty` · **Status** Agreed: redesigned in I52 · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38; Help and About I55 · **Superseded by** none
 
-Walkthrough note (2026-12-01): "Add example routine" should not be a main action, since users nearly always create their own; it may become help or a note, and an example or demo feature is its own phase (I53).
-
-Annotation: the alternative state of screen 3, before any routine exists.
+I52 design, approved, from the user's direction: a New Break routine button and the Help row, with no explanation, no extra link, and no example action, since that information would be used once. Demo routines are I53. None is not listed until a routine exists, because it would be the only choice. The [I36 version](#10-i36-version) is kept below.
 
 <details><summary>Text wireframe</summary>
 
@@ -307,13 +307,10 @@ Annotation: the alternative state of screen 3, before any routine exists.
 │ Settings                       Done │
 ├─────────────────────────────────────┤
 │ ROUTINES                            │
-│ No routines yet. A routine guides   │
-│ your Break with your own steps.     │
-│ [ Add example routine ]             │
-│ [ New routine ]                     │
+│ [ New Break routine ]               │
 ├─────────────────────────────────────┤
-│ GUIDANCE                            │
-│ Sounds, vibration, speech         › │
+│ Help                              › │
+│ About                             › │
 └─────────────────────────────────────┘
 ```
 
@@ -431,3 +428,94 @@ Choosing a kind when adding a step, for the day a second, different kind of step
 </details>
 
 ![Screen 14 mockup](mockups/guided-break/14-add-step-menu-proposed.svg)
+
+### 15. Main screen, Plain Break
+
+**ID** `guided-break/15-main-plain-break` · **Status** Agreed · **Decided in** [I52](../phases/I52-settings-design.md) · **Builds it** I38 · **Superseded by** none
+
+Today's idle screen with Settings in place of ×; the only visible change to the built app from I52. No routine line in Plain mode: the choice is made in Settings. The completed screen ("Cycle complete") also gains Settings in its header; it has no × today. While a timer runs or waits for Break, the header keeps ×, as today, and offers no Settings.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Focus / Break Timer             [⚙] │
+│ Run Focus, confirm, then run Break. │
+├─────────────────────────────────────┤
+│ FOCUS TIMER                [−] [+]  │
+│ 45 min                              │
+│ ─────────────────────────────────── │
+│ BREAK TIMER                [−] [+]  │
+│ 15 min                              │
+├─────────────────────────────────────┤
+│                READY                │
+│                --:--                │
+│     Set durations and press Start.  │
+├─────────────────────────────────────┤
+│              [ Start ]              │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 15 mockup](mockups/guided-break/15-main-plain-break.svg)
+
+### 16. Main screen, chosen routine cannot run
+
+**ID** `guided-break/16-main-routine-unavailable` · **Status** Agreed · **Decided in** [I52](../phases/I52-settings-design.md) · **Builds it** I38, I40 · **Superseded by** none
+
+The routine line when the chosen routine cannot run in the current Break, here after Break was shortened to 3 minutes: the name and the reason in amber, for example "Desk stretches needs 3 min 20 s", or "Neck reset has no steps". Start still runs Focus. At Focus complete only Plain Break can start, as the [I36 behavior table](../phases/I36-guided-break-design.md#behavior-table-for-starting-break) sets out. Tapping the line opens the picker.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Focus / Break Timer             [⚙] │
+│ Run Focus, confirm, then run Break. │
+├─────────────────────────────────────┤
+│ FOCUS TIMER                [−] [+]  │
+│ 45 min                              │
+│ ─────────────────────────────────── │
+│ BREAK TIMER                [−] [+]  │
+│ 3 min                               │
+│ ◷ Desk stretches needs 3 min 20 s › │  amber
+├─────────────────────────────────────┤
+│                READY                │
+│                --:--                │
+│     Set durations and press Start.  │
+├─────────────────────────────────────┤
+│              [ Start ]              │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 16 mockup](mockups/guided-break/16-main-routine-unavailable.svg)
+
+## Earlier versions
+
+Designs replaced by a later phase, kept so that older specs and reviews stay readable. Their wireframes are in Git history.
+
+### 1. I36 version
+
+**ID** `guided-break/01-main-routine-chosen.I36` · **Status** Superseded by `guided-break/01-main-routine-chosen` (I52) · **Decided in** [I36](../phases/I36-guided-break-design.md)
+
+The gear and × side by side, and a routine line with the 2:40 example. Walkthrough note: Settings instead of × in idle; hide the routine line in Plain mode. ![Screen 1, I36 version](mockups/guided-break/01-main-routine-chosen.I36.svg)
+
+### 2. I36 version
+
+**ID** `guided-break/02-routine-picker.I36` · **Status** Superseded by `guided-break/02-routine-picker` (I52) · **Decided in** [I36](../phases/I36-guided-break-design.md)
+
+The picker with a Manage routines row and the out-of-scope "Morning mobility". ![Screen 2, I36 version](mockups/guided-break/02-routine-picker.I36.svg)
+
+### 3. I36 version
+
+**ID** `guided-break/03-settings-routines.I36` · **Status** Superseded by `guided-break/03-settings-routines` (I52) · **Decided in** [I36](../phases/I36-guided-break-design.md)
+
+Settings with only Routines and a dimmed Guidance row. ![Screen 3, I36 version](mockups/guided-break/03-settings-routines.I36.svg)
+
+### 10. I36 version
+
+**ID** `guided-break/10-settings-empty.I36` · **Status** Superseded by `guided-break/10-settings-empty` (I52) · **Decided in** [I36](../phases/I36-guided-break-design.md)
+
+The empty state with an explanation, Add example routine, and New routine. ![Screen 10, I36 version](mockups/guided-break/10-settings-empty.I36.svg)

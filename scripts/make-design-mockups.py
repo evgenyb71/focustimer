@@ -102,6 +102,17 @@ class Phone:
         if on:
             self.add(f'<circle cx="{x}" cy="{y}" r="5" fill="{color}"/>')
 
+    def check(self, x, y, color=FOCUS):
+        """A checkmark, the iOS list mark for the selected row."""
+        self.add(f'<path d="M{x - 6} {y} L{x - 2} {y + 5} L{x + 7} {y - 6}" fill="none" stroke="{color}" '
+                 f'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>')
+
+    def info(self, x, y, color=FOCUS):
+        """An info button (ⓘ), the iOS control for a row's details, here to edit it."""
+        self.add(f'<circle cx="{x}" cy="{y}" r="10" fill="none" stroke="{color}" stroke-width="1.8"/>'
+                 f'<circle cx="{x}" cy="{y - 4.5}" r="1.4" fill="{color}"/>'
+                 f'<line x1="{x}" y1="{y - 1}" x2="{x}" y2="{y + 5}" stroke="{color}" stroke-width="2" stroke-linecap="round"/>')
+
     def cup(self, x, y):
         self.add(f'<g transform="translate({x},{y})"><rect x="4" y="14" width="34" height="26" rx="6" fill="{AMBER}"/>'
                  f'<path d="M38 20 q10 0 10 7 q0 7 -10 7" fill="none" stroke="{AMBER}" stroke-width="4"/>'
@@ -147,15 +158,18 @@ def header(p, title="Focus / Break Timer", sub="Run Focus, confirm, then run Bre
         p.add("</g>")
 
 
-def duration_card(p, y=136, routine=("Desk stretches · 2 min 40 s", BREAK)):
-    p.card(y, 214)
+def duration_card(p, y=136, routine=("Desk stretches · 2 min 40 s", BREAK), break_text="15 min"):
+    """The idle duration card. With routine None (Plain Break) it has no routine line, as today."""
+    p.card(y, 214 if routine else 160)
     p.caps(36, y + 32, "Focus Timer")
     p.text(36, y + 56, "45 min", size=17, weight=600)
     p.stepper(PW - 126, y + 24)
     p.divider(y + 78)
     p.caps(36, y + 108, "Break Timer")
-    p.text(36, y + 132, "15 min", size=17, weight=600)
+    p.text(36, y + 132, break_text, size=17, weight=600)
     p.stepper(PW - 126, y + 100)
+    if not routine:
+        return
     label, color = routine
     p.add(f'<rect x="28" y="{y + 152}" width="{PW - 56}" height="46" rx="12" fill="{color}" fill-opacity="0.10"/>')
     p.add(f'<circle cx="48" cy="{y + 175}" r="9" fill="none" stroke="{color}" stroke-width="2"/>'
@@ -189,14 +203,100 @@ def guided_header(p):
 # Screens
 
 
+def idle_main(p, routine, break_text="15 min"):
+    """The idle main screen as I52 proposes it: Settings in the header and no ×, since there is nothing to cancel."""
+    header(p, buttons=("gear",))
+    duration_card(p, routine=routine, break_text=break_text)
+    y = 136 + (214 if routine else 160) + 16
+    p.card(y, 150)
+    p.caps(PW / 2, y + 40, "Ready", anchor="middle")
+    p.text(PW / 2, y + 94, "--:--", size=48, weight=600, family=ROUNDED, anchor="middle")
+    p.text(PW / 2, y + 128, "Set durations and press Start.", size=14, fill=MESSAGE, anchor="middle")
+    p.button(y + 170, "Start", FOCUS)
+
+
 def main_routine_chosen(p):
-    header(p)
-    duration_card(p)
-    p.card(366, 150)
-    p.caps(PW / 2, 406, "Ready", anchor="middle")
-    p.text(PW / 2, 460, "--:--", size=48, weight=600, family=ROUNDED, anchor="middle")
-    p.text(PW / 2, 494, "Set durations and press Start.", size=14, fill=MESSAGE, anchor="middle")
-    p.button(536, "Start", FOCUS)
+    idle_main(p, ("Desk stretches · 3 min 20 s", BREAK))
+
+
+def main_plain_break(p):
+    idle_main(p, None)
+
+
+def main_routine_unavailable(p):
+    idle_main(p, ("Desk stretches needs 3 min 20 s", AMBER), break_text="3 min")
+
+
+def routine_list(p, y, rows, editable):
+    """The routine choice as an iOS list (I52): a checkmark marks the chosen row; in Settings an info button
+    on each routine edits it. None (Plain Break) can be chosen but not edited. An unavailable routine dims
+    its name, never its reason."""
+    n = len(rows)
+    p.group(y, n * 62 + (54 if editable else 0))
+    for i, (checked, name, detail, dim) in enumerate(rows):
+        ry = y + i * 62
+        if i:
+            p.divider(ry, x=56, w=PW - 72)
+        if checked:
+            p.check(38, ry + 30)
+        p.add('<g opacity="0.45">' if dim else "<g>")
+        p.text(60, ry + 27, name, size=16, weight=600)
+        p.add("</g>")
+        p.text(60, ry + 47, detail, size=13, fill=AMBER if dim else SECONDARY)
+        if editable and i:
+            p.info(PW - 46, ry + 31)
+    if editable:
+        ny = y + n * 62
+        p.divider(ny, x=32, w=PW - 48)
+        p.text(32, ny + 33, "+  New Break routine", size=16, weight=600, fill=FOCUS)
+
+
+def break_routine_picker(p):
+    """I52: the choice only, the same list as Settings without the edit buttons."""
+    idle_main(p, ("Desk stretches · 3 min 20 s", BREAK))
+    sheet(p, "Break routine", y=250)
+    routine_list(p, 322, [
+        (False, "None", "Plain Break, countdown only", False),
+        (True, "Desk stretches", "3 min 20 s · 11 min 40 s rest", False),
+        (False, "Eye rest", "1 min · 14 min rest", False),
+        (False, "Neck reset", "No steps yet", True),
+    ], editable=False)
+
+
+def settings_row(p, y, label, value=None, color=TEXT, chevron=True):
+    p.text(32, y + 33, label, size=16, weight=600, fill=color)
+    if value:
+        p.text(PW - 50, y + 33, value, size=14, fill=SECONDARY, anchor="end")
+    if chevron:
+        p.chevron(PW - 40, y + 28)
+
+
+def settings_more(p, y):
+    """Help and About, placeholders whose content I55 designs."""
+    p.group(y, 108)
+    settings_row(p, y, "Help")
+    p.divider(y + 54)
+    settings_row(p, y + 54, "About")
+
+
+def settings_general(p):
+    sheet(p, "Settings")
+    p.caps(32, 150, "Routines")
+    routine_list(p, 162, [
+        (False, "None", "Plain Break, countdown only", False),
+        (True, "Desk stretches", "4 steps · 3 min 20 s", False),
+        (False, "Eye rest", "2 steps · 1 min", False),
+        (False, "Neck reset", "No steps", False),
+    ], editable=True)
+    settings_more(p, 488)
+
+
+def settings_no_routines(p):
+    sheet(p, "Settings")
+    p.caps(32, 150, "Routines")
+    p.group(162, 76)
+    p.button(178, "New Break routine", FOCUS, x=32, w=PW - 64, h=44)
+    settings_more(p, 270)
 
 
 def routine_picker(p, waiting=False):
@@ -235,39 +335,6 @@ def routine_picker(p, waiting=False):
 
 def picker_while_waiting(p):
     routine_picker(p, waiting=True)
-
-
-def settings_routines(p):
-    sheet(p, "Settings")
-    p.caps(32, 150, "Routines")
-    p.group(162, 162)
-    for i, (name, detail) in enumerate([("Desk stretches", "4 steps · 2:40"), ("Morning mobility", "9 steps · 18:00")]):
-        y = 162 + i * 54
-        if i:
-            p.divider(y)
-        p.text(32, y + 33, name, size=16, weight=600)
-        p.text(PW - 50, y + 33, detail, size=13, fill=SECONDARY, anchor="end")
-        p.chevron(PW - 40, y + 28)
-    p.divider(270)
-    p.text(32, 303, "+  New routine", size=16, weight=600, fill=FOCUS)
-    p.caps(32, 362, "Guidance")
-    p.group(374, 54, opacity=0.6)
-    p.text(32, 407, "Sounds, vibration, speech", size=16, fill=SECONDARY)
-    p.chevron(PW - 40, 402)
-
-
-def settings_empty(p):
-    sheet(p, "Settings")
-    p.caps(32, 150, "Routines")
-    p.group(162, 190)
-    p.text(32, 194, "No routines yet. A routine guides", size=14, fill=SECONDARY)
-    p.text(32, 214, "your Break with your own steps.", size=14, fill=SECONDARY)
-    p.button(234, "Add example routine", BREAK, x=32, w=PW - 64, h=44)
-    p.outline_button(290, "New routine", FOCUS, x=32, w=PW - 64)
-    p.caps(32, 390, "Guidance")
-    p.group(402, 54, opacity=0.6)
-    p.text(32, 435, "Sounds, vibration, speech", size=16, fill=SECONDARY)
-    p.chevron(PW - 40, 430)
 
 
 def routine_editor(p):
@@ -450,11 +517,14 @@ def step_editor_new(p):
 # Stable ID (file name) → caption, drawing function, and annotations. Annotations are design notes drawn
 # below the phone, never app text. Numbers match the screen catalogue in specs/ios/design/ and are never reused.
 SCREENS = {
-    "01-main-routine-chosen": ("1 · Main screen, routine chosen", main_routine_chosen, []),
-    "02-routine-picker": ("2 · Break routine picker", routine_picker,
-                          ["An unavailable routine dims its control,", "not its reason."]),
-    "03-settings-routines": ("3 · Settings with routines", settings_routines,
-                             ["Opens in idle and completed only.", "Guidance rows arrive in I41 and I42."]),
+    "01-main-routine-chosen": ("1 · Main screen, routine chosen", main_routine_chosen,
+                               ["Idle: Settings replaces ×. The routine line", "opens the Break routine picker (2)."]),
+    "02-routine-picker": ("2 · Break routine picker", break_routine_picker,
+                          ["Choose only: the Settings list without", "edit buttons, checked against this Break.",
+                           "A routine that can't run is disabled:", "its name dims, its reason does not."]),
+    "03-settings-routines": ("3 · Settings with routines", settings_general,
+                             ["Tap a row to choose it (checkmark); ⓘ edits.", "None can be chosen, not edited.",
+                              "No fit checks here: the main screen checks.", "Controls follow the current Apple HIG (I38)."]),
     "04-routine-editor": ("4 · Routine editor", routine_editor, ["Share routine arrives in I51."]),
     "05-step-editor": ("5 · Step editor", step_editor,
                        ["Fields illustrate the four capabilities;", "I37 decides the real ones."]),
@@ -467,8 +537,8 @@ SCREENS = {
                 ["Routine 2:40 done; the Break continues.", "Back is illustrative, as on screen 7."]),
     "09-routine-too-long": ("9 · Routine longer than Break", routine_too_long,
                             ["The Focus alert's OK starts nothing here;", "it opens this screen."]),
-    "10-settings-empty": ("10 · Settings, no routines yet", settings_empty,
-                          ["Alternative state of screen 3."]),
+    "10-settings-empty": ("10 · Settings, no routines yet", settings_no_routines,
+                          ["Alternative state of screen 3. No Break routine", "row until a routine exists."]),
     "11-picker-while-waiting": ("11 · Picker while waiting", picker_while_waiting,
                                 ["Choose only: no Manage routines", "or Create a routine until the cycle ends."]),
     "12-step-editor-proposed": ("12 · Step editor (proposed)", step_editor_repeat,
@@ -477,11 +547,17 @@ SCREENS = {
                                    ["Grey text is placeholder. Repeat starts at", "Once; Wait after each appears from 2."]),
     "14-add-step-menu-proposed": ("14 · Add step menu (later)", add_step_menu,
                                   ["Set aside: only when a second kind", "of step is needed."]),
+    "15-main-plain-break": ("15 · Main screen, Plain Break", main_plain_break,
+                            ["Today's idle screen with Settings in place of ×.", "No routine line in Plain mode.",
+                             "Completed also gains Settings; it has no × today."]),
+    "16-main-routine-unavailable": ("16 · Main screen, routine can't run", main_routine_unavailable,
+                                    ["Break shortened to 3 min. Start still runs", "Focus; at Focus complete only Plain Break",
+                                     "can start (I36). Tap opens the picker."]),
 }
 
 BOARDS = {
-    "overview-choose": ("Choosing a routine", ["01-main-routine-chosen", "02-routine-picker",
-                                               "06-focus-complete-guided", "11-picker-while-waiting"]),
+    "overview-main": ("Main screen", ["15-main-plain-break", "01-main-routine-chosen", "16-main-routine-unavailable"]),
+    "overview-choose": ("Choosing a routine", ["02-routine-picker", "06-focus-complete-guided", "11-picker-while-waiting"]),
     "overview-manage": ("Managing routines", ["03-settings-routines", "10-settings-empty", "04-routine-editor",
                                               "05-step-editor"]),
     "overview-follow": ("Following a routine", ["07-step-running", "08-rest", "09-routine-too-long"]),
