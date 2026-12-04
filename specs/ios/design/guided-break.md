@@ -113,11 +113,11 @@ I52 design, approved (the user's layout): one general Settings list, opened from
 
 ### 4. Routine editor
 
-**ID** `guided-break/04-routine-editor` · **Status** Agreed; reviewed again in I38 · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I38 · **Superseded by** none
+**ID** `guided-break/04-routine-editor` · **Status** Agreed; reworked in I56 · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I56 · **Superseded by** none
 
-Walkthrough note (2026-12-01): not reviewed in detail; I38 reviews it before building.
+Walkthrough note (2026-12-01): not reviewed in detail; I56 reviews it before building (the editor moved from I38 to I56 when I38 was split, 2026-12-04).
 
-I52 note (2026-12-04): Settings makes no checks against the Break, so I38 drops the "Fits your 15 min Break" line and keeps only the total.
+I52 note (2026-12-04): Settings makes no checks against the Break, so I56 drops the "Fits your 15 min Break" line and keeps only the total.
 
 Annotation: Share routine arrives with I51.
 
@@ -347,9 +347,9 @@ Opened by Change on "Focus complete". Annotation: choose only. Manage routines a
 
 ### 12. Step editor (proposed)
 
-**ID** `guided-break/12-step-editor-proposed` · **Status** Agreed; I38 designs the real editor from it · **Decided in** [I37](../phases/I37-step-timing-design.md) · **Builds it** I38 · **Superseded by** none
+**ID** `guided-break/12-step-editor-proposed` · **Status** Agreed; I56 designs the real editor from it · **Decided in** [I37](../phases/I37-step-timing-design.md) · **Builds it** I56 · **Superseded by** none
 
-One form for every step, from the user's direction in I37: an optional name or description, a duration, a repeat count, and a wait after each repetition, which shows only when Repeat is 2 or more. Add step opens this form directly. It replaces screen 5; I38 designs the real editor from it. Annotation: 10 × (5 s + 2 s wait) is 1:10; N repetitions have N waits.
+One form for every step, from the user's direction in I37: an optional name or description, a duration, a repeat count, and a wait after each repetition, which shows only when Repeat is 2 or more. Add step opens this form directly. It replaces screen 5; I56 designs the real editor from it. Annotation: 10 × (5 s + 2 s wait) is 1:10; N repetitions have N waits.
 
 <details><summary>Text wireframe</summary>
 
@@ -378,7 +378,7 @@ One form for every step, from the user's direction in I37: an optional name or d
 
 ### 13. New step (proposed)
 
-**ID** `guided-break/13-new-timed-step-proposed` · **Status** Agreed; I38 designs the real editor from it · **Decided in** [I37](../phases/I37-step-timing-design.md) · **Builds it** I38 · **Superseded by** none
+**ID** `guided-break/13-new-timed-step-proposed` · **Status** Agreed; I56 designs the real editor from it · **Decided in** [I37](../phases/I37-step-timing-design.md) · **Builds it** I56 · **Superseded by** none
 
 A new step: examples show as placeholder text (grey), not values. Repeat starts at Once, so Wait after each is hidden and the step is a plain timed step until the user raises the count. Annotation: placeholders in the wireframe are in angle brackets. The ID predates the single form; at Once a new step is the timed step the ID names.
 

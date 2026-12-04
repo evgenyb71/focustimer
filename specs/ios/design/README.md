@@ -9,7 +9,7 @@ One place for how FocusTimer looks and is meant to look: screenshots of the buil
 
 ## Status
 
-Every screen has one status, shown on its own entry in the screen document and in the catalogue below; the two must match. A screen document can hold screens in different states, for example editor screens built by I38 while guidance screens wait for I40.
+Every screen has one status, shown on its own entry in the screen document and in the catalogue below; the two must match. A screen document can hold screens in different states, for example editor screens built by I56 while guidance screens wait for I40.
 
 | Status | Meaning |
 | --- | --- |
@@ -36,7 +36,7 @@ Each screen has a stable ID, `<area>/<NN-name>`, such as `guided-break/07-step-r
 | [guided-break/01-main-routine-chosen](mockups/guided-break/01-main-routine-chosen.svg) | Main screen, routine chosen | Agreed: redesigned in I52 | [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md) | I38, I40 |
 | [guided-break/02-routine-picker](mockups/guided-break/02-routine-picker.svg) | Break routine picker, choose only | Agreed: redesigned in I52 | [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md) | I40 |
 | [guided-break/03-settings-routines](mockups/guided-break/03-settings-routines.svg) | Settings: routine list, Help and About | Agreed: redesigned in I52 | [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md) | I38; Help and About I55 |
-| [guided-break/04-routine-editor](mockups/guided-break/04-routine-editor.svg) | Routine editor | Agreed; reviewed again in I38 | [I36](../phases/I36-guided-break-design.md) | I38 |
+| [guided-break/04-routine-editor](mockups/guided-break/04-routine-editor.svg) | Routine editor | Agreed; reworked in I56 | [I36](../phases/I36-guided-break-design.md) | I56 |
 | [guided-break/05-step-editor](mockups/guided-break/05-step-editor.svg) | Step editor (fields illustrative) | Superseded by guided-break/12 and 13 (I37) | [I36](../phases/I36-guided-break-design.md) | None |
 | [guided-break/06-focus-complete-guided](mockups/guided-break/06-focus-complete-guided.svg) | Focus complete, guided Break next | Agreed | [I36](../phases/I36-guided-break-design.md) | I40 |
 | [guided-break/07-step-running](mockups/guided-break/07-step-running.svg) | Guided Break, a step running | Revisit: I39 and I40 redesign, likely without Back and Skip | [I36](../phases/I36-guided-break-design.md) | I40 |
@@ -44,8 +44,8 @@ Each screen has a stable ID, `<area>/<NN-name>`, such as `guided-break/07-step-r
 | [guided-break/09-routine-too-long](mockups/guided-break/09-routine-too-long.svg) | Routine longer than the Break | Agreed; I40 reviews whether it is needed | [I36](../phases/I36-guided-break-design.md) | I40 |
 | [guided-break/10-settings-empty](mockups/guided-break/10-settings-empty.svg) | Settings, no routines yet | Agreed: redesigned in I52 | [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md) | I38; Help and About I55 |
 | [guided-break/11-picker-while-waiting](mockups/guided-break/11-picker-while-waiting.svg) | Picker while waiting for Break | Agreed | [I36](../phases/I36-guided-break-design.md) | I40 |
-| [guided-break/12-step-editor-proposed](mockups/guided-break/12-step-editor-proposed.svg) | Step editor, one form | Agreed | [I37](../phases/I37-step-timing-design.md) | I38 |
-| [guided-break/13-new-timed-step-proposed](mockups/guided-break/13-new-timed-step-proposed.svg) | New step, placeholders | Agreed | [I37](../phases/I37-step-timing-design.md) | I38 |
+| [guided-break/12-step-editor-proposed](mockups/guided-break/12-step-editor-proposed.svg) | Step editor, one form | Agreed | [I37](../phases/I37-step-timing-design.md) | I56 |
+| [guided-break/13-new-timed-step-proposed](mockups/guided-break/13-new-timed-step-proposed.svg) | New step, placeholders | Agreed | [I37](../phases/I37-step-timing-design.md) | I56 |
 | [guided-break/14-add-step-menu-proposed](mockups/guided-break/14-add-step-menu-proposed.svg) | Add step menu of kinds | Proposed, set aside until a second kind of step | [I37](../phases/I37-step-timing-design.md) | Not scheduled |
 | [guided-break/15-main-plain-break](mockups/guided-break/15-main-plain-break.svg) | Main screen, Plain Break | Agreed | [I52](../phases/I52-settings-design.md) | I38 |
 | [guided-break/16-main-routine-unavailable](mockups/guided-break/16-main-routine-unavailable.svg) | Main screen, chosen routine cannot run | Agreed | [I52](../phases/I52-settings-design.md) | I38, I40 |
