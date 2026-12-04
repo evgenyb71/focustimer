@@ -1,10 +1,10 @@
 # Guided Break screens
 
-Planned screens from [I36](../phases/I36-guided-break-design.md) (1 to 11), [I37](../phases/I37-step-timing-design.md) (12 to 14), and [I52](../phases/I52-settings-design.md) (15 and 16, and the redesigns of 1, 2, 3, and 10). **None is built**, and several were marked Revisit after the user's walkthrough: their phase redesigns them before building. Every phase that builds a screen reviews its design with the user first ([rule](README.md#design-review-before-building)). Each screen has its own status line; the [catalogue](README.md#screen-catalogue) lists the same values. Wording, layout, and controls are refined by the phase that builds each screen, and the decisions behind them are in the I36 spec.
+Planned screens from [I36](../phases/I36-guided-break-design.md) (1 to 11), [I37](../phases/I37-step-timing-design.md) (12 to 14), [I52](../phases/I52-settings-design.md) (15 and 16, and the redesigns of 1, 2, 3, and 10), and [I38](../phases/I38-routine-list.md) (17 to 22, its authoring-only screens). **None is built**, and several were marked Revisit after the user's walkthrough: their phase redesigns them before building. Every phase that builds a screen reviews its design with the user first ([rule](README.md#design-review-before-building)). Each screen has its own status line; the [catalogue](README.md#screen-catalogue) lists the same values. Wording, layout, and controls are refined by the phase that builds each screen, and the decisions behind them are in the I36 spec.
 
 The example throughout: Focus 45 min, Break 15 min, and the routine "Desk stretches" with four steps taking 2 min 40 s (the shoulder repetitions at 3 s, an illustration only), which leaves 12 min 20 s of rest. Times on different screens are consistent with one Break deadline. Screens redesigned or added in I52 use the I37 timing instead: the same routine takes 3 min 20 s, leaving 11 min 40 s of rest.
 
-Overview boards: [main screen](mockups/guided-break/overview-main.svg), [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg), [step editor](mockups/guided-break/overview-steps.svg).
+Overview boards: [main screen](mockups/guided-break/overview-main.svg), [authoring routines (I38)](mockups/guided-break/overview-authoring.svg), [I38 states](mockups/guided-break/overview-authoring-states.svg), [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg), [step editor](mockups/guided-break/overview-steps.svg).
 
 ## Flow
 
@@ -431,7 +431,7 @@ Choosing a kind when adding a step, for the day a second, different kind of step
 
 ### 15. Main screen, Plain Break
 
-**ID** `guided-break/15-main-plain-break` · **Status** Agreed · **Decided in** [I52](../phases/I52-settings-design.md) · **Builds it** I38 · **Superseded by** none
+**ID** `guided-break/15-main-plain-break` · **Status** Built in [I38](../phases/I38-routine-list.md) · **Decided in** [I52](../phases/I52-settings-design.md) · **Builds it** I38 · **Superseded by** none
 
 Today's idle screen with Settings in place of ×; the only visible change to the built app from I52. No routine line in Plain mode: the choice is made in Settings. The completed screen ("Cycle complete") also gains Settings in its header; it has no × today. While a timer runs or waits for Break, the header keeps ×, as today, and offers no Settings.
 
@@ -491,6 +491,142 @@ The routine line when the chosen routine cannot run in the current Break, here a
 </details>
 
 ![Screen 16 mockup](mockups/guided-break/16-main-routine-unavailable.svg)
+
+### 17. Settings, authoring only (I38)
+
+**ID** `guided-break/17-settings-authoring` · **Status** Built in [I38](../phases/I38-routine-list.md) · **Decided in** [I38](../phases/I38-routine-list.md) · **Builds it** I38 · **Superseded by** none
+
+The interim Settings for I38's authoring-only rollout: the routine list without None or checkmarks, since choosing arrives with I40, and without Help and About, which arrive with I55. Each row shows the routine's name and "No steps yet" until I56 adds steps, and opens its routine page (screen 20) with a chevron, the standard control for a row that opens details. A damaged routine shows its name if it can be read, with "Can't be read" in amber; tapping it asks to remove it (screen 22). New Break routine ends the list (screen 19). Screen 3 stays the target that I40 and I55 complete.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Settings                       Done │
+├─────────────────────────────────────┤
+│ ROUTINES                            │
+│ Desk stretches                    › │
+│ No steps yet                        │
+│ Eye rest                          › │
+│ No steps yet                        │
+│ Morning set                       › │  damaged
+│ Can't be read                       │  amber
+│ + New Break routine                 │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 17 mockup](mockups/guided-break/17-settings-authoring.svg)
+
+### 18. Settings, no routines (I38)
+
+**ID** `guided-break/18-settings-authoring-empty` · **Status** Built in [I38](../phases/I38-routine-list.md) · **Decided in** [I38](../phases/I38-routine-list.md) · **Builds it** I38 · **Superseded by** none
+
+The interim version of screen 10: only New Break routine, since Help and About wait for I55.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Settings                       Done │
+├─────────────────────────────────────┤
+│ ROUTINES                            │
+│ [ New Break routine ]               │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 18 mockup](mockups/guided-break/18-settings-authoring-empty.svg)
+
+### 19. New Break routine
+
+**ID** `guided-break/19-routine-new` · **Status** Built in [I38](../phases/I38-routine-list.md) · **Decided in** [I38](../phases/I38-routine-list.md) · **Builds it** I38 · **Superseded by** none
+
+Creating a routine: a modal page over Settings with Cancel and Save. Save is unavailable until the name has text other than spaces. The placeholder is an example, not a value. The routine is created with no steps and listed at the end.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Cancel    New Break routine    Save │  Save unavailable
+├─────────────────────────────────────┤
+│ NAME                                │
+│ Desk stretches                      │  placeholder
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 19 mockup](mockups/guided-break/19-routine-new.svg)
+
+### 20. Routine page (I38)
+
+**ID** `guided-break/20-routine-page` · **Status** Built in [I38](../phases/I38-routine-list.md) · **Decided in** [I38](../phases/I38-routine-list.md) · **Builds it** I38; I56 grows it into screen 4 · **Superseded by** none
+
+An existing routine in I38, opened from its row: its name and Delete Break routine. A changed name is saved when the user goes back; an empty name reverts to the last one. I56 adds the steps, the total, and Duplicate, growing this page into the routine editor (screen 4).
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ ‹ Settings     Desk stretches       │
+├─────────────────────────────────────┤
+│ NAME                                │
+│ Desk stretches                      │
+├─────────────────────────────────────┤
+│ Delete Break routine                │  red
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 20 mockup](mockups/guided-break/20-routine-page.svg)
+
+### 21. Delete confirmation
+
+**ID** `guided-break/21-routine-delete-confirm` · **Status** Built in [I38](../phases/I38-routine-list.md) · **Decided in** [I38](../phases/I38-routine-list.md) · **Builds it** I38 · **Superseded by** none
+
+Delete Break routine asks first, with the standard iOS confirmation: the routine's name, that it can't be undone, the destructive action, and Cancel. Deleting returns to Settings.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│     Delete "Desk stretches"?        │
+│      This can't be undone.          │
+│       Delete Break routine          │  red
+├─────────────────────────────────────┤
+│              Cancel                 │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 21 mockup](mockups/guided-break/21-routine-delete-confirm.svg)
+
+### 22. Remove a damaged routine
+
+**ID** `guided-break/22-damaged-remove-confirm` · **Status** Built in [I38](../phases/I38-routine-list.md) · **Decided in** [I38](../phases/I38-routine-list.md) · **Builds it** I38 · **Superseded by** none
+
+Tapping a damaged routine never opens it as a blank routine. It asks to remove it, with the same confirmation pattern. Until the user removes it, its saved data is kept unchanged, and saving the other routines writes it back as found (I54).
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ "Morning set" can't be read, so it  │
+│    can't be opened. Remove it?      │
+│          Remove routine             │  red
+├─────────────────────────────────────┤
+│              Cancel                 │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 22 mockup](mockups/guided-break/22-damaged-remove-confirm.svg)
 
 ## Earlier versions
 

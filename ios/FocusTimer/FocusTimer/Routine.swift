@@ -2,9 +2,19 @@ import Foundation
 
 /// A named, ordered list of steps for a Guided Break. Its time comes only from its steps' segments.
 nonisolated struct Routine: Codable, Equatable, Identifiable {
+    /// The longest name, in characters as users see them (I38).
+    static let nameLimit = 50
+
     var id: UUID
     var name: String
     var steps: [RoutineStep]
+
+    /// A name as it will be saved: trimmed, or nil when empty or longer than `nameLimit`.
+    static func validatedName(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.count <= nameLimit else { return nil }
+        return trimmed
+    }
 
     /// A step's segment with the position of its step in the routine.
     struct Segment: Equatable {
@@ -65,6 +75,19 @@ nonisolated enum SavedRoutine: Equatable {
         switch self {
         case .readable(let routine): routine.id
         case .damaged(let id, _): id
+        }
+    }
+
+    /// The name to list: the routine's, or for a damaged entry the name it still holds, if any.
+    var name: String? {
+        switch self {
+        case .readable(let routine):
+            return routine.name
+        case .damaged(_, let raw):
+            struct NameOnly: Decodable { var name: String? }
+            let name = (try? JSONDecoder().decode(NameOnly.self, from: raw))?.name?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            return name?.isEmpty == false ? name : nil
         }
     }
 }

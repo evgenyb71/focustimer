@@ -1,16 +1,29 @@
 #!/bin/sh
 # Runs the unit tests and fails unless the build succeeds, tests ran, and none failed.
-# With --ui first, runs the UI tests (the accessibility audit, "FocusTimer UI Tests" scheme) instead.
-# Usage: scripts/test.sh [--ui] [device name] [iOS version]
+# With --ui first, runs the minimal UI tests instead ("FocusTimer UI Tests" scheme): the screen flows and the
+# accessibility audit at the default text size. With --allui, runs every UI test, including the largest-text
+# audit, which takes most of the time; run it once before an App Store submission (roadmap: I21).
+# Usage: scripts/test.sh [--ui | --allui] [device name] [iOS version]
 set -u
 
 scheme=FocusTimer
 kind=Tests
-if [ "${1:-}" = --ui ]; then
-    scheme="FocusTimer UI Tests"
-    kind=UITests
-    shift
-fi
+# UI tests that only check larger text sizes; --ui skips them and --allui runs them.
+extended_ui="-skip-testing:FocusTimerUITests/AccessibilityAuditTests/testAuditAtLargestTextSize"
+filter=""
+case "${1:-}" in
+    --ui)
+        scheme="FocusTimer UI Tests"
+        kind=UITests
+        filter=$extended_ui
+        shift
+        ;;
+    --allui)
+        scheme="FocusTimer UI Tests"
+        kind=AllUITests
+        shift
+        ;;
+esac
 device=${1:-iPhone 17 Pro}
 os=${2:-26.5}
 cd "$(dirname "$0")/.." || exit 1
@@ -23,7 +36,7 @@ summary=/tmp/FocusTimer$kind-$stamp.json
 xcodebuild -project ios/FocusTimer/FocusTimer.xcodeproj -scheme "$scheme" \
     -destination "platform=iOS Simulator,name=$device,OS=$os" \
     -derivedDataPath /tmp/FocusTimerDerivedData -resultBundlePath "$bundle" \
-    CODE_SIGNING_ALLOWED=NO test >"$log" 2>&1
+    ${filter:+"$filter"} CODE_SIGNING_ALLOWED=NO test >"$log" 2>&1
 status=$?
 
 if ! xcrun xcresulttool get test-results summary --path "$bundle" >"$summary" 2>/dev/null; then

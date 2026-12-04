@@ -6,6 +6,7 @@ struct ContentView: View {
     /// The time and end symbol grow with Dynamic Type, capped so the time stays on one line.
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 48
     @ScaledMetric(relativeTo: .largeTitle) private var endSymbolSize: CGFloat = 56
+    @State private var showingSettings = false
 
     private var isAccessibilitySize: Bool { dynamicTypeSize.isAccessibilitySize }
 
@@ -54,6 +55,16 @@ struct ContentView: View {
                 .padding(20)
             }
         }
+        .sheet(isPresented: $showingSettings) {
+            SettingsView()
+        }
+        // Settings exists only in idle and completed. When a cycle starts while it is open, for example from a Break
+        // alert's Restart, it closes; `TimerStore` already refuses routine changes, so unsaved edits are dropped.
+        .onChange(of: timer.canEditRoutines) { _, canEdit in
+            if !canEdit {
+                showingSettings = false
+            }
+        }
     }
 
     // MARK: Header
@@ -99,7 +110,16 @@ struct ContentView: View {
                 }
                 .accessibilityLabel(timer.state.paused ? "Resume timer" : "Pause timer")
             }
-            if timer.canCancel {
+            // Idle and completed offer Settings; × appears only while there is a timer to cancel (I52).
+            if timer.canEditRoutines {
+                Button {
+                    showingSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel("Settings")
+                .accessibilityIdentifier("settingsButton")
+            } else if timer.canCancel {
                 Button {
                     timer.cancel()
                 } label: {
