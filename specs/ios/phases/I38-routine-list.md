@@ -49,7 +49,7 @@ Tick an item only when it is done.
 - [x] User: run Cmd+U and the walkthrough; record in Results as user-reported.
 - [x] Update the design folder (statuses, entries, recaptured built app screens), the tech stack, and the mission.
 - [x] Set `Status: verified` and move the roadmap row to Completed.
-- [ ] Open the PR with screenshots; fix correctness findings from the Codex review and rerun the affected checks.
+- [x] Open the PR with screenshots; fix correctness findings from the Codex review and rerun the affected checks.
 
 ## Design review
 
@@ -142,7 +142,7 @@ PASSED
 
 That is `scripts/test.sh` (about 30 s) and the minimal `scripts/test.sh --ui` (about 2 min). The UI run covers the two Settings flow tests and the default-size audit of nine screens. Before the split, the full audit, including the largest text size, passed on the same build, and the flow tests passed on their own. `--allui` was not rerun after the split.
 
-User-reported, 2026-12-04: the tests pass and the walkthrough flow works. The user did not list each check, the device, or the OS. The user also saw three iOS log lines in Xcode's console, "Conversion error! {{0, 956}, {440, 0}} was converted to …", on a 440 × 956 pt screen. The rect is the hidden keyboard's strip at the bottom of the screen, converted into a scaled view. They are being fixed in a follow-up commit on this branch.
+User-reported, 2026-12-04: the tests pass and the walkthrough flow works. The user did not list each check, the device, or the OS. The user also saw three iOS log lines in Xcode's console, "Conversion error! {{0, 956}, {440, 0}} was converted to …", on a 440 × 956 pt screen. The rect is the hidden keyboard's strip at the bottom of the screen, converted into a scaled view. A follow-up that made New Break routine a page inside Settings was tried, then rolled back at the user's request. The log cleanup is separate work after I38: on iOS 27, any navigation bar prints "cannot add handler to 0 from 0 - dropping" five times when shown, and any sheet or full-screen cover prints it once, even with nothing inside (Core Animation; Apple's own processes print it too; see the [forum report](https://developer.apple.com/forums/thread/847181)).
 
 The unit tests are the earlier 317, plus 18 for routine editing (creating, renaming, deleting, damaged entries, the lock, relaunch, and the list's summary) and the Settings contrast check.
 
@@ -168,3 +168,15 @@ Remaining limitations:
 - VoiceOver and the largest text size were not checked by hand, and `--allui` was not rerun after the split.
 - A physical device is untested.
 - Damaged saved data on a device is covered only by seeded tests.
+
+### Review
+
+Codex review of the PR, posted 2026-12-04. It found the production changes sound and raised one finding, fixed:
+
+- **[P2] The empty-Settings audit did not guarantee an empty list.** Its launch passed no `-routines`, so the app read whatever an earlier test, such as a flow test, had saved in its container. The audit's only check, the New Break routine button, also exists in populated Settings. Fixed:
+  - Every audit launch now passes `-routines` explicitly: an empty list for the main screens and empty Settings, and two routines plus a damaged entry for the other Settings screens.
+  - Before auditing, empty Settings asserts that no routine rows are listed, and populated Settings asserts that its routines are.
+
+The review saw the page follow-up, which has since been rolled back, so its comments on that commit no longer apply.
+
+Agent-run after the fix, 2026-12-04, iPhone 17 Pro, iOS 26.5: `scripts/test.sh --ui` passed twice in a row (3 of 3 each time). The second run audited empty Settings after the first run's flow tests had left routines in the app's container. No app code changed, so the unit tests were not rerun.

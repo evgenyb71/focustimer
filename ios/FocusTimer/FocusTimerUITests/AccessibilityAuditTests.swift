@@ -115,11 +115,22 @@ final class AccessibilityAuditTests: XCTestCase {
             XCTAssertTrue(new.waitForExistence(timeout: 5), "newRoutine: no New Break routine button")
             new.tap()
             XCTAssertTrue(app.textFields["newRoutineNameField"].waitForExistence(timeout: 5), "newRoutine did not open")
-        case .settingsWithRoutines, .settingsEmpty:
+        case .settingsWithRoutines:
             XCTAssertTrue(app.buttons["newRoutineButton"].waitForExistence(timeout: 5), "\(screen) did not open")
+            XCTAssertTrue(Self.anyLabel(containing: "No steps yet", in: app).exists, "settingsWithRoutines: the seeded routines are not listed")
+        case .settingsEmpty:
+            XCTAssertTrue(app.buttons["newRoutineButton"].waitForExistence(timeout: 5), "\(screen) did not open")
+            // The empty state, not a list left by an earlier test: no routine rows at all.
+            XCTAssertFalse(Self.anyLabel(containing: "No steps yet", in: app).exists, "settingsEmpty: routines are listed")
+            XCTAssertFalse(Self.anyLabel(containing: "Can't be read", in: app).exists, "settingsEmpty: a damaged routine is listed")
         case .idle, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete:
             break
         }
+    }
+
+    /// Any element whose label contains `text`; a row's lines can be merged into its button's label.
+    private static func anyLabel(containing text: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
     /// Screenfuls audited at the largest text size.
@@ -208,15 +219,19 @@ final class AccessibilityAuditTests: XCTestCase {
             "-state", plistData(state),
             "-schemaVersion", plistData(3),
         ]
-        if screen.isSettings, screen != .settingsEmpty {
-            // Two routines and one entry this version cannot read, as I54 saves them.
-            let routines: [[String: Any]] = [
+        // Every launch states its routines, because a missing argument would read whatever an earlier test saved in
+        // the app's container. Settings screens with routines get two and one entry this version cannot read.
+        let routines: [[String: Any]] = switch screen {
+        case .settingsWithRoutines, .routinePage, .newRoutine:
+            [
                 ["id": UUID().uuidString, "name": "Desk stretches", "steps": [] as [Any]],
                 ["id": UUID().uuidString, "name": "Eye rest", "steps": [] as [Any]],
                 ["id": UUID().uuidString, "name": "Morning set", "steps": [["kind": "video"]]],
             ]
-            arguments += ["-routines", plistData(routines)]
+        case .idle, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete, .settingsEmpty:
+            []
         }
+        arguments += ["-routines", plistData(routines)]
         return arguments
     }
 
