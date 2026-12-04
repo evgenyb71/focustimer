@@ -1,8 +1,8 @@
 import Foundation
 
-/// The timer's saved records, `config` and `state`, and the `schemaVersion` that describes their format.
+/// The saved records, `config`, `state`, and `routines`, and the `schemaVersion` that describes their format.
 /// Owns the keys, the migrations, decoding, and saving. What the loaded data means (repairs, the launch
-/// reset, alerts) stays with `TimerStore`.
+/// reset, alerts, a routine choice that no longer exists) stays with `TimerStore`.
 @MainActor
 struct SavedRecords {
     /// One saved record as launch found it.
@@ -29,11 +29,12 @@ struct SavedRecords {
         case unsupportedVersion
     }
 
-    /// Version of the saved `config` and `state` format. Records saved before versioning are version 0.
-    nonisolated static let currentSchemaVersion = 3
+    /// Version of the saved records' format. Records saved before versioning are version 0.
+    nonisolated static let currentSchemaVersion = 4
 
     static let configurationKey = "config"
     static let stateKey = "state"
+    static let routinesKey = "routines"
     static let schemaVersionKey = "schemaVersion"
 
     /// Steps that update saved records by one version, in order: the step at index n migrates version n to n + 1.
@@ -53,6 +54,10 @@ struct SavedRecords {
         },
         // 2 → 3: adds the `completed` phase. No record changes; the new version makes builds that predate it
         // treat such data as a newer version instead of failing to decode the state.
+        { _ in },
+        // 3 → 4: adds the `routines` record and the optional routine IDs in `config` and `state`; a missing ID
+        // is Plain Break and a missing record means no routines, so no record changes. The new version keeps
+        // older builds from saving over a routine choice they would drop.
         { _ in },
     ]
 
@@ -75,6 +80,46 @@ struct SavedRecords {
             configuration: Self.read(TimerStore.Configuration.self, key: Self.configurationKey, from: store),
             state: Self.read(TimerStore.TimerState.self, key: Self.stateKey, from: store)
         )
+    }
+
+    /// The routines record, read entry by entry: an entry this version cannot decode becomes `.damaged` and
+    /// leaves the others readable. Unreadable only if the record is not a list. Call after `load()` returned
+    /// `.loaded`; nothing is written.
+    func loadRoutines() -> Record<[SavedRoutine]> {
+        guard let data = store.data(forKey: Self.routinesKey) else { return .missing }
+        guard let entries = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) as? [Any] else {
+            return .unreadable
+        }
+        return .valid(entries.map(Self.decodeRoutine))
+    }
+
+    /// Saves the routines, keeping each damaged entry's JSON as it was found.
+    mutating func saveRoutines(_ routines: [SavedRoutine], configuration: TimerStore.Configuration, state: TimerStore.TimerState) {
+        claimUnsupportedVersion(configuration: configuration, state: state)
+        let entries: [Any] = routines.compactMap { entry in
+            let data: Data? = switch entry {
+            case .readable(let routine): try? JSONEncoder().encode(routine)
+            case .damaged(_, let raw): raw
+            }
+            return data.flatMap { try? JSONSerialization.jsonObject(with: $0, options: [.fragmentsAllowed]) }
+        }
+        if let data = try? JSONSerialization.data(withJSONObject: entries) {
+            store.setData(data, forKey: Self.routinesKey)
+        }
+    }
+
+    private struct RoutineIdentity: Decodable {
+        var id: UUID
+    }
+
+    private static func decodeRoutine(_ entry: Any) -> SavedRoutine {
+        guard let raw = try? JSONSerialization.data(withJSONObject: entry, options: [.fragmentsAllowed]) else {
+            return .damaged(id: nil, raw: Data("null".utf8))
+        }
+        if let routine = try? JSONDecoder().decode(Routine.self, from: raw) {
+            return .readable(routine)
+        }
+        return .damaged(id: (try? JSONDecoder().decode(RoutineIdentity.self, from: raw))?.id, raw: raw)
     }
 
     /// Which record a save is for.

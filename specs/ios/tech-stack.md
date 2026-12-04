@@ -8,7 +8,7 @@ Build and test commands are in [AGENTS.md](../../AGENTS.md#build-and-verificatio
 | Toolchain | Swift 6 language mode; Xcode 26.5 or later |
 | UI | SwiftUI `ContentView`, native SF Symbols, asset catalog |
 | State | `@MainActor TimerStore: ObservableObject`; `TimerStore.shared` is the app's single instance |
-| Persistence | Codable JSON in UserDefaults keys `config` and `state`, plus a JSON-encoded integer `schemaVersion` (current version 3) |
+| Persistence | Codable JSON in UserDefaults keys `config`, `state`, and `routines`, plus a JSON-encoded integer `schemaVersion` (current version 4) |
 | Timing | Foundation `Date` deadlines; one-second `Timer` for display and reconciliation |
 | Notifications | UserNotifications local requests, categories, and actions; UIKit app delegate bridge |
 | Lifecycle | SwiftUI `scenePhase` activation and launch reconciliation |
@@ -21,7 +21,8 @@ Under `ios/FocusTimer/`:
 
 - `FocusTimer.xcodeproj`: scheme `FocusTimer`, bundle `com.ebochkarev.FocusTimer`, automatic signing for physical devices. Simulator builds need no signing.
 - `FocusTimer/TimerStore.swift`: configuration, transitions, repair, the launch reset, countdown, and deadline reconciliation.
-- `FocusTimer/SavedRecords.swift`: the saved keys, schema version and migrations, loading each record once as missing, unreadable, or valid, and saving, including claiming an unsupported version on the first save.
+- `FocusTimer/SavedRecords.swift`: the saved keys, schema version and migrations, loading each record once as missing, unreadable, or valid, and saving, including claiming an unsupported version on the first save. The `routines` record is read entry by entry.
+- `FocusTimer/RoutineStep.swift`: a Guided Break step and every rule about it (I37): fields, bounds, the Once rule, length, timed segments, and the text of an unnamed step. `FocusTimer/Routine.swift`: routines, their total and whether they fit a Break, saved entries that may be damaged, the routine choice, and what the choice gives when Break starts. Nothing on screen uses them yet.
 - `FocusTimer/Clock.swift`, `KeyValueStore.swift`: the injected time and storage boundaries.
 - `FocusTimer/NotificationScheduler.swift`: identifiers, categories, alert content, and authorization; the injected `NotificationScheduling` boundary and `SystemNotificationScheduler`.
 - `FocusTimer/FocusTimerApp.swift`: entry point, scene lifecycle, notification response delegation.
@@ -37,6 +38,8 @@ Things the code does not make obvious:
 
 - `TimerStore` is the single owner of transitions. Time, storage, and notifications go through three small injected boundaries, so tests use doubles for all of them. Keep these small; do not add a framework. The app delegate's category setup and authorization request remain static.
 - `SavedRecords` owns saved data; `TimerStore` decides what loaded data means and when to save. `schemaVersion` is read before decoding; a missing key means version 0. Migrations run step by step (`SavedRecords.migrations`). A step can change no records and only raise the version, which makes older builds leave newer data alone.
+- Guided Break time comes only from `RoutineStep.segments`; totals and the fits-the-Break check add segments. At repeat 1 a saved wait is kept but never counted. The fit uses the configured Break length, not the Debug short minute (I39 decides how short minutes apply to steps).
+- The routine choice is `Configuration.breakRoutineID` and the choice a cycle's Focus alert named is `TimerState.namedRoutineID`, kept through completed; nil is Plain Break in both and is left out when saving, so plain records save as they did before version 4. Launch turns a choice of a routine that no longer exists into Plain Break, saved as a repair with the repair notice, and sets `routineChoiceFellBack`. A routine entry that cannot be decoded stays as its raw JSON (`SavedRoutine.damaged`), keeps its ID if readable, and is written back unchanged by `saveRoutines`; the `routines` record is never rewritten at launch, and the first save after an unsupported version leaves it alone. A running Guided Break keeps no copy of its routine.
 - `cycleID` is created on Focus start and kept through completed; it is removed on Cancel, Done, and a launch reset, and a new Focus replaces it.
 - The launch reset goes by the saved phase, before reconciling. A saved waiting or completed state becomes idle, while a running phase that expired while closed reconciles to its end screen. That screen is saved, so the next launch resets it.
 - Notification IDs `focusComplete` and `breakComplete` identify alerts for removal, not cycles. The cycle is in `userInfo["cycleID"]`.

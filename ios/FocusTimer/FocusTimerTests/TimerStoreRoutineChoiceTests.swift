@@ -1,0 +1,193 @@
+import Foundation
+import Testing
+@testable import FocusTimer
+
+@MainActor
+struct TimerStoreRoutineChoiceTests {
+    let clock = FakeClock()
+    let store = InMemoryStore()
+    let notifications = RecordingNotificationScheduler()
+
+    let routine = RoutineExamples.deskStretches
+
+    func encoded<T: Encodable>(_ value: T) -> Data {
+        (try? JSONEncoder().encode(value)) ?? Data()
+    }
+
+    /// Seeds current-version records: Focus 1 min and Break 5 min, with the given choice and routines JSON.
+    func seed(choice: UUID?, routinesJSON: Data?) {
+        let configuration = TimerStore.Configuration(durationASeconds: 60, durationBSeconds: 5 * 60, breakRoutineID: choice)
+        store.setData(encoded(configuration), forKey: "config")
+        if let routinesJSON { store.setData(routinesJSON, forKey: "routines") }
+        store.setData(encoded(TimerStore.currentSchemaVersion), forKey: "schemaVersion")
+    }
+
+    func makeTimer() -> TimerStore {
+        TimerStore(clock: clock, store: store, notifications: notifications, ticksAutomatically: false)
+    }
+
+    func savedConfiguration() -> TimerStore.Configuration? {
+        store.values["config"].flatMap { try? JSONDecoder().decode(TimerStore.Configuration.self, from: $0) }
+    }
+
+    func savedState() -> TimerStore.TimerState? {
+        store.values["state"].flatMap { try? JSONDecoder().decode(TimerStore.TimerState.self, from: $0) }
+    }
+
+    // MARK: Launch
+
+    @Test func noRoutinesAndPlainBreakByDefault() {
+        let timer = makeTimer()
+        #expect(timer.routines.isEmpty)
+        #expect(timer.configuration.routineChoice == .plain)
+        #expect(timer.breakOption == .plain)
+        #expect(!timer.routineChoiceFellBack)
+    }
+
+    @Test func aChosenRoutineIsKeptWithoutWrites() {
+        seed(choice: routine.id, routinesJSON: encoded([routine]))
+        let mark = store.writtenKeys.count
+
+        let timer = makeTimer()
+
+        #expect(timer.configuration.routineChoice == .routine(routine.id))
+        #expect(timer.routines == [.readable(routine)])
+        #expect(timer.breakOption == .guided(routine))
+        #expect(Array(store.writtenKeys.dropFirst(mark)).isEmpty)
+        #expect(timer.statusMessage != TimerStore.repairNotice)
+    }
+
+    @Test(arguments: [false, true])
+    func aDeletedChoiceFallsBackToPlainBreak(routinesRecordUnreadable: Bool) {
+        let other = Routine(id: UUID(), name: "Other", steps: [RoutineExamples.relax])
+        seed(choice: routine.id, routinesJSON: routinesRecordUnreadable ? Data("oops".utf8) : encoded([other]))
+        let savedRoutines = store.values["routines"]
+
+        let timer = makeTimer()
+
+        #expect(timer.configuration.routineChoice == .plain)
+        #expect(timer.routineChoiceFellBack)
+        #expect(timer.breakOption == .plain)
+        #expect(savedConfiguration()?.routineChoice == .plain)
+        #expect(savedConfiguration()?.durationBSeconds == 5 * 60)
+        #expect(timer.statusMessage == TimerStore.repairNotice)
+        // The routines record is never rewritten at launch.
+        #expect(store.values["routines"] == savedRoutines)
+    }
+
+    @Test func aDamagedChosenRoutineStaysChosenAndCannotRun() {
+        let json = "[{\"id\": \"\(routine.id.uuidString)\", \"name\": \"Broken\"}]"
+        seed(choice: routine.id, routinesJSON: Data(json.utf8))
+        let mark = store.writtenKeys.count
+
+        let timer = makeTimer()
+
+        #expect(timer.configuration.routineChoice == .routine(routine.id))
+        #expect(!timer.routineChoiceFellBack)
+        #expect(timer.breakOption == .unavailable(routineID: routine.id, reason: .damaged))
+        #expect(Array(store.writtenKeys.dropFirst(mark)).isEmpty)
+    }
+
+    @Test func aChosenRoutineWithNoStepsOrTooLongCannotRun() {
+        let empty = Routine(id: UUID(), name: "Empty", steps: [])
+        seed(choice: empty.id, routinesJSON: encoded([empty, routine]))
+        let timer = makeTimer()
+        #expect(timer.breakOption == .unavailable(routineID: empty.id, reason: .noSteps))
+
+        // 3:20 does not fit a 3-minute Break.
+        timer.configuration = TimerStore.Configuration(durationASeconds: 60, durationBSeconds: 3 * 60, breakRoutineID: routine.id)
+        #expect(timer.breakOption == .unavailable(routineID: routine.id, reason: .longerThanBreak(bySeconds: 20)))
+    }
+
+    @Test func unsupportedVersionHasNoRoutines() {
+        seed(choice: routine.id, routinesJSON: encoded([routine]))
+        store.setData(encoded(TimerStore.currentSchemaVersion + 1), forKey: "schemaVersion")
+
+        let timer = makeTimer()
+
+        #expect(timer.routines.isEmpty)
+        #expect(timer.configuration.routineChoice == .plain)
+    }
+
+    // MARK: The named choice
+
+    @Test func focusNamesTheChoiceForTheWholeCycle() {
+        seed(choice: routine.id, routinesJSON: encoded([routine]))
+        let timer = makeTimer()
+
+        timer.startFocus()
+        #expect(timer.state.namedChoice == .routine(routine.id))
+        #expect(savedState()?.namedRoutineID == routine.id)
+
+        clock.advance(by: 60)
+        timer.reconcileWithCurrentTime()
+        #expect(timer.state.phase == .waitingForAConfirm)
+        #expect(timer.state.namedRoutineID == routine.id)
+        #expect(timer.namedChoiceCanStart)
+
+        timer.startBreak()
+        #expect(timer.state.namedRoutineID == routine.id)
+
+        clock.advance(by: 5 * 60)
+        timer.reconcileWithCurrentTime()
+        #expect(timer.state.phase == .completed)
+        #expect(timer.state.namedRoutineID == routine.id)
+
+        timer.done()
+        #expect(timer.state == TimerStore.TimerState())
+    }
+
+    @Test func plainBreakNamesNothingAndCanStart() {
+        let timer = makeTimer()
+        timer.startFocus()
+        clock.advance(by: 60)
+        timer.reconcileWithCurrentTime()
+
+        #expect(timer.state.namedRoutineID == nil)
+        #expect(timer.namedChoiceCanStart)
+    }
+
+    @Test func aChangedChoiceNoLongerMatchesTheAlert() {
+        seed(choice: routine.id, routinesJSON: encoded([routine]))
+        let timer = makeTimer()
+        timer.startFocus()
+        clock.advance(by: 60)
+        timer.reconcileWithCurrentTime()
+
+        timer.configuration.routineChoice = .plain
+
+        #expect(timer.breakOption.canStartAsChosen)
+        #expect(!timer.namedChoiceCanStart)
+    }
+
+    @Test func aNamedRoutineThatCannotRunDoesNotStartFromTheAlert() {
+        seed(choice: routine.id, routinesJSON: encoded([routine]))
+        let timer = makeTimer()
+        timer.startFocus()
+        clock.advance(by: 60)
+        timer.reconcileWithCurrentTime()
+
+        timer.configuration.durationBSeconds = 3 * 60
+
+        #expect(timer.state.namedChoice == timer.configuration.routineChoice)
+        #expect(!timer.namedChoiceCanStart)
+    }
+
+    @Test func theNamedChoiceSurvivesRelaunchAndRepair() {
+        seed(choice: routine.id, routinesJSON: encoded([routine]))
+        let timer = makeTimer()
+        timer.startFocus()
+        timer.pauseOrResume()
+
+        let relaunched = makeTimer()
+        #expect(relaunched.state.paused)
+        #expect(relaunched.state.namedRoutineID == routine.id)
+
+        // A paused Focus with no time left is repaired to waiting, keeping the named routine.
+        var broken = relaunched.state
+        broken.remainingSeconds = 0
+        #expect(broken.repaired.phase == .waitingForAConfirm)
+        #expect(broken.repaired.namedRoutineID == routine.id)
+        #expect(TimerStore.TimerState(phase: .idle, namedRoutineID: routine.id).repaired == TimerStore.TimerState())
+    }
+}

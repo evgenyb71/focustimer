@@ -19,12 +19,21 @@ final class TimerStore: ObservableObject {
 
         var durationASeconds: Int = 60
         var durationBSeconds: Int = 60
+        /// The chosen Break routine; nil is Plain Break. Missing from records saved before version 4, and left
+        /// out when saving Plain Break, so a plain configuration saves as it did before routines.
+        var breakRoutineID: UUID?
 
-        /// Each duration rounded to the nearest whole minute, then clamped to its range.
+        var routineChoice: RoutineChoice {
+            get { RoutineChoice(routineID: breakRoutineID) }
+            set { breakRoutineID = newValue.routineID }
+        }
+
+        /// Each duration rounded to the nearest whole minute, then clamped to its range. The routine choice is kept.
         var normalized: Configuration {
             Configuration(
                 durationASeconds: Self.normalize(durationASeconds, to: Self.focusRange),
-                durationBSeconds: Self.normalize(durationBSeconds, to: Self.breakRange)
+                durationBSeconds: Self.normalize(durationBSeconds, to: Self.breakRange),
+                breakRoutineID: breakRoutineID
             )
         }
 
@@ -56,27 +65,33 @@ final class TimerStore: ObservableObject {
         var remainingSeconds: Int?
         /// Identifies one Focus → Break cycle. Idle has none; every other phase has one.
         var cycleID: UUID?
+        /// The routine chosen when this cycle's Focus started, which its alert named; nil is Plain Break,
+        /// including cycles saved before version 4. Kept for the whole cycle; idle has none.
+        var namedRoutineID: UUID?
+
+        var namedChoice: RoutineChoice { RoutineChoice(routineID: namedRoutineID) }
 
         /// Fields that do not belong to the phase are removed. A running phase without a
         /// deadline falls back to idle; a paused phase without positive remaining time is
         /// treated as expired, so Focus waits for Break confirmation and Break is completed.
-        /// Every phase except idle gets a new cycle ID if it has none.
+        /// Every phase except idle gets a new cycle ID if it has none, and keeps its named routine.
         var repaired: TimerState {
             let cycleID = cycleID ?? UUID()
+            let named = namedRoutineID
             switch phase {
             case .idle:
                 return TimerState()
             case .waitingForAConfirm, .completed:
-                return TimerState(phase: phase, cycleID: cycleID)
+                return TimerState(phase: phase, cycleID: cycleID, namedRoutineID: named)
             case .runningA, .runningB:
                 if paused {
                     guard let remainingSeconds, remainingSeconds > 0 else {
-                        return TimerState(phase: phase == .runningA ? .waitingForAConfirm : .completed, cycleID: cycleID)
+                        return TimerState(phase: phase == .runningA ? .waitingForAConfirm : .completed, cycleID: cycleID, namedRoutineID: named)
                     }
-                    return TimerState(phase: phase, endTimestamp: nil, paused: true, remainingSeconds: remainingSeconds, cycleID: cycleID)
+                    return TimerState(phase: phase, endTimestamp: nil, paused: true, remainingSeconds: remainingSeconds, cycleID: cycleID, namedRoutineID: named)
                 }
                 guard let endTimestamp else { return TimerState() }
-                return TimerState(phase: phase, endTimestamp: endTimestamp, paused: false, remainingSeconds: nil, cycleID: cycleID)
+                return TimerState(phase: phase, endTimestamp: endTimestamp, paused: false, remainingSeconds: nil, cycleID: cycleID, namedRoutineID: named)
             }
         }
 
@@ -139,6 +154,11 @@ final class TimerStore: ObservableObject {
     @Published private(set) var state: TimerState
     @Published private(set) var displayedSeconds: Int?
     @Published private(set) var noticeMessage: String?
+    /// The saved routines, in order. Nothing changes them yet; routine editing is I38.
+    @Published private(set) var routines: [SavedRoutine] = []
+    /// True when launch found that the chosen routine no longer exists and chose Plain Break instead, for the
+    /// correction notice of the Break screens (I40).
+    @Published private(set) var routineChoiceFellBack = false
     /// True while the user has turned alerts off. Not saved; read at launch and on each activation.
     @Published private(set) var alertsDenied = false
     /// The latest permission read, kept so tests can wait for it.
@@ -173,7 +193,15 @@ final class TimerStore: ObservableObject {
             let stateUnreadable = stateRecord.isUnreadable
             let savedConfiguration = configurationRecord.value ?? Configuration()
             let savedState = stateRecord.value ?? TimerState()
-            let normalizedConfiguration = savedConfiguration.normalized
+            let loadedRoutines = records.loadRoutines().value ?? []
+            routines = loadedRoutines
+            var normalizedConfiguration = savedConfiguration.normalized
+            // A choice of a routine that no longer exists returns to Plain Break, and is saved as a repair.
+            // A damaged routine keeps its ID, so it stays chosen and cannot run.
+            if let chosen = normalizedConfiguration.breakRoutineID, !loadedRoutines.contains(where: { $0.id == chosen }) {
+                normalizedConfiguration.breakRoutineID = nil
+                routineChoiceFellBack = true
+            }
             configuration = normalizedConfiguration
             state = savedState.repaired.clampingPausedTime(to: normalizedConfiguration, secondsPerMinute: self.secondsPerMinute)
             if configuration != savedConfiguration || configurationUnreadable {
@@ -218,6 +246,17 @@ final class TimerStore: ObservableObject {
     /// belongs to the main actor.
     isolated deinit {
         ticker?.invalidate()
+    }
+
+    /// What the current routine choice gives in a Break of the configured length.
+    var breakOption: BreakOption {
+        BreakOption(configuration.routineChoice, routines: routines, breakSeconds: configuration.normalized.durationBSeconds)
+    }
+
+    /// Whether the Focus alert's OK may start Break: the choice it named is still the current choice, and that
+    /// choice can run. Nothing acts on it yet (I40).
+    var namedChoiceCanStart: Bool {
+        state.namedChoice == configuration.routineChoice && breakOption.canStartAsChosen
     }
 
     var canEditDurations: Bool { state.phase == .idle || state.phase == .completed }
@@ -332,12 +371,13 @@ final class TimerStore: ObservableObject {
         // launch can ignore an unsupported saved version while a Break request is still scheduled.
         notifications.cancelAllPendingCompletions()
         notifications.removeAllDeliveredCompletions()
-        startPhase(.runningA, durationSeconds: runLength(of: .runningA), cycleID: UUID())
+        // The cycle remembers the choice its Focus alert names.
+        startPhase(.runningA, durationSeconds: runLength(of: .runningA), cycleID: UUID(), namedRoutineID: configuration.breakRoutineID)
     }
 
     func startBreak() {
         guard state.phase == .waitingForAConfirm else { return }
-        startPhase(.runningB, durationSeconds: runLength(of: .runningB), cycleID: state.cycleID ?? UUID())
+        startPhase(.runningB, durationSeconds: runLength(of: .runningB), cycleID: state.cycleID ?? UUID(), namedRoutineID: state.namedRoutineID)
         notifications.removeDeliveredCompletion(for: .runningA)
     }
 
@@ -480,10 +520,13 @@ final class TimerStore: ObservableObject {
         configuration.runLength(of: phase, secondsPerMinute: secondsPerMinute) ?? 0
     }
 
-    private func startPhase(_ phase: Phase, durationSeconds: Int, cycleID: UUID) {
+    private func startPhase(_ phase: Phase, durationSeconds: Int, cycleID: UUID, namedRoutineID: UUID?) {
         let now = clock.now
         let deadline = now.addingTimeInterval(TimeInterval(durationSeconds))
-        state = TimerState(phase: phase, endTimestamp: deadline, paused: false, remainingSeconds: nil, cycleID: cycleID)
+        state = TimerState(
+            phase: phase, endTimestamp: deadline, paused: false, remainingSeconds: nil,
+            cycleID: cycleID, namedRoutineID: namedRoutineID
+        )
         noticeMessage = nil
         persistState()
         updateDisplayedTime()
@@ -511,9 +554,9 @@ final class TimerStore: ObservableObject {
         }
         switch state.phase {
         case .runningA:
-            state = TimerState(phase: .waitingForAConfirm, cycleID: state.cycleID)
+            state = TimerState(phase: .waitingForAConfirm, cycleID: state.cycleID, namedRoutineID: state.namedRoutineID)
         case .runningB:
-            state = TimerState(phase: .completed, cycleID: state.cycleID)
+            state = TimerState(phase: .completed, cycleID: state.cycleID, namedRoutineID: state.namedRoutineID)
             // The delivered Break alert is the current alert while completed; leaving completed removes it.
             notifications.cancelPendingCompletion(for: .runningB)
         case .idle, .waitingForAConfirm, .completed:

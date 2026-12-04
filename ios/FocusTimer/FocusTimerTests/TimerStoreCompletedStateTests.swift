@@ -133,7 +133,7 @@ struct TimerStoreCompletedStateTests {
 
     // MARK: Schema version 3
 
-    @Test func version2RecordsMigrateToVersion3Unchanged() {
+    @Test func version2RecordsMigrateToTheCurrentVersionUnchanged() {
         let state = encoded(TimerStore.TimerState(phase: .runningA, endTimestamp: clock.now.addingTimeInterval(30), cycleID: UUID()))
         seed(state: state, version: 2)
         let mark = store.writtenKeys.count
@@ -143,7 +143,7 @@ struct TimerStoreCompletedStateTests {
         #expect(timer.state.phase == .runningA)
         #expect(store.values["state"] == state)
         #expect(Array(store.writtenKeys.dropFirst(mark)) == ["schemaVersion"])
-        #expect(store.values["schemaVersion"] == (try? JSONEncoder().encode(3)))
+        #expect(store.values["schemaVersion"] == (try? JSONEncoder().encode(TimerStore.currentSchemaVersion)))
         #expect(timer.statusMessage != TimerStore.repairNotice)
     }
 
