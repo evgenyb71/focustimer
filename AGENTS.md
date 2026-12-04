@@ -14,8 +14,8 @@ Work on one phase at a time, on one short-lived branch in the main checkout. Bef
 
 1. **Start.** The user runs `$start-phase`, which agrees the open decisions, creates `feat/Ixx-short-name`, and writes the spec. Do not invoke it yourself.
 2. **Build.** Implement only that phase; split it if it is too large to review. Add Swift Testing tests for changed logic. Tick each item in the spec's Plan as soon as it is done, and only then, through the remaining steps too.
-3. **Verify.** Run `scripts/test.sh`. The user runs the spec's Xcode checks.
-4. **Record, on the same branch.** Spec results and `Status: verified`, the roadmap row moved to Completed, and the mission and tech stack if they changed. Nothing is left for after the merge.
+3. **Verify.** Run `scripts/test.sh`. If the phase changes any screen, text, or flow, also run `scripts/test.sh --ui` and extend the UI tests to cover new screens. The user runs the spec's Xcode checks.
+4. **Record, on the same branch.** Spec results and `Status: verified`, the roadmap row moved to Completed, and the mission and tech stack if they changed. If the phase changed what the user sees, also update the [design folder](specs/ios/design/README.md): each screen's status and entry, and recaptured [built app screens](specs/ios/design/built-app.md#refreshing). Nothing is left for after the merge.
 5. **Review.** Open a PR with a clear title. The user has Codex review it. Fix findings that affect correctness and skip style. After any fix, rerun the affected checks and update the results.
 6. **Merge.** Squash with `gh pr merge <number> --squash`, so the phase is one commit on `main`. Then update the local copy: `git switch main`, then `git pull --ff-only`.
 
@@ -26,6 +26,7 @@ Do not record merge or pushed commit hashes; the PR title and spec link are enou
 Scale the process to the risk:
 
 - **Docs-only or mechanical changes:** no spec. Use a `chore/` branch and say what changed in the PR.
+- **Screen, text, or flow changes:** also need the UI tests (`scripts/test.sh --ui`) and the design-folder update in steps 3 and 4.
 - **Saved data, notifications, or lifecycle changes:** also need a manual check in the spec. Changing the saved format needs the next `schemaVersion` and a migration test.
 
 Always preserve the single authoritative timer state, explicit Break confirmation, local persistence, and deadline-based recovery.

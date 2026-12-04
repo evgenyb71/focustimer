@@ -26,7 +26,7 @@ The phase is `$ARGUMENTS` if given, otherwise the first row in "Next phases". If
 
 Call `AskUserQuestion` with only what the documents leave open: scope, design decisions, and which checks the user will run. Put the recommended option first and state the exit check. Nothing is written until the user answers.
 
-If the phase builds or changes a screen or flow, the spec's Plan starts with a design review: go through the affected screens in `specs/ios/design/` with the user and record each as approved, updated, or redesigned before implementing. A screen marked Revisit must be redesigned; a screen with no design gets one first.
+If the phase builds or changes a screen or flow, the spec's Plan starts with a design review: go through the affected screens in `specs/ios/design/` with the user and record each as approved, updated, or redesigned before implementing. A screen marked Revisit must be redesigned; a screen with no design gets one first. Such a phase's Plan also ends with running `scripts/test.sh --ui` (extending the UI tests to new screens) and updating the design folder: screen statuses and entries, and recaptured built app screens.
 
 ## 3. Branch and spec
 
@@ -37,8 +37,8 @@ Run `git switch -c feat/Ixx-short-name`, then write `specs/ios/phases/Ixx-short-
 - **Decisions:** what the user decided, and any choice worth revisiting.
 - **Non-goals.**
 - **Plan:** a Markdown checkbox (`- [ ]`) for each implementation step, plus the workflow steps through recording results and the PR. All start unticked.
-- **Checks:** agent-run (`scripts/test.sh`, when Swift or project files change) and user-reported Xcode checks, with what stays unverified.
-- **Results:** empty until verified. Later it holds the `scripts/test.sh` output, user-reported checks, review findings, and remaining limitations.
+- **Checks:** agent-run (`scripts/test.sh` when Swift or project files change, and `scripts/test.sh --ui` when a screen, text, or flow changes) and user-reported Xcode checks, with what stays unverified.
+- **Results:** empty until verified. Later it holds the `scripts/test.sh` output (and `--ui` output when run), user-reported checks, review findings, and remaining limitations.
 
 Do not restate the invariants or list files.
 

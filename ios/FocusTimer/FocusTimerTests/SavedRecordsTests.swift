@@ -94,7 +94,7 @@ struct SavedRecordsTests {
 
     // MARK: Versions
 
-    @Test(arguments: [nil, 1, 2])
+    @Test(arguments: [nil, 1, 2, 3])
     func olderVersionMigratesAndSavesTheCurrentVersion(_ version: Int?) throws {
         let state = runningFocus
         seed(config: encoded(configuration), state: encoded(state), version: version.map { encoded($0) })
@@ -197,5 +197,129 @@ struct SavedRecordsTests {
         records.save(.state, configuration: configuration, state: TimerStore.TimerState())
 
         #expect(Array(store.writtenKeys.dropFirst(mark)) == ["state"])
+    }
+
+    // MARK: Routines
+
+    func loadedRoutines() -> SavedRecords.Record<[SavedRoutine]> {
+        var records = SavedRecords(store: store)
+        _ = records.load()
+        return records.loadRoutines()
+    }
+
+    @Test func missingRoutinesRecordIsMissing() {
+        seed(version: currentVersion)
+        guard case .missing = loadedRoutines() else {
+            Issue.record("expected the routines record missing")
+            return
+        }
+    }
+
+    @Test func routinesRoundTrip() throws {
+        seed(version: currentVersion)
+        var records = SavedRecords(store: store)
+        _ = records.load()
+        let routines: [SavedRoutine] = [.readable(RoutineExamples.deskStretches), .readable(Routine(id: UUID(), name: "Empty", steps: []))]
+
+        records.saveRoutines(routines, configuration: configuration, state: TimerStore.TimerState())
+
+        #expect(try #require(SavedRecords(store: store).loadRoutines().value) == routines)
+    }
+
+    @Test func aDamagedRoutineLeavesTheOthersReadable() throws {
+        let damagedID = UUID()
+        let good = String(decoding: encoded(RoutineExamples.deskStretches), as: UTF8.self)
+        let json = "[\(good), {\"id\": \"\(damagedID.uuidString)\", \"name\": \"Broken\", \"steps\": [{\"kind\": \"video\"}]}, 42]"
+        seed(version: currentVersion)
+        store.setData(Data(json.utf8), forKey: "routines")
+        let mark = store.writtenKeys.count
+
+        let routines = try #require(loadedRoutines().value)
+
+        #expect(routines.count == 3)
+        #expect(routines[0] == .readable(RoutineExamples.deskStretches))
+        #expect(routines[1].id == damagedID)
+        guard case .damaged = routines[1], case .damaged(nil, _) = routines[2] else {
+            Issue.record("expected two damaged entries")
+            return
+        }
+        #expect(Array(store.writtenKeys.dropFirst(mark)).isEmpty)
+    }
+
+    @Test func savingKeepsDamagedEntriesAsFound() throws {
+        let damagedID = UUID()
+        let json = "[{\"id\": \"\(damagedID.uuidString)\", \"name\": \"Broken\"}]"
+        seed(version: currentVersion)
+        store.setData(Data(json.utf8), forKey: "routines")
+        var records = SavedRecords(store: store)
+        _ = records.load()
+        let loaded = try #require(records.loadRoutines().value)
+
+        records.saveRoutines(loaded + [.readable(RoutineExamples.deskStretches)], configuration: configuration, state: TimerStore.TimerState())
+
+        let reloaded = try #require(SavedRecords(store: store).loadRoutines().value)
+        #expect(reloaded.count == 2)
+        #expect(reloaded[0].id == damagedID)
+        guard case .damaged = reloaded[0] else {
+            Issue.record("expected the damaged entry kept")
+            return
+        }
+        #expect(reloaded[1] == .readable(RoutineExamples.deskStretches))
+    }
+
+    @Test func aRoutinesRecordThatIsNotAListIsUnreadable() {
+        seed(version: currentVersion)
+        store.setData(Data("{\"id\": 1}".utf8), forKey: "routines")
+        #expect(loadedRoutines().isUnreadable)
+        store.setData(garbage, forKey: "routines")
+        #expect(loadedRoutines().isUnreadable)
+    }
+
+    @Test func versionThreeRecordsLoadWithPlainBreakAndNoWritesButTheVersion() throws {
+        seed(config: encoded(configuration), state: encoded(runningFocus), version: encoded(3))
+        let savedConfig = store.values["config"]
+        let savedState = store.values["state"]
+        var records = SavedRecords(store: store)
+
+        let (result, writes) = load(&records)
+
+        let (configurationRecord, stateRecord) = try #require(loaded(result))
+        #expect(configurationRecord.value?.routineChoice == .plain)
+        #expect(stateRecord.value?.namedChoice == .plain)
+        #expect(writes == ["schemaVersion"])
+        #expect(store.values["config"] == savedConfig)
+        #expect(store.values["state"] == savedState)
+    }
+
+    @Test func plainBreakIsSavedWithoutARoutineID() {
+        seed(version: currentVersion)
+        var records = SavedRecords(store: store)
+        _ = records.load()
+
+        records.save(.configuration, configuration: configuration, state: runningFocus)
+        records.save(.state, configuration: configuration, state: runningFocus)
+
+        let config = String(decoding: store.values["config"] ?? Data(), as: UTF8.self)
+        let state = String(decoding: store.values["state"] ?? Data(), as: UTF8.self)
+        #expect(!config.contains("breakRoutineID"))
+        #expect(!state.contains("namedRoutineID"))
+    }
+
+    @Test func routineChoiceAndNamedRoutineRoundTrip() throws {
+        seed(version: currentVersion)
+        var records = SavedRecords(store: store)
+        _ = records.load()
+        var chosen = configuration
+        chosen.routineChoice = .routine(RoutineExamples.deskStretches.id)
+        var state = runningFocus
+        state.namedRoutineID = RoutineExamples.deskStretches.id
+
+        records.save(.configuration, configuration: chosen, state: state)
+        records.save(.state, configuration: chosen, state: state)
+
+        var reloaded = SavedRecords(store: store)
+        let (configurationRecord, stateRecord) = try #require(loaded(reloaded.load()))
+        #expect(configurationRecord.value == chosen)
+        #expect(stateRecord.value?.namedChoice == .routine(RoutineExamples.deskStretches.id))
     }
 }

@@ -137,3 +137,19 @@ enum UnversionedState: CaseIterable, Sendable {
     case pausedBreak
     case waitingForBreak
 }
+
+// MARK: Routines
+
+/// The user's four example steps from I37 and the routine they make (3:20).
+enum RoutineExamples {
+    static let neck = RoutineStep(name: "Stretch your neck, move it back to the max and hold", durationSeconds: 5, repeatCount: 10, waitSeconds: 2)
+    static let shoulders = RoutineStep(name: "Shoulders up", durationSeconds: 3, repeatCount: 10)
+    static let leftHand = RoutineStep(name: "Move your left hand down and hold", durationSeconds: 5, repeatCount: 10, waitSeconds: 2)
+    static let relax = RoutineStep(name: "Relax", durationSeconds: 30)
+
+    static let deskStretches = Routine(
+        id: UUID(uuidString: "6F1C2B8E-4D0A-4E5B-9C3D-2A1B0C9D8E7F")!,
+        name: "Desk stretches",
+        steps: [neck, shoulders, leftHand, relax]
+    )
+}
