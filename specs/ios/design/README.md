@@ -34,7 +34,7 @@ Each screen has a stable ID, `<area>/<NN-name>`, such as `guided-break/07-step-r
 | ID | Screen | Status | Decided in | Builds it |
 | --- | --- | --- | --- | --- |
 | [guided-break/01-main-routine-chosen](mockups/guided-break/01-main-routine-chosen.svg) | Main screen, routine chosen | Agreed: redesigned in I52 | [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md) | I38, I40 |
-| [guided-break/02-routine-picker](mockups/guided-break/02-routine-picker.svg) | Break routine picker, choose only | Agreed: redesigned in I52 | [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md) | I38, I40 |
+| [guided-break/02-routine-picker](mockups/guided-break/02-routine-picker.svg) | Break routine picker, choose only | Agreed: redesigned in I52 | [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md) | I40 |
 | [guided-break/03-settings-routines](mockups/guided-break/03-settings-routines.svg) | Settings: routine list, Help and About | Agreed: redesigned in I52 | [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md) | I38; Help and About I55 |
 | [guided-break/04-routine-editor](mockups/guided-break/04-routine-editor.svg) | Routine editor | Agreed; reviewed again in I38 | [I36](../phases/I36-guided-break-design.md) | I38 |
 | [guided-break/05-step-editor](mockups/guided-break/05-step-editor.svg) | Step editor (fields illustrative) | Superseded by guided-break/12 and 13 (I37) | [I36](../phases/I36-guided-break-design.md) | None |

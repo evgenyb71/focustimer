@@ -44,7 +44,7 @@ Tick an item only when it is done.
 - [x] Regenerate the mockups, check links and `git diff --check`; record in Results.
 - [x] User: approve each screen; record in Results as user-reported.
 - [x] Set `Status: verified` and move the roadmap row to Completed.
-- [ ] Open the PR; fix correctness findings from the Codex review and rerun the affected checks.
+- [x] Open the PR; fix correctness findings from the Codex review and rerun the affected checks.
 
 ## Design proposal
 
@@ -133,3 +133,20 @@ Follow-ups recorded elsewhere:
 - I55 designs and builds Help and About.
 
 Remaining limitations: nothing is built, so no behavior is verified. The mockups show only the light theme at the default text size.
+
+### Review
+
+Codex review of the PR, posted 2026-12-04: supports the flow. Settings creates, edits, and chooses routines, the main screen checks Break suitability, None is today's plain timer, and Focus, Break confirmation, alert matching, and the I15 relaunch rule all stay in force. One finding, fixed:
+
+- **[P2] Usable behavior between I38 and I40.** I38 builds the Settings checkmark, but guided execution comes in I39, and the main-screen checks and alert enforcement come in I40. An intermediate build could show a routine as chosen while Start Break runs only a countdown. Fixed: I38's roadmap row now has a rollout gate. Choosing a routine must not suggest a working guided Break before one exists, so I38 either ships authoring only, with selection unavailable, or brings the dependent behavior forward, agreed when I38 starts. Screen 3 points to the gate. The same finding noted that screen 2 still listed "I38 (from Settings)" as a builder. With selection now part of screen 3's list, only the main screen opens screen 2, so it is built by I40 alone, in its entry and the catalogue.
+
+Its handoff notes, recorded in the roadmap's design topics, belong to later phases:
+
+- **I38:**
+  - Settings stops allowing routine changes as soon as the phase leaves idle and completed, even while open, with an agreed policy for unsaved edits.
+  - "No checks" covers only Break fit; I37's field validation still applies when saving a step.
+  - A damaged saved routine gets a recovery or remove path that keeps its raw data.
+  - A choice is saved at once and survives dismissing Settings and relaunching.
+- **I40:** the picker cannot change the choice while a timer runs or is paused. Tests cover choosing and relaunching, deleting the chosen routine, switching from None while waiting, and changing the choice before an older alert's OK.
+
+Agent-run after the fix, 2026-12-04: every relative link and heading anchor in the changed Markdown resolves, and `git diff --check` is clean. No mockup changed.
