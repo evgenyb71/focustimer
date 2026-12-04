@@ -90,7 +90,7 @@ Agreed with the user on 2026-12-01 as the overall experience; later phases refin
 
 ### Agreed step timing (I37)
 
-Agreed with the user on 2026-12-01; I54 builds it and I38 designs the editor.
+Agreed with the user on 2026-12-01; I54 built the model, and I56 designs and builds the editor.
 
 - **One step form:** an optional name or description, a duration, a repeat count, and a wait after each repetition. Repeat starts at Once, which makes a plain timed step such as "Relax", 30 s; Wait after each appears only from 2 repetitions.
 - **Length:** repeat × (duration + wait after each): N repetitions have N waits, so totals are round and easy to predict. Every repetition is timed, so nothing in a routine is untimed. The user's example routine (neck 10 × 5 s with a 2 s wait, shoulders 10 × 3 s, left hand 10 × 5 s with a 2 s wait, relax 30 s) takes 3:20 and fits a 5- or 15-minute Break.
@@ -101,7 +101,7 @@ Agreed with the user on 2026-12-01; I54 builds it and I38 designs the editor.
 
 ### Agreed Settings and main screen (I52)
 
-Agreed with the user on 2026-12-04; I38 builds Settings and the header, and I40 the main-screen picker. Screens are in the [design folder](design/guided-break.md).
+Agreed with the user on 2026-12-04; I38 builds Settings and the header, I56 the routine and step editors, and I40 the main-screen picker. Screens are in the [design folder](design/guided-break.md).
 
 - **Header:** Settings (a gear) in idle and completed, × while a timer runs or waits for Break, never both.
 - **Settings:** one list in two sections. Routines starts with None (Plain Break), which can be chosen but not edited, then each routine, chosen with a checkmark and edited through its own control, then New Break routine. The second section holds Help and About, which [I55](roadmap.md) designs and builds. The choose and edit controls follow the current Apple Human Interface Guidelines. With no routines, Settings shows only New Break routine, Help, and About.
