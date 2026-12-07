@@ -36,7 +36,7 @@ Each screen has a stable ID, `<area>/<NN-name>`, such as `guided-break/07-step-r
 | [guided-break/01-main-routine-chosen](mockups/guided-break/01-main-routine-chosen.svg) | Main screen, routine chosen | Agreed: redesigned in I52 | [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md) | I38, I40 |
 | [guided-break/02-routine-picker](mockups/guided-break/02-routine-picker.svg) | Break routine picker, choose only | Agreed: redesigned in I52 | [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md) | I40 |
 | [guided-break/03-settings-routines](mockups/guided-break/03-settings-routines.svg) | Settings: routine list, Help and About | Agreed: redesigned in I52 | [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md) | I38; Help and About I55 |
-| [guided-break/04-routine-editor](mockups/guided-break/04-routine-editor.svg) | Routine editor | Agreed; reworked in I56 | [I36](../phases/I36-guided-break-design.md) | I56 |
+| [guided-break/04-routine-editor](mockups/guided-break/04-routine-editor.svg) | Routine editor | Built (I56) | [I36](../phases/I36-guided-break-design.md), [I56](../phases/I56-routine-editor.md) | I56 |
 | [guided-break/05-step-editor](mockups/guided-break/05-step-editor.svg) | Step editor (fields illustrative) | Superseded by guided-break/12 and 13 (I37) | [I36](../phases/I36-guided-break-design.md) | None |
 | [guided-break/06-focus-complete-guided](mockups/guided-break/06-focus-complete-guided.svg) | Focus complete, guided Break next | Agreed | [I36](../phases/I36-guided-break-design.md) | I40 |
 | [guided-break/07-step-running](mockups/guided-break/07-step-running.svg) | Guided Break, a step running | Revisit: I39 and I40 redesign, likely without Back and Skip | [I36](../phases/I36-guided-break-design.md) | I40 |
@@ -44,21 +44,29 @@ Each screen has a stable ID, `<area>/<NN-name>`, such as `guided-break/07-step-r
 | [guided-break/09-routine-too-long](mockups/guided-break/09-routine-too-long.svg) | Routine longer than the Break | Agreed; I40 reviews whether it is needed | [I36](../phases/I36-guided-break-design.md) | I40 |
 | [guided-break/10-settings-empty](mockups/guided-break/10-settings-empty.svg) | Settings, no routines yet | Agreed: redesigned in I52 | [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md) | I38; Help and About I55 |
 | [guided-break/11-picker-while-waiting](mockups/guided-break/11-picker-while-waiting.svg) | Picker while waiting for Break | Agreed | [I36](../phases/I36-guided-break-design.md) | I40 |
-| [guided-break/12-step-editor-proposed](mockups/guided-break/12-step-editor-proposed.svg) | Step editor, one form | Agreed | [I37](../phases/I37-step-timing-design.md) | I56 |
-| [guided-break/13-new-timed-step-proposed](mockups/guided-break/13-new-timed-step-proposed.svg) | New step, placeholders | Agreed | [I37](../phases/I37-step-timing-design.md) | I56 |
+| [guided-break/12-step-editor-proposed](mockups/guided-break/12-step-editor-proposed.svg) | Step editor, one form | Built (I56) | [I37](../phases/I37-step-timing-design.md), [I56](../phases/I56-routine-editor.md) | I56 |
+| [guided-break/13-new-timed-step-proposed](mockups/guided-break/13-new-timed-step-proposed.svg) | New step, placeholders | Built (I56) | [I37](../phases/I37-step-timing-design.md), [I56](../phases/I56-routine-editor.md) | I56 |
 | [guided-break/14-add-step-menu-proposed](mockups/guided-break/14-add-step-menu-proposed.svg) | Add step menu of kinds | Proposed, set aside until a second kind of step | [I37](../phases/I37-step-timing-design.md) | Not scheduled |
 | [guided-break/15-main-plain-break](mockups/guided-break/15-main-plain-break.svg) | Main screen, Plain Break | Built (I38) | [I52](../phases/I52-settings-design.md) | I38 |
 | [guided-break/16-main-routine-unavailable](mockups/guided-break/16-main-routine-unavailable.svg) | Main screen, chosen routine cannot run | Agreed | [I52](../phases/I52-settings-design.md) | I38, I40 |
 | [guided-break/17-settings-authoring](mockups/guided-break/17-settings-authoring.svg) | Settings, authoring only (interim until I40 and I55) | Built (I38) | [I38](../phases/I38-routine-list.md) | I38 |
 | [guided-break/18-settings-authoring-empty](mockups/guided-break/18-settings-authoring-empty.svg) | Settings, no routines (interim until I55) | Built (I38) | [I38](../phases/I38-routine-list.md) | I38 |
 | [guided-break/19-routine-new](mockups/guided-break/19-routine-new.svg) | New Break routine | Built (I38) | [I38](../phases/I38-routine-list.md) | I38 |
-| [guided-break/20-routine-page](mockups/guided-break/20-routine-page.svg) | Routine page (grows into 4 in I56) | Built (I38) | [I38](../phases/I38-routine-list.md) | I38 |
+| [guided-break/20-routine-page](mockups/guided-break/20-routine-page.svg) | Routine page (grown into 4 in I56) | Built (I38); grown into 4 (I56) | [I38](../phases/I38-routine-list.md) | I38 |
 | [guided-break/21-routine-delete-confirm](mockups/guided-break/21-routine-delete-confirm.svg) | Delete confirmation | Built (I38) | [I38](../phases/I38-routine-list.md) | I38 |
 | [guided-break/22-damaged-remove-confirm](mockups/guided-break/22-damaged-remove-confirm.svg) | Remove a damaged routine | Built (I38) | [I38](../phases/I38-routine-list.md) | I38 |
+| [guided-break/23-routine-editor-empty](mockups/guided-break/23-routine-editor-empty.svg) | Routine editor, no steps | Built (I56) | [I56](../phases/I56-routine-editor.md) | I56 |
+| [guided-break/24-step-duration-wheel](mockups/guided-break/24-step-duration-wheel.svg) | Setting a duration | Built (I56) | [I56](../phases/I56-routine-editor.md) | I56 |
+| [guided-break/25-step-invalid](mockups/guided-break/25-step-invalid.svg) | A step that can't be saved | Built (I56) | [I56](../phases/I56-routine-editor.md) | I56 |
+| [guided-break/26-step-discard-confirm](mockups/guided-break/26-step-discard-confirm.svg) | Discard changes to a step | Built (I56) | [I56](../phases/I56-routine-editor.md) | I56 |
+| [guided-break/27-routine-editor-reorder](mockups/guided-break/27-routine-editor-reorder.svg) | Reordering steps | Built (I56) | [I56](../phases/I56-routine-editor.md) | I56 |
 | [guided-break/01-main-routine-chosen.I36](mockups/guided-break/01-main-routine-chosen.I36.svg) | Main screen, routine chosen, I36 version | Superseded by guided-break/01-main-routine-chosen (I52) | [I36](../phases/I36-guided-break-design.md) | None |
 | [guided-break/02-routine-picker.I36](mockups/guided-break/02-routine-picker.I36.svg) | Break routine picker, I36 version | Superseded by guided-break/02-routine-picker (I52) | [I36](../phases/I36-guided-break-design.md) | None |
 | [guided-break/03-settings-routines.I36](mockups/guided-break/03-settings-routines.I36.svg) | Settings with routines, I36 version | Superseded by guided-break/03-settings-routines (I52) | [I36](../phases/I36-guided-break-design.md) | None |
+| [guided-break/04-routine-editor.I36](mockups/guided-break/04-routine-editor.I36.svg) | Routine editor, I36 version | Superseded by guided-break/04-routine-editor (I56) | [I36](../phases/I36-guided-break-design.md) | None |
 | [guided-break/10-settings-empty.I36](mockups/guided-break/10-settings-empty.I36.svg) | Settings, no routines yet, I36 version | Superseded by guided-break/10-settings-empty (I52) | [I36](../phases/I36-guided-break-design.md) | None |
+| [guided-break/12-step-editor-proposed.I37](mockups/guided-break/12-step-editor-proposed.I37.svg) | Step editor, I37 version | Superseded by guided-break/12-step-editor-proposed (I56) | [I37](../phases/I37-step-timing-design.md) | None |
+| [guided-break/13-new-timed-step-proposed.I37](mockups/guided-break/13-new-timed-step-proposed.I37.svg) | New step, I37 version | Superseded by guided-break/13-new-timed-step-proposed (I56) | [I37](../phases/I37-step-timing-design.md) | None |
 
 The current screens (idle, Focus and Break running, paused, Focus complete, Cycle complete) are Built and have no mockups: see the [built app screens](built-app.md).
 

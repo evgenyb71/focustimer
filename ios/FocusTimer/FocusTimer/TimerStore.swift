@@ -154,7 +154,7 @@ final class TimerStore: ObservableObject {
     @Published private(set) var state: TimerState
     @Published private(set) var displayedSeconds: Int?
     @Published private(set) var noticeMessage: String?
-    /// The saved routines, in order. Nothing changes them yet; routine editing is I38.
+    /// The saved routines, in order. Settings changes them (I38, I56), only in idle and completed.
     @Published private(set) var routines: [SavedRoutine] = []
     /// True when launch found that the chosen routine no longer exists and chose Plain Break instead, for the
     /// correction notice of the Break screens (I40).
@@ -495,6 +495,84 @@ final class TimerStore: ObservableObject {
             persistConfiguration()
         }
         persistRoutines()
+    }
+
+    // MARK: Steps (I56)
+
+    /// Adds a valid step at the end of a readable routine and saves it. The name is trimmed first. Returns false,
+    /// changing nothing, when routines cannot change now, the routine is gone or damaged, or the step is invalid.
+    @discardableResult
+    func addStep(_ step: RoutineStep, toRoutine id: UUID) -> Bool {
+        guard let step = Self.savable(step) else { return false }
+        return changeRoutine(id: id) { routine in
+            routine.steps.append(step)
+            return true
+        }
+    }
+
+    /// Replaces the step at `index` with a valid step and saves it. Returns false, changing nothing, as for
+    /// `addStep`, or when there is no step at `index`.
+    @discardableResult
+    func updateStep(at index: Int, inRoutine id: UUID, to step: RoutineStep) -> Bool {
+        guard let step = Self.savable(step) else { return false }
+        return changeRoutine(id: id) { routine in
+            guard routine.steps.indices.contains(index) else { return false }
+            guard routine.steps[index] != step else { return true }
+            routine.steps[index] = step
+            return true
+        }
+    }
+
+    /// Inserts a copy of the step at `index` right after it and saves. An invalid step is not copied.
+    @discardableResult
+    func duplicateStep(at index: Int, inRoutine id: UUID) -> Bool {
+        changeRoutine(id: id) { routine in
+            guard routine.steps.indices.contains(index), routine.steps[index].isValid else { return false }
+            routine.steps.insert(routine.steps[index], at: index + 1)
+            return true
+        }
+    }
+
+    /// Moves steps as a list's move action describes and saves the new order.
+    func moveSteps(inRoutine id: UUID, from offsets: IndexSet, to destination: Int) {
+        changeRoutine(id: id) { routine in
+            guard !offsets.isEmpty, offsets.allSatisfy(routine.steps.indices.contains),
+                  (0...routine.steps.count).contains(destination) else { return false }
+            let before = routine.steps
+            routine.steps.move(fromOffsets: offsets, toOffset: destination)
+            return routine.steps != before
+        }
+    }
+
+    /// Removes steps, without asking (I56), and saves the rest. A routine may be left with no steps.
+    func deleteSteps(at offsets: IndexSet, inRoutine id: UUID) {
+        changeRoutine(id: id) { routine in
+            guard !offsets.isEmpty, offsets.allSatisfy(routine.steps.indices.contains) else { return false }
+            routine.steps.remove(atOffsets: offsets)
+            return true
+        }
+    }
+
+    /// A step as it will be saved, with its name trimmed, or nil if it breaks a rule.
+    private static func savable(_ step: RoutineStep) -> RoutineStep? {
+        var step = step
+        step.name = step.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return step.isValid ? step : nil
+    }
+
+    /// Applies `change` to a readable routine and saves the list if it returns true. Refused outside idle and
+    /// completed, and for a missing or damaged routine.
+    @discardableResult
+    private func changeRoutine(id: UUID, _ change: (inout Routine) -> Bool) -> Bool {
+        guard canEditRoutines, let index = routines.firstIndex(where: { $0.id == id }),
+              case .readable(var routine) = routines[index] else { return false }
+        let before = routine
+        guard change(&routine) else { return false }
+        if routine != before {
+            routines[index] = .readable(routine)
+            persistRoutines()
+        }
+        return true
     }
 
     /// The reset shared by Cancel and Done. Alerts are removed from every phase, because a request can outlive

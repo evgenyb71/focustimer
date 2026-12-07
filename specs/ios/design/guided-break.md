@@ -1,10 +1,10 @@
 # Guided Break screens
 
-Planned screens from [I36](../phases/I36-guided-break-design.md) (1 to 11), [I37](../phases/I37-step-timing-design.md) (12 to 14), [I52](../phases/I52-settings-design.md) (15 and 16, and the redesigns of 1, 2, 3, and 10), and [I38](../phases/I38-routine-list.md) (17 to 22, its authoring-only screens). **None is built**, and several were marked Revisit after the user's walkthrough: their phase redesigns them before building. Every phase that builds a screen reviews its design with the user first ([rule](README.md#design-review-before-building)). Each screen has its own status line; the [catalogue](README.md#screen-catalogue) lists the same values. Wording, layout, and controls are refined by the phase that builds each screen, and the decisions behind them are in the I36 spec.
+Planned screens from [I36](../phases/I36-guided-break-design.md) (1 to 11), [I37](../phases/I37-step-timing-design.md) (12 to 14), [I52](../phases/I52-settings-design.md) (15 and 16, and the redesigns of 1, 2, 3, and 10), [I38](../phases/I38-routine-list.md) (17 to 22, its authoring-only screens), and [I56](../phases/I56-routine-editor.md) (23 to 27, the editor states, and the updates to 4, 12, and 13). Screens 4, 12, 13, and 15 to 27 are built (I38, I56); the others are not, and several were marked Revisit after the user's walkthrough: their phase redesigns them before building. Every phase that builds a screen reviews its design with the user first ([rule](README.md#design-review-before-building)). Each screen has its own status line; the [catalogue](README.md#screen-catalogue) lists the same values. Wording, layout, and controls are refined by the phase that builds each screen, and the decisions behind them are in the I36 spec.
 
 The example throughout: Focus 45 min, Break 15 min, and the routine "Desk stretches" with four steps taking 2 min 40 s (the shoulder repetitions at 3 s, an illustration only), which leaves 12 min 20 s of rest. Times on different screens are consistent with one Break deadline. Screens redesigned or added in I52 use the I37 timing instead: the same routine takes 3 min 20 s, leaving 11 min 40 s of rest.
 
-Overview boards: [main screen](mockups/guided-break/overview-main.svg), [authoring routines (I38)](mockups/guided-break/overview-authoring.svg), [I38 states](mockups/guided-break/overview-authoring-states.svg), [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg), [step editor](mockups/guided-break/overview-steps.svg).
+Overview boards: [main screen](mockups/guided-break/overview-main.svg), [authoring routines (I38)](mockups/guided-break/overview-authoring.svg), [I38 states](mockups/guided-break/overview-authoring-states.svg), [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg), [step editor](mockups/guided-break/overview-steps.svg), [routine editor (I56)](mockups/guided-break/overview-editor.svg), [step editor states (I56)](mockups/guided-break/overview-step-states.svg).
 
 ## Flow
 
@@ -113,34 +113,33 @@ I52 design, approved (the user's layout): one general Settings list, opened from
 
 ### 4. Routine editor
 
-**ID** `guided-break/04-routine-editor` · **Status** Agreed; reworked in I56 · **Decided in** [I36](../phases/I36-guided-break-design.md) · **Builds it** I56 · **Superseded by** none
+**ID** `guided-break/04-routine-editor` · **Status** Built in [I56](../phases/I56-routine-editor.md) · **Decided in** [I36](../phases/I36-guided-break-design.md); reworked in [I56](../phases/I56-routine-editor.md) · **Builds it** I56 · **Superseded by** none
 
-Walkthrough note (2026-12-01): not reviewed in detail; I56 reviews it before building (the editor moved from I38 to I56 when I38 was split, 2026-12-04).
-
-I52 note (2026-12-04): Settings makes no checks against the Break, so I56 drops the "Fits your 15 min Break" line and keeps only the total.
-
-Annotation: Share routine arrives with I51.
+The routine page (screen 20) grown into the editor, inside Settings. Each step shows its name, its I37 timing, and its length; an unnamed step shows its timing as its title. Add step ends the list and opens the new-step form (screen 13). A Total row follows, with no check against the Break (I52), then Delete Break routine as built in I38. Edit in the navigation bar reorders and deletes steps (screen 27). A routine with no steps shows only Add step (screen 23). Share routine waits for I51. The I36 version, with the fit line, Share, and always-visible handles, is [kept below](#4-i36-version).
 
 <details><summary>Text wireframe</summary>
 
 ```text
 ┌─────────────────────────────────────┐
-│ ‹ Settings      Desk stretches      │
+│ ‹ Settings   Desk stretches    Edit │
 ├─────────────────────────────────────┤
-│ NAME   Desk stretches               │
+│ NAME                                │
+│ Desk stretches                      │
 ├─────────────────────────────────────┤
 │ STEPS                               │
-│ ≡ Stretch your neck   10 × 5 s  50 s│
-│ ≡ Shoulders up        10 × 3 s  30 s│
-│ ≡ Left hand down      10 × 5 s  50 s│
-│ ≡ Relax               30 s      30 s│
+│ Stretch your neck              1:10 │
+│ 10 × 5 s, wait 2 s                  │
+│ Shoulders up                   30 s │
+│ 10 × 3 s                            │
+│ Left hand down                 1:10 │
+│ 10 × 5 s, wait 2 s                  │
+│ Relax                          30 s │
+│ 30 s                                │
 │ + Add step                          │
 ├─────────────────────────────────────┤
-│ Total 2 min 40 s                    │
-│ Fits your 15 min Break: 12:20 rest  │
+│ Total                          3:20 │
 ├─────────────────────────────────────┤
-│ Share routine                       │
-│ Delete routine                      │
+│ Delete Break routine                │  red
 └─────────────────────────────────────┘
 ```
 
@@ -347,9 +346,9 @@ Opened by Change on "Focus complete". Annotation: choose only. Manage routines a
 
 ### 12. Step editor (proposed)
 
-**ID** `guided-break/12-step-editor-proposed` · **Status** Agreed; I56 designs the real editor from it · **Decided in** [I37](../phases/I37-step-timing-design.md) · **Builds it** I56 · **Superseded by** none
+**ID** `guided-break/12-step-editor-proposed` · **Status** Built in [I56](../phases/I56-routine-editor.md) · **Decided in** [I37](../phases/I37-step-timing-design.md); updated in [I56](../phases/I56-routine-editor.md) · **Builds it** I56 · **Superseded by** none
 
-One form for every step, from the user's direction in I37: an optional name or description, a duration, a repeat count, and a wait after each repetition, which shows only when Repeat is 2 or more. Add step opens this form directly. It replaces screen 5; I56 designs the real editor from it. Annotation: 10 × (5 s + 2 s wait) is 1:10; N repetitions have N waits.
+An existing step, opened from its row as a sheet over Settings with Cancel and Save. One form for every step (I37): an optional name or description, a duration, a repeat count, and a wait after each repetition, which shows only when Repeat is 2 or more. Tapping a time opens a minutes-and-seconds wheel in place (screen 24); Repeat uses a stepper from Once to 100 ×. Step length is its own row. Duplicate step saves the step and adds a copy right after it; Delete step removes it without asking. Cancel after a change asks first (screen 26). Annotation: 10 × (5 s + 2 s wait) is 1:10; N repetitions have N waits. The I37 sketch is [kept below](#12-i37-version).
 
 <details><summary>Text wireframe</summary>
 
@@ -362,13 +361,13 @@ One form for every step, from the user's direction in I37: an optional name or d
 │ the max and hold                    │
 ├─────────────────────────────────────┤
 │ Duration                    [ 5 s ] │
-│ Repeat                      [ 10 ×] │
+│ Repeat                 10 ×  [− +]  │
 │ Wait after each             [ 2 s ] │
 ├─────────────────────────────────────┤
-│ Step length 1:10                    │
+│ Step length                    1:10 │
 ├─────────────────────────────────────┤
 │ Duplicate step                      │
-│ Delete step                         │
+│ Delete step                         │  red
 └─────────────────────────────────────┘
 ```
 
@@ -378,23 +377,24 @@ One form for every step, from the user's direction in I37: an optional name or d
 
 ### 13. New step (proposed)
 
-**ID** `guided-break/13-new-timed-step-proposed` · **Status** Agreed; I56 designs the real editor from it · **Decided in** [I37](../phases/I37-step-timing-design.md) · **Builds it** I56 · **Superseded by** none
+**ID** `guided-break/13-new-timed-step-proposed` · **Status** Built in [I56](../phases/I56-routine-editor.md) · **Decided in** [I37](../phases/I37-step-timing-design.md); updated in [I56](../phases/I56-routine-editor.md) · **Builds it** I56 · **Superseded by** none
 
-A new step: examples show as placeholder text (grey), not values. Repeat starts at Once, so Wait after each is hidden and the step is a plain timed step until the user raises the count. Annotation: placeholders in the wireframe are in angle brackets. The ID predates the single form; at Once a new step is the timed step the ID names.
+A new step from Add step: placeholders show in grey, not values. The name's placeholder is the example "Relax"; Duration's is "0 s", because an example such as I37's "30 s" read as a default (user, 2026-12-07, after the Codex review). Repeat starts at Once, so Wait after each is hidden until the user raises the count. Save is unavailable until a duration is set, and a grey line under Step length says so. A new step has no Duplicate or Delete. Annotation: placeholders in the wireframe are in angle brackets. The ID predates the single form. The I37 sketch is [kept below](#13-i37-version).
 
 <details><summary>Text wireframe</summary>
 
 ```text
 ┌─────────────────────────────────────┐
-│ Cancel        New step         Save │
+│ Cancel        New step         Save │  Save unavailable
 ├─────────────────────────────────────┤
 │ NAME OR DESCRIPTION (OPTIONAL)      │
 │ <Relax>                             │
 ├─────────────────────────────────────┤
-│ Duration                   [ <30 s>]│
-│ Repeat                     [ Once ] │
+│ Duration                    [ <0 s>]│
+│ Repeat                 Once  [− +]  │
 ├─────────────────────────────────────┤
-│ Step length appears when filled in  │
+│ Step length                       — │
+│ Set a duration to save this step.   │
 └─────────────────────────────────────┘
 ```
 
@@ -563,7 +563,7 @@ Creating a routine: a modal page over Settings with Cancel and Save. Save is una
 
 ### 20. Routine page (I38)
 
-**ID** `guided-break/20-routine-page` · **Status** Built in [I38](../phases/I38-routine-list.md) · **Decided in** [I38](../phases/I38-routine-list.md) · **Builds it** I38; I56 grows it into screen 4 · **Superseded by** none
+**ID** `guided-break/20-routine-page` · **Status** Built in [I38](../phases/I38-routine-list.md); grown into screen 4 by [I56](../phases/I56-routine-editor.md) · **Decided in** [I38](../phases/I38-routine-list.md) · **Builds it** I38; I56 grows it into screen 4 · **Superseded by** none
 
 An existing routine in I38, opened from its row: its name and Delete Break routine. A changed name is saved when the user goes back; an empty name reverts to the last one. I56 adds the steps, the total, and Duplicate, growing this page into the routine editor (screen 4).
 
@@ -628,6 +628,144 @@ Tapping a damaged routine never opens it as a blank routine. It asks to remove i
 
 ![Screen 22 mockup](mockups/guided-break/22-damaged-remove-confirm.svg)
 
+### 23. Routine editor, no steps
+
+**ID** `guided-break/23-routine-editor-empty` · **Status** Built in [I56](../phases/I56-routine-editor.md) · **Decided in** [I56](../phases/I56-routine-editor.md) · **Builds it** I56 · **Superseded by** none
+
+Screen 4 for a routine with no steps, such as one just created: the Steps section holds only Add step. There is no Edit and no total until it has a step. A routine with no steps can be kept; it cannot run in a Break (I36), which the main screen explains, not Settings.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ ‹ Settings   Desk stretches         │
+├─────────────────────────────────────┤
+│ NAME                                │
+│ Desk stretches                      │
+├─────────────────────────────────────┤
+│ STEPS                               │
+│ + Add step                          │
+├─────────────────────────────────────┤
+│ Delete Break routine                │  red
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 23 mockup](mockups/guided-break/23-routine-editor-empty.svg)
+
+### 24. Setting a duration
+
+**ID** `guided-break/24-step-duration-wheel` · **Status** Built in [I56](../phases/I56-routine-editor.md) · **Decided in** [I56](../phases/I56-routine-editor.md) · **Builds it** I56 · **Superseded by** none
+
+Tapping a time field opens a wheel in place with minutes (0 to 60) and seconds (0 to 59); tapping the field again, or another field, closes it. Choosing 60 minutes sets the seconds to 0, so only 0 can be out of range. Wait after each uses the same wheel, where 0 is allowed.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Cancel        New step         Save │
+├─────────────────────────────────────┤
+│ NAME OR DESCRIPTION (OPTIONAL)      │
+│ <Relax>                             │
+├─────────────────────────────────────┤
+│ Duration                    [ 30 s ]│
+│            0 min   30 s             │  wheel
+│ Repeat                 Once  [− +]  │
+├─────────────────────────────────────┤
+│ Step length                    30 s │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 24 mockup](mockups/guided-break/24-step-duration-wheel.svg)
+
+### 25. A step that can't be saved
+
+**ID** `guided-break/25-step-invalid` · **Status** Built in [I56](../phases/I56-routine-editor.md) · **Decided in** [I56](../phases/I56-routine-editor.md) · **Builds it** I56 · **Superseded by** none
+
+An existing step whose duration was wheeled to 0: the value shows in amber, Step length shows a dash, and one amber line under it gives the reason. Save and Duplicate step are unavailable; Delete step still works. The rules come from the step model (I54), not the screen.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Cancel          Step           Save │  Save unavailable
+├─────────────────────────────────────┤
+│ NAME OR DESCRIPTION (OPTIONAL)      │
+│ Stretch your neck, move it back to  │
+│ the max and hold                    │
+├─────────────────────────────────────┤
+│ Duration                    [ 0 s ] │  amber
+│ Repeat                 10 ×  [− +]  │
+│ Wait after each             [ 2 s ] │
+├─────────────────────────────────────┤
+│ Step length                       — │
+│ Duration must be 1 s to 60 min.     │  amber
+├─────────────────────────────────────┤
+│ Duplicate step                      │  unavailable
+│ Delete step                         │  red
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 25 mockup](mockups/guided-break/25-step-invalid.svg)
+
+### 26. Discard changes
+
+**ID** `guided-break/26-step-discard-confirm` · **Status** Built in [I56](../phases/I56-routine-editor.md) · **Decided in** [I56](../phases/I56-routine-editor.md) · **Builds it** I56 · **Superseded by** none
+
+Cancel after any change to a step asks first, with the standard iOS confirmation. Without changes the sheet closes at once. Swiping the sheet down closes it and discards the changes without asking (user, 2026-12-07, during I56). A cycle starting closes Settings without asking and discards the changes (I38's lock).
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│   Discard your changes to this      │
+│   step?                             │
+│   Discard Changes                   │  red
+├─────────────────────────────────────┤
+│   Keep Editing                      │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 26 mockup](mockups/guided-break/26-step-discard-confirm.svg)
+
+### 27. Reordering steps
+
+**ID** `guided-break/27-routine-editor-reorder` · **Status** Built in [I56](../phases/I56-routine-editor.md) · **Decided in** [I56](../phases/I56-routine-editor.md) · **Builds it** I56 · **Superseded by** none
+
+Edit on screen 4 shows a delete control and a reorder handle on each step, and Done ends it. Swiping left on a step outside Edit also deletes it. Deleting a step does not ask; reordering and deleting save as they happen.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ ‹ Settings   Desk stretches    Done │
+├─────────────────────────────────────┤
+│ NAME                                │
+│ Desk stretches                      │
+├─────────────────────────────────────┤
+│ STEPS                               │
+│ ⊖ Stretch your neck               ≡ │
+│ ⊖ Shoulders up                    ≡ │
+│ ⊖ Left hand down                  ≡ │
+│ ⊖ Relax                           ≡ │
+├─────────────────────────────────────┤
+│ Total                          3:20 │
+├─────────────────────────────────────┤
+│ Delete Break routine                │  red
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 27 mockup](mockups/guided-break/27-routine-editor-reorder.svg)
+
 ## Earlier versions
 
 Designs replaced by a later phase, kept so that older specs and reviews stay readable. Their wireframes are in Git history.
@@ -650,8 +788,26 @@ The picker with a Manage routines row and the out-of-scope "Morning mobility". !
 
 Settings with only Routines and a dimmed Guidance row. ![Screen 3, I36 version](mockups/guided-break/03-settings-routines.I36.svg)
 
+### 4. I36 version
+
+**ID** `guided-break/04-routine-editor.I36` · **Status** Superseded by `guided-break/04-routine-editor` (I56) · **Decided in** [I36](../phases/I36-guided-break-design.md)
+
+Always-visible drag handles, I36 step lengths, a fits-the-Break line, and Share routine. ![Screen 4, I36 version](mockups/guided-break/04-routine-editor.I36.svg)
+
 ### 10. I36 version
 
 **ID** `guided-break/10-settings-empty.I36` · **Status** Superseded by `guided-break/10-settings-empty` (I52) · **Decided in** [I36](../phases/I36-guided-break-design.md)
 
 The empty state with an explanation, Add example routine, and New routine. ![Screen 10, I36 version](mockups/guided-break/10-settings-empty.I36.svg)
+
+### 12. I37 version
+
+**ID** `guided-break/12-step-editor-proposed.I37` · **Status** Superseded by `guided-break/12-step-editor-proposed` (I56) · **Decided in** [I37](../phases/I37-step-timing-design.md)
+
+The I37 sketch: value boxes for every field, a tinted step-length card, and Duplicate and Delete as plain text. ![Screen 12, I37 version](mockups/guided-break/12-step-editor-proposed.I37.svg)
+
+### 13. I37 version
+
+**ID** `guided-break/13-new-timed-step-proposed.I37` · **Status** Superseded by `guided-break/13-new-timed-step-proposed` (I56) · **Decided in** [I37](../phases/I37-step-timing-design.md)
+
+The I37 sketch of a new step, with "Step length appears when filled in". ![Screen 13, I37 version](mockups/guided-break/13-new-timed-step-proposed.I37.svg)
