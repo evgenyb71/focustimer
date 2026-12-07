@@ -59,7 +59,7 @@ Tick an item only when it is done.
 - [x] User: run Cmd+U and the walkthrough; record in Results as user-reported.
 - [x] Update the design folder (statuses, entries, recaptured built app screens), the tech stack, and the mission.
 - [x] Set `Status: verified` and move the roadmap row to Completed.
-- [ ] Open the PR with screenshots; fix correctness findings from the Codex review and rerun the affected checks.
+- [x] Open the PR with screenshots; fix correctness findings from the Codex review and rerun the affected checks.
 
 ## Design review
 
@@ -235,3 +235,5 @@ PASSED
 ```
 
 The expected failure is the tolerated wheel adjust above.
+
+Codex re-review, posted 2026-12-07: the finding is resolved and there are no new actionable findings; Codex approved the PR for merge. Its independent run on iPhone 17, iOS 26.5, matched: 367 unit tests passed, and 5 UI tests ran (4 passed, 1 expected failure).
