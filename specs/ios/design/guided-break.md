@@ -379,7 +379,7 @@ An existing step, opened from its row as a sheet over Settings with Cancel and S
 
 **ID** `guided-break/13-new-timed-step-proposed` · **Status** Built in [I56](../phases/I56-routine-editor.md) · **Decided in** [I37](../phases/I37-step-timing-design.md); updated in [I56](../phases/I56-routine-editor.md) · **Builds it** I56 · **Superseded by** none
 
-A new step from Add step: examples show as placeholder text (grey), not values. Repeat starts at Once, so Wait after each is hidden until the user raises the count. Save is unavailable until a duration is set, and a grey line under Step length says so. A new step has no Duplicate or Delete. Annotation: placeholders in the wireframe are in angle brackets. The ID predates the single form. The I37 sketch is [kept below](#13-i37-version).
+A new step from Add step: placeholders show in grey, not values. The name's placeholder is the example "Relax"; Duration's is "0 s", because an example such as I37's "30 s" read as a default (user, 2026-12-07, after the Codex review). Repeat starts at Once, so Wait after each is hidden until the user raises the count. Save is unavailable until a duration is set, and a grey line under Step length says so. A new step has no Duplicate or Delete. Annotation: placeholders in the wireframe are in angle brackets. The ID predates the single form. The I37 sketch is [kept below](#13-i37-version).
 
 <details><summary>Text wireframe</summary>
 
@@ -390,7 +390,7 @@ A new step from Add step: examples show as placeholder text (grey), not values. 
 │ NAME OR DESCRIPTION (OPTIONAL)      │
 │ <Relax>                             │
 ├─────────────────────────────────────┤
-│ Duration                   [ <30 s>]│
+│ Duration                    [ <0 s>]│
 │ Repeat                 Once  [− +]  │
 ├─────────────────────────────────────┤
 │ Step length                       — │

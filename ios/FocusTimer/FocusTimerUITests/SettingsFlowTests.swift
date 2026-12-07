@@ -132,6 +132,47 @@ final class SettingsFlowTests: XCTestCase {
         XCTAssertTrue(Self.label(containing: "1 step", in: app).exists, "Settings should show the step count")
     }
 
+    /// Codex review of I56: at 60 minutes the seconds wheel must show 0 and the saved time must match the wheels,
+    /// also after going back below 60 minutes. A new step's duration starts unset, with a "0 s" placeholder.
+    func testSixtyMinutesKeepsTheSecondsWheelAtZero() {
+        let app = launch(routines: [["id": UUID().uuidString, "name": "Desk stretches", "steps": [] as [Any]]])
+
+        row("Desk stretches", in: app).tap()
+        let add = app.buttons["addStepButton"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        let duration = app.buttons["durationField"]
+        XCTAssertTrue(duration.waitForExistence(timeout: 5))
+        XCTAssertEqual(duration.value as? String, "Not set", "a new step's duration should start unset")
+        XCTAssertTrue(duration.label.contains("0 s"), "the placeholder should read 0 s, not \(duration.label)")
+
+        duration.tap()
+        let minutes = app.pickerWheels.element(boundBy: 0)
+        let seconds = app.pickerWheels.element(boundBy: 1)
+        XCTAssertTrue(seconds.waitForExistence(timeout: 5), "no seconds wheel")
+        seconds.adjust(toPickerWheelValue: "30 s")
+        minutes.adjust(toPickerWheelValue: "60 min")
+        XCTAssertEqual(seconds.value as? String, "0 s", "60 min should set the seconds wheel to 0")
+        XCTAssertEqual(duration.value as? String, "60 min")
+        // At 60 min the seconds wheel offers only 0, so turning it changes nothing and it matches the saved time.
+        // Codex's steps: try 30 s at 60 min. With no 30 s on the wheel the adjust itself may fail, which is expected.
+        XCTExpectFailure("At 60 min the seconds wheel offers only 0 s", strict: false) {
+            seconds.adjust(toPickerWheelValue: "30 s")
+        }
+        XCTAssertEqual(seconds.value as? String, "0 s", "the seconds wheel moved at 60 min")
+        XCTAssertEqual(duration.value as? String, "60 min")
+
+        minutes.adjust(toPickerWheelValue: "59 min")
+        seconds.adjust(toPickerWheelValue: "30 s")
+        XCTAssertEqual(seconds.value as? String, "30 s")
+        XCTAssertEqual(duration.value as? String, "59:30")
+
+        app.buttons["Save"].tap()
+        let step = app.buttons.matching(identifier: "stepRow").firstMatch
+        XCTAssertTrue(step.waitForExistence(timeout: 5), "the step is not listed")
+        XCTAssertTrue(step.label.contains("59:30"), "the saved step should be 59:30, not \(step.label)")
+    }
+
     private static func label(containing text: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }

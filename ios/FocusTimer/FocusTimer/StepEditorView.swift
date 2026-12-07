@@ -111,7 +111,7 @@ struct StepEditorView: View {
                 }
                 .listRowBackground(Palette.card.color)
                 Section {
-                    timeRow("Duration", field: .duration, seconds: draft.durationSeconds, placeholder: "30 s",
+                    timeRow("Duration", field: .duration, seconds: draft.durationSeconds, placeholder: "0 s",
                             invalid: draft.durationSeconds.map { !RoutineStep.durationRange.contains($0) } ?? false)
                     if openWheel == .duration {
                         TimeWheel(label: "Duration", seconds: Binding(
@@ -262,36 +262,54 @@ struct StepEditorView: View {
             }
         }
         .accessibilityElement(children: .combine)
-        // The placeholder is read as an example, so what VoiceOver says matches what is shown.
-        .accessibilityValue(seconds.map(RoutineStep.shortDuration) ?? "Not set, for example \(placeholder)")
+        .accessibilityValue(seconds.map(RoutineStep.shortDuration) ?? "Not set")
         .accessibilityHint(openWheel == field ? "Closes the time picker" : "Opens the time picker")
         .accessibilityIdentifier(field == .duration ? "durationField" : "waitField")
     }
 }
 
-/// Minutes (0 to 60) and seconds (0 to 59) side by side as wheels, editing a number of seconds.
+/// Minutes (0 to 60) and seconds (0 to 59) side by side as wheels, editing a number of seconds. At 60 minutes the
+/// seconds wheel offers only 0 and is dimmed, and the wheels keep their own selection so seconds snap back to 0: what the wheels show
+/// always matches the time saved (Codex review of I56). Without its own selection, a seconds change at 60 minutes
+/// clamps to the same 3600 and SwiftUI never redraws the wheel. `StepDraft.seconds` still clamps as a backstop.
 private struct TimeWheel: View {
     let label: String
     @Binding var seconds: Int
+    @State private var minuteSelection = 0
+    @State private var secondSelection = 0
 
     var body: some View {
         HStack(spacing: 0) {
-            Picker("Minutes", selection: Binding(
-                get: { seconds / 60 },
-                set: { seconds = StepDraft.seconds(minutes: $0, seconds: seconds % 60) })) {
+            Picker("Minutes", selection: $minuteSelection) {
                 ForEach(0...60, id: \.self) { Text("\($0) min").tag($0) }
             }
             .pickerStyle(.wheel)
             .accessibilityLabel("\(label) minutes")
-            Picker("Seconds", selection: Binding(
-                get: { seconds % 60 },
-                set: { seconds = StepDraft.seconds(minutes: seconds / 60, seconds: $0) })) {
-                ForEach(0...59, id: \.self) { Text("\($0) s").tag($0) }
+            // At 60 minutes the seconds wheel offers only 0; rebuilding it on that change keeps its rows current.
+            Picker("Seconds", selection: $secondSelection) {
+                ForEach(minuteSelection == 60 ? [0] : Array(0...59), id: \.self) { Text("\($0) s").tag($0) }
             }
             .pickerStyle(.wheel)
+            .id(minuteSelection == 60)
+            .disabled(minuteSelection == 60)
             .accessibilityLabel("\(label) seconds")
         }
         .frame(height: 150)
         .accessibilityIdentifier("timeWheel")
+        .onAppear {
+            minuteSelection = min(seconds / 60, 60)
+            secondSelection = minuteSelection == 60 ? 0 : seconds % 60
+        }
+        .onChange(of: minuteSelection) { _, _ in apply() }
+        .onChange(of: secondSelection) { _, _ in apply() }
+    }
+
+    /// Saves the wheels' time, first snapping seconds to 0 at 60 minutes.
+    private func apply() {
+        if minuteSelection == 60, secondSelection != 0 {
+            secondSelection = 0
+            return
+        }
+        seconds = StepDraft.seconds(minutes: minuteSelection, seconds: secondSelection)
     }
 }

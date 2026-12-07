@@ -704,7 +704,7 @@ def step_editor_repeat(p):
 
 
 def step_editor_new(p):
-    step_sheet(p, "New step", False, ["Relax"], [("Duration", "30 s", "placeholder"), ("Repeat", "Once", "stepper")],
+    step_sheet(p, "New step", False, ["Relax"], [("Duration", "0 s", "placeholder"), ("Repeat", "Once", "stepper")],
                "—", placeholder_name=True, hint=("Set a duration to save this step.", SECONDARY))
 
 

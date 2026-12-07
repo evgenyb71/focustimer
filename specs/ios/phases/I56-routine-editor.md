@@ -212,3 +212,26 @@ Remaining limitations:
 - Swiping a step's sheet down discards changes without asking (user's decision).
 - Reordering is tested by unit tests only.
 - VoiceOver was not used by hand; `--allui` was not run; no physical device.
+
+### Review
+
+Codex review of the PR, posted 2026-12-07. It found the flow, reuse, and data handling sound, and raised one finding, fixed:
+
+- **[P2] The seconds wheel disagreed with the 60-minute limit.** On a time wheel at 60 min, choosing 30 s left the wheel showing 30 s while the field, Step length, and the saved step said 60 min. A seconds change at 60 min clamped to the same 3600, so SwiftUI never redrew the wheel. The same wheel serves Wait after each. Fixed:
+  - At 60 min the seconds wheel offers only 0 and is dimmed.
+  - The wheels keep their own selection and snap seconds back to 0 at 60 min.
+  - `StepDraft.seconds` still clamps as a backstop.
+  - The new UI test `testSixtyMinutesKeepsTheSecondsWheelAtZero` follows Codex's steps. It chooses 30 s then 60 min, tries 30 s at 60 min, returns to 59 min 30 s, saves, and checks that the wheels, the field, and the saved step agree. Trying 30 s at 60 min may fail inside XCUITest because the wheel has no 30 s; the test expects that failure without requiring it. With the fix removed, the test fails.
+
+Also changed after the review, at the user's request: a new step's Duration placeholder is now "0 s" instead of I37's example "30 s", which read as a default. The duration still starts unset (VoiceOver reads "Not set"), and Save waits for one. Screen 13's mockup and wireframe, and the new-step screenshot, were updated.
+
+Agent-run after the fixes, 2026-12-07, iPhone 17 Pro, iOS 26.5:
+
+```text
+FocusTimer on iPhone 17 Pro, iOS 26.5: total 367, passed 367, failed 0, skipped 0, expected failures 0
+PASSED
+FocusTimer UI Tests on iPhone 17 Pro, iOS 26.5: total 5, passed 4, failed 0, skipped 0, expected failures 1
+PASSED
+```
+
+The expected failure is the tolerated wheel adjust above.
