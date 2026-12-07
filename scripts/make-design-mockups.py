@@ -355,7 +355,7 @@ def routine_page(p):
     p.text(32, 277, "Delete Break routine", size=16, weight=600, fill=DESTRUCTIVE)
 
 
-def action_sheet(p, message_lines, action):
+def action_sheet(p, message_lines, action, cancel="Cancel"):
     """The standard iOS confirmation: a message, a destructive action, and Cancel, at the bottom."""
     p.add(f'<rect width="{PW}" height="{PH}" fill="#000" fill-opacity="0.25"/>')
     top = PH - 40 - 56 - 10 - (len(message_lines) * 20 + 30) - 56
@@ -368,7 +368,7 @@ def action_sheet(p, message_lines, action):
     p.text(PW / 2, ay + 35, action, size=18, fill=DESTRUCTIVE, anchor="middle")
     cy = top + h + 10
     p.add(f'<rect x="10" y="{cy}" width="{PW - 20}" height="56" rx="14" fill="#FFFFFF"/>')
-    p.text(PW / 2, cy + 35, "Cancel", size=18, weight=600, fill=FOCUS, anchor="middle")
+    p.text(PW / 2, cy + 35, cancel, size=18, weight=600, fill=FOCUS, anchor="middle")
 
 
 def routine_delete_confirm(p):
@@ -419,7 +419,8 @@ def picker_while_waiting(p):
     routine_picker(p, waiting=True)
 
 
-def routine_editor(p):
+def routine_editor_i36(p):
+    """Screen 4 as agreed in I36; kept for screen 14, which shows it behind the Add step menu."""
     sheet(p, "Desk stretches", action="Edit")
     p.caps(32, 140, "Name")
     p.group(150, 46)
@@ -534,36 +535,9 @@ def routine_too_long(p):
     p.button(474, "Start Plain Break", AMBER)
 
 
-def step_form(p, title, name_lines, fields, length, placeholder_name=False):
-    """The I37 step editor sketch: one form. Repeat at Once hides Wait after each."""
-    sheet(p, title, action=None, center=True)
-    p.text(24, 100, "Cancel", size=17, fill=FOCUS)
-    p.text(PW - 24, 100, "Save", size=17, weight=700, fill=FOCUS, anchor="end")
-    p.caps(32, 140, "Name or description (optional)")
-    p.group(150, 24 + 22 * len(name_lines))
-    for k, line in enumerate(name_lines):
-        p.text(32, 176 + 22 * k, line, size=16, fill=PLACEHOLDER if placeholder_name else TEXT)
-    y = 150 + 24 + 22 * len(name_lines) + 24
-    p.group(y, 54 * len(fields))
-    for i, (label, value, is_placeholder) in enumerate(fields):
-        fy = y + i * 54
-        if i:
-            p.divider(fy)
-        p.text(32, fy + 33, label, size=15)
-        p.add(f'<rect x="{PW - 126}" y="{fy + 11}" width="94" height="32" rx="10" fill="{CONTROL}"/>')
-        p.text(PW - 79, fy + 33, value, size=15, weight=400 if is_placeholder else 600,
-               fill=PLACEHOLDER if is_placeholder else TEXT, anchor="middle")
-    y += 54 * len(fields) + 20
-    p.card(y, 62, tint=(BREAK, 0.10), stroke=BREAK)
-    p.text(36, y + 37, length, size=16, weight=700, fill=BREAK if not placeholder_name else SECONDARY)
-    y += 86
-    p.text(32, y, "Duplicate step", size=16, weight=600, fill=FOCUS)
-    p.text(32, y + 34, "Delete step", size=16, weight=600, fill=DESTRUCTIVE)
-
-
 def add_step_menu(p):
     """Choosing a type when adding: a menu from Add step, over the routine editor."""
-    routine_editor(p)
+    routine_editor_i36(p)
     p.add(f'<rect width="{PW}" height="{PH}" fill="#000" fill-opacity="0.12"/>')
     x, y, w = 28, 506, 286
     items = [("Timed", "One duration, like Relax 30 s"), ("Repeat", "Timed repetitions, with a wait")]
@@ -585,15 +559,168 @@ def add_step_menu(p):
                   f'stroke-linecap="round" stroke-linejoin="round"/>')
 
 
+EXAMPLE_STEPS = [("Stretch your neck", "10 × 5 s, wait 2 s", "1:10"), ("Shoulders up", "10 × 3 s", "30 s"),
+                 ("Left hand down", "10 × 5 s, wait 2 s", "1:10"), ("Relax", "30 s", "30 s")]
+
+
+def back_bar(p, title, right=None):
+    """A page pushed inside Settings: back to Settings, the title, and an optional button on the right."""
+    sheet(p, title, action=None, center=True)
+    p.add(f'<path d="M32 88 L26 94 L32 100" fill="none" stroke="{FOCUS}" stroke-width="2.4" '
+          f'stroke-linecap="round" stroke-linejoin="round"/>')
+    p.text(38, 100, "Settings", size=17, fill=FOCUS)
+    if right:
+        p.text(PW - 24, 100, right, size=17, weight=600, fill=FOCUS, anchor="end")
+
+
+def routine_editor_page(p, steps, editing=False):
+    """I56: the routine page grown into the editor. Steps show their I37 timing and length; the total has no
+    Break check (I52). Edit shows delete controls and reorder handles; Done ends it."""
+    back_bar(p, "Desk stretches", right=("Done" if editing else "Edit") if steps else None)
+    name_field(p, 140, "Desk stretches")
+    p.caps(32, 236, "Steps")
+    y = 248
+    p.group(y, len(steps) * 56 + (0 if editing else 50))
+    for i, (name, timing, length) in enumerate(steps):
+        if i:
+            p.divider(y, x=32, w=PW - 48)
+        tx = 32
+        if editing:
+            p.add(f'<circle cx="42" cy="{y + 28}" r="10" fill="{DESTRUCTIVE}"/>'
+                  f'<line x1="37" y1="{y + 28}" x2="47" y2="{y + 28}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>')
+            tx = 64
+        p.text(tx, y + 26, name, size=15, weight=600)
+        p.text(tx, y + 45, timing, size=13, fill=SECONDARY)
+        if editing:
+            for k in range(3):
+                p.add(f'<rect x="{PW - 52}" y="{y + 22 + k * 6}" width="18" height="2" rx="1" fill="{SECONDARY}"/>')
+        else:
+            p.text(PW - 32, y + 34, length, size=14, fill=SECONDARY, anchor="end")
+        y += 56
+    if not editing:
+        if steps:
+            p.divider(y, x=32, w=PW - 48)
+        p.text(32, y + 32, "+  Add step", size=16, weight=600, fill=FOCUS)
+        y += 50
+    if steps:
+        p.group(y + 20, 50)
+        p.text(32, y + 51, "Total", size=16, weight=600)
+        p.text(PW - 32, y + 51, "3:20", size=16, weight=600, anchor="end")
+        y += 70
+    p.group(y + 20, 54)
+    p.text(32, y + 53, "Delete Break routine", size=16, weight=600, fill=DESTRUCTIVE)
+
+
+def routine_editor(p):
+    routine_editor_page(p, EXAMPLE_STEPS)
+
+
+def routine_editor_empty(p):
+    routine_editor_page(p, [])
+
+
+def routine_editor_reorder(p):
+    routine_editor_page(p, EXAMPLE_STEPS, editing=True)
+
+
+def wheel(p, y, minutes, seconds):
+    """An inline minutes-and-seconds wheel, opened under a time field: 0 to 60 min, 0 to 59 s."""
+    p.add(f'<rect x="32" y="{y + 61}" width="{PW - 64}" height="30" rx="8" fill="{CONTROL}"/>')
+    for col, (value, low, high, unit) in enumerate([(minutes, 0, 60, "min"), (seconds, 0, 59, "s")]):
+        cx = PW / 2 - 60 + col * 110
+        for d in range(-2, 3):
+            v = value + d
+            if low <= v <= high:
+                op = 1 if d == 0 else (0.45 if abs(d) == 1 else 0.2)
+                p.add(f'<g opacity="{op}">')
+                p.text(cx, y + 82 + d * 28, str(v), size=19 if d == 0 else 17, weight=600 if d == 0 else 400,
+                       anchor="end")
+                p.add("</g>")
+        p.text(cx + 8, y + 82, unit, size=16, weight=600)
+
+
+def step_sheet(p, title, save, name_lines, fields, length, placeholder_name=False, hint=None, actions=None,
+               wheel_under=None):
+    """The I56 step editor: a sheet over Settings with Cancel and Save. fields: (label, value, kind), where kind is
+    value, placeholder, invalid, or stepper. Wait after each shows only from 2 repetitions."""
+    sheet(p, title, action=None, center=True, y=64)
+    p.text(24, 110, "Cancel", size=17, fill=FOCUS)
+    p.text(PW - 24, 110, "Save", size=17, weight=700, fill=FOCUS if save else PLACEHOLDER, anchor="end")
+    p.caps(32, 150, "Name or description (optional)")
+    p.group(162, 24 + 22 * len(name_lines))
+    for k, line in enumerate(name_lines):
+        p.text(32, 188 + 22 * k, line, size=16, fill=PLACEHOLDER if placeholder_name else TEXT)
+    y = 162 + 24 + 22 * len(name_lines) + 24
+    extra = 150 if wheel_under is not None else 0
+    p.group(y, 54 * len(fields) + extra)
+    fy = y
+    for i, (label, value, kind) in enumerate(fields):
+        if i:
+            p.divider(fy, x=32, w=PW - 48)
+        p.text(32, fy + 33, label, size=15)
+        if kind == "stepper":
+            p.text(PW - 136, fy + 33, value, size=15, weight=600, anchor="end")
+            p.stepper(PW - 126, fy + 11)
+        else:
+            fill = {"placeholder": PLACEHOLDER, "invalid": AMBER}.get(kind, TEXT)
+            p.add(f'<rect x="{PW - 126}" y="{fy + 11}" width="94" height="32" rx="10" fill="{CONTROL}"/>')
+            p.text(PW - 79, fy + 33, value, size=15, weight=400 if kind == "placeholder" else 600, fill=fill,
+                   anchor="middle")
+        fy += 54
+        if wheel_under == i:
+            wheel(p, fy, *wheel_under_values(fields[i][1]))
+            fy += 150
+    y = fy + 20
+    p.group(y, 50)
+    p.text(32, y + 31, "Step length", size=16, weight=600)
+    p.text(PW - 32, y + 31, length, size=16, weight=600, fill=TEXT if length != "—" else SECONDARY, anchor="end")
+    y += 50
+    if hint:
+        text, color = hint
+        p.text(32, y + 24, text, size=13, fill=color)
+        y += 30
+    if actions:
+        p.group(y + 20, 100)
+        duplicate_enabled = actions == "both"
+        p.text(32, y + 51, "Duplicate step", size=16, weight=600, fill=FOCUS if duplicate_enabled else PLACEHOLDER)
+        p.divider(y + 70, x=32, w=PW - 48)
+        p.text(32, y + 101, "Delete step", size=16, weight=600, fill=DESTRUCTIVE)
+
+
+def wheel_under_values(value):
+    """Minutes and seconds for a value such as "30 s" or "1:30"."""
+    if value.endswith(" s"):
+        return 0, int(value[:-2])
+    minutes, seconds = value.split(":")
+    return int(minutes), int(seconds)
+
+
+EDIT_FIELDS = [("Duration", "5 s", "value"), ("Repeat", "10 ×", "stepper"), ("Wait after each", "2 s", "value")]
+NECK = ["Stretch your neck, move it back to", "the max and hold"]
+
+
 def step_editor_repeat(p):
-    step_form(p, "Step", ["Stretch your neck, move it back to", "the max and hold"],
-              [("Duration", "5 s", False), ("Repeat", "10 ×", False), ("Wait after each", "2 s", False)],
-              "Step length 1:10")
+    step_sheet(p, "Step", True, NECK, EDIT_FIELDS, "1:10", actions="both")
 
 
 def step_editor_new(p):
-    step_form(p, "New step", ["Relax"], [("Duration", "30 s", True), ("Repeat", "Once", False)],
-              "Step length appears when filled in", placeholder_name=True)
+    step_sheet(p, "New step", False, ["Relax"], [("Duration", "30 s", "placeholder"), ("Repeat", "Once", "stepper")],
+               "—", placeholder_name=True, hint=("Set a duration to save this step.", SECONDARY))
+
+
+def step_duration_wheel(p):
+    step_sheet(p, "New step", True, ["Relax"], [("Duration", "30 s", "value"), ("Repeat", "Once", "stepper")],
+               "30 s", placeholder_name=True, wheel_under=0)
+
+
+def step_invalid(p):
+    step_sheet(p, "Step", False, NECK, [("Duration", "0 s", "invalid")] + EDIT_FIELDS[1:], "—",
+               hint=("Duration must be 1 s to 60 min.", AMBER), actions="delete")
+
+
+def step_discard_confirm(p):
+    step_editor_repeat(p)
+    action_sheet(p, ["Discard your changes to this step?"], "Discard Changes", cancel="Keep Editing")
 
 
 # Stable ID (file name) → caption, drawing function, and annotations. Annotations are design notes drawn
@@ -607,7 +734,9 @@ SCREENS = {
     "03-settings-routines": ("3 · Settings with routines", settings_general,
                              ["Tap a row to choose it (checkmark); ⓘ edits.", "None can be chosen, not edited.",
                               "No fit checks here: the main screen checks.", "Controls follow the current Apple HIG (I38)."]),
-    "04-routine-editor": ("4 · Routine editor", routine_editor, ["Share routine arrives in I51."]),
+    "04-routine-editor": ("4 · Routine editor (I56)", routine_editor,
+                          ["A row opens its step (12); Edit reorders (27).", "Total only: no Break check (I52).",
+                           "Share routine arrives in I51."]),
     "05-step-editor": ("5 · Step editor", step_editor,
                        ["Fields illustrate the four capabilities;", "I37 decides the real ones."]),
     "06-focus-complete-guided": ("6 · Focus complete, guided next", focus_complete_guided,
@@ -623,10 +752,12 @@ SCREENS = {
                           ["Alternative state of screen 3. No Break routine", "row until a routine exists."]),
     "11-picker-while-waiting": ("11 · Picker while waiting", picker_while_waiting,
                                 ["Choose only: no Manage routines", "or Create a routine until the cycle ends."]),
-    "12-step-editor-proposed": ("12 · Step editor (proposed)", step_editor_repeat,
-                                ["One form for every step.", "10 × (5 s + 2 s wait) = 1:10."]),
-    "13-new-timed-step-proposed": ("13 · New step (proposed)", step_editor_new,
-                                   ["Grey text is placeholder. Repeat starts at", "Once; Wait after each appears from 2."]),
+    "12-step-editor-proposed": ("12 · Step editor (I56)", step_editor_repeat,
+                                ["A sheet over Settings. Tap a time to open", "its wheel (24). 10 × (5 s + 2 s wait) = 1:10.",
+                                 "Duplicate saves and adds a copy below."]),
+    "13-new-timed-step-proposed": ("13 · New step (I56)", step_editor_new,
+                                   ["Grey text is placeholder. Save waits for", "a duration. Repeat starts at Once;",
+                                    "Wait after each appears from 2."]),
     "14-add-step-menu-proposed": ("14 · Add step menu (later)", add_step_menu,
                                   ["Set aside: only when a second kind", "of step is needed."]),
     "15-main-plain-break": ("15 · Main screen, Plain Break", main_plain_break,
@@ -648,6 +779,19 @@ SCREENS = {
                                   ["Standard iOS confirmation."]),
     "22-damaged-remove-confirm": ("22 · Remove a damaged routine", damaged_remove_confirm,
                                   ["Tapping a damaged row asks to remove it;", "it is never opened as a blank routine."]),
+    "23-routine-editor-empty": ("23 · Routine editor, no steps", routine_editor_empty,
+                                ["A new routine: Steps holds only Add step.", "No Edit and no total until it has steps;", "it can be kept empty."]),
+    "24-step-duration-wheel": ("24 · Setting a duration", step_duration_wheel,
+                               ["Tapping a time opens a minutes and", "seconds wheel in place; tap again to close.",
+                                "60 min sets seconds to 0."]),
+    "25-step-invalid": ("25 · A step that can't be saved", step_invalid,
+                        ["Duration wheeled to 0: Save and Duplicate", "are unavailable; the reason shows in amber",
+                         "under the length."]),
+    "26-step-discard-confirm": ("26 · Discard changes", step_discard_confirm,
+                                ["Cancel after a change. Without changes it", "just closes; swiping down discards."]),
+    "27-routine-editor-reorder": ("27 · Reordering steps", routine_editor_reorder,
+                                  ["Edit: drag ≡ to reorder, − to delete.", "Swipe left on a step also deletes.",
+                                   "Changes save as they happen."]),
 }
 
 BOARDS = {
@@ -659,8 +803,12 @@ BOARDS = {
     "overview-manage": ("Managing routines", ["03-settings-routines", "10-settings-empty", "04-routine-editor",
                                               "05-step-editor"]),
     "overview-follow": ("Following a routine", ["07-step-running", "08-rest", "09-routine-too-long"]),
-    "overview-steps": ("Step editor (proposed in I37)", ["12-step-editor-proposed", "13-new-timed-step-proposed",
-                                                         "14-add-step-menu-proposed"]),
+    "overview-steps": ("Step editor (I56)", ["12-step-editor-proposed", "13-new-timed-step-proposed",
+                                                      "14-add-step-menu-proposed"]),
+    "overview-editor": ("Routine editor (I56)", ["04-routine-editor", "23-routine-editor-empty",
+                                                          "27-routine-editor-reorder"]),
+    "overview-step-states": ("Step editor states (I56)", ["24-step-duration-wheel", "25-step-invalid",
+                                                                   "26-step-discard-confirm"]),
 }
 
 NOTE_LINE = 20

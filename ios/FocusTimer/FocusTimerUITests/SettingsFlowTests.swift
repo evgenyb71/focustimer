@@ -1,7 +1,8 @@
 import XCTest
 
-/// I38's Settings flows, driven through the app with routines seeded by launch arguments, as the audit does:
-/// creating a routine, renaming it, deleting it after confirming, and removing a damaged entry.
+/// Settings flows, driven through the app with routines seeded by launch arguments, as the audit does. I38:
+/// creating a routine, renaming it, deleting it after confirming, and removing a damaged entry. I56: adding a step
+/// through the wheel, discarding a change, duplicating, and deleting a step by swiping.
 @MainActor
 final class SettingsFlowTests: XCTestCase {
     override func setUp() {
@@ -72,6 +73,67 @@ final class SettingsFlowTests: XCTestCase {
         remove.tap()
         XCTAssertTrue(row("Eye rest", in: app).waitForExistence(timeout: 5))
         XCTAssertFalse(row("Morning set", in: app).exists)
+    }
+
+    func testAddDiscardDuplicateAndDeleteSteps() {
+        let app = launch(routines: [["id": UUID().uuidString, "name": "Desk stretches", "steps": [] as [Any]]])
+        let steps = app.buttons.matching(identifier: "stepRow")
+
+        row("Desk stretches", in: app).tap()
+        let add = app.buttons["addStepButton"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["editStepsButton"].exists, "Edit should wait for a step")
+        add.tap()
+        XCTAssertTrue(app.textFields["stepNameField"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Save"].isEnabled, "Save should wait for a duration")
+        XCTAssertFalse(app.buttons["waitField"].exists, "Wait after each should be hidden at Once")
+        app.buttons["durationField"].tap()
+        let seconds = app.pickerWheels.element(boundBy: 1)
+        XCTAssertTrue(seconds.waitForExistence(timeout: 5), "no seconds wheel")
+        seconds.adjust(toPickerWheelValue: "30 s")
+        XCTAssertTrue(app.buttons["Save"].isEnabled, "a duration should be enough to save")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(steps.firstMatch.waitForExistence(timeout: 5), "the new step is not listed")
+        XCTAssertEqual(steps.count, 1)
+        XCTAssertTrue(app.descendants(matching: .any)["routineTotal"].exists, "no total once a step exists")
+
+        // A change asks before it is discarded.
+        steps.firstMatch.tap()
+        let increment = app.steppers["repeatStepper"].buttons.element(boundBy: 1)
+        XCTAssertTrue(increment.waitForExistence(timeout: 5))
+        increment.tap()
+        XCTAssertTrue(app.buttons["waitField"].waitForExistence(timeout: 5), "Wait after each should appear at 2 ×")
+        app.buttons["Cancel"].tap()
+        let discard = app.buttons["Discard Changes"]
+        XCTAssertTrue(discard.waitForExistence(timeout: 5), "no discard confirmation")
+        discard.tap()
+        XCTAssertTrue(steps.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(Self.label(containing: "2 ×", in: app).exists, "the discarded change was saved")
+
+        // Duplicate adds a copy after the step.
+        steps.firstMatch.tap()
+        let duplicate = app.buttons["Duplicate step"]
+        XCTAssertTrue(duplicate.waitForExistence(timeout: 5))
+        duplicate.tap()
+        XCTAssertTrue(app.buttons["addStepButton"].waitForExistence(timeout: 5))
+        XCTAssertEqual(steps.count, 2)
+
+        // Swiping deletes a step without asking.
+        steps.firstMatch.swipeLeft()
+        let delete = app.buttons["Delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "no swipe Delete")
+        delete.tap()
+        XCTAssertTrue(app.buttons["addStepButton"].waitForExistence(timeout: 5))
+        XCTAssertEqual(steps.count, 1)
+
+        // Going back lists the routine with its steps.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(row("Desk stretches", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(Self.label(containing: "1 step", in: app).exists, "Settings should show the step count")
+    }
+
+    private static func label(containing text: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
     private static func plistData(_ value: Any) -> String {

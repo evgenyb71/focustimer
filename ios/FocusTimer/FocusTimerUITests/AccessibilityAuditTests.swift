@@ -14,13 +14,17 @@ final class AccessibilityAuditTests: XCTestCase {
         /// I38: Settings with two routines and a damaged entry, opened from the idle header.
         case settingsWithRoutines
         case settingsEmpty
+        /// I56: the routine editor with no steps (screen 23), with steps (4), and a step's editors (12, 13).
         case routinePage
         case newRoutine
+        case routineEditor
+        case stepEditor
+        case newStep
 
         /// Settings screens are sheets: they are reached by taps after launch and audited in one part.
         var isSettings: Bool {
             switch self {
-            case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine: true
+            case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep: true
             case .idle, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete: false
             }
         }
@@ -115,6 +119,18 @@ final class AccessibilityAuditTests: XCTestCase {
             XCTAssertTrue(new.waitForExistence(timeout: 5), "newRoutine: no New Break routine button")
             new.tap()
             XCTAssertTrue(app.textFields["newRoutineNameField"].waitForExistence(timeout: 5), "newRoutine did not open")
+        case .routineEditor, .stepEditor, .newStep:
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Desk stretches'")).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 5), "\(screen): no Desk stretches row")
+            row.tap()
+            XCTAssertTrue(app.buttons["addStepButton"].waitForExistence(timeout: 5), "\(screen): the routine editor did not open")
+            if screen == .stepEditor {
+                app.buttons.matching(identifier: "stepRow").firstMatch.tap()
+                XCTAssertTrue(app.textFields["stepNameField"].waitForExistence(timeout: 5), "stepEditor did not open")
+            } else if screen == .newStep {
+                app.buttons["addStepButton"].tap()
+                XCTAssertTrue(app.textFields["stepNameField"].waitForExistence(timeout: 5), "newStep did not open")
+            }
         case .settingsWithRoutines:
             XCTAssertTrue(app.buttons["newRoutineButton"].waitForExistence(timeout: 5), "\(screen) did not open")
             XCTAssertTrue(Self.anyLabel(containing: "No steps yet", in: app).exists, "settingsWithRoutines: the seeded routines are not listed")
@@ -167,6 +183,20 @@ final class AccessibilityAuditTests: XCTestCase {
             ["name": app.textFields["routineNameField"], "Delete": app.buttons["Delete Break routine"]]
         case .newRoutine:
             ["name": app.textFields["newRoutineNameField"], "Cancel": app.buttons["Cancel"]]
+        case .routineEditor:
+            [
+                "a step": app.buttons.matching(identifier: "stepRow").firstMatch,
+                "Add step": app.buttons["addStepButton"],
+                "Edit": app.buttons["editStepsButton"],
+            ]
+        case .stepEditor:
+            [
+                "name": app.textFields["stepNameField"],
+                "Duration": app.buttons["durationField"],
+                "Wait after each": app.buttons["waitField"],
+            ]
+        case .newStep:
+            ["name": app.textFields["stepNameField"], "Duration": app.buttons["durationField"]]
         }
     }
 
@@ -183,14 +213,43 @@ final class AccessibilityAuditTests: XCTestCase {
         }
         // I38: the navigation bar's buttons (Done, Cancel, Save) are drawn by iOS, which keeps their size and offers
         // the Large Content Viewer on a long press instead of growing them with Dynamic Type.
+        // I56: a step's sheet sits over Settings, so its own bar is not the first one; any bar holding the button counts.
         if issue.auditType == .dynamicType, let element = issue.element, element.elementType == .button,
-           app.navigationBars.firstMatch.exists, app.navigationBars.firstMatch.frame.contains(element.frame) {
+           app.navigationBars.allElementsBoundByIndex.contains(where: { $0.frame.contains(element.frame) }) {
+            return true
+        }
+        // I56: the audit reports the editor's conditionally shown rows (Total, Wait after each, Duplicate and Delete, the
+        // line under Step length) as not changing size, with only the general reason ("User will not be able to change
+        // the font size of this SwiftUI.AccessibilityNode"). Screenshots at accessibility sizes show their text growing
+        // like the rows beside it, which are built the same way but always shown and are not reported; removing their
+        // semibold weight did not change the report. The user accepted this until I30 (see the I56 spec's results). A time value is the Total's or the
+        // wait's, such as "2:10", "2 s", or "3 min".
+        if issue.auditType == .dynamicType, let element = issue.element,
+           ["Total", "Wait after each", "Duplicate step", "Delete step"].contains(element.label)
+            || element.identifier == "stepMessage"
+            || (element.elementType == .staticText
+                && element.label.wholeMatch(of: /\d+(:\d\d)?( s| min)?/) != nil
+                && (app.buttons["waitField"].exists || app.descendants(matching: .any)["routineTotal"].exists)) {
             return true
         }
         // WCAG exempts inactive controls from contrast. I38's Save is unavailable while the new routine has no name,
         // which is how the audit sees it, but the navigation bar reports it as enabled, so the rule is checked here.
         if issue.auditType == .contrast, let element = issue.element, element.elementType == .button, element.label == "Save",
-           let field = app.textFields["newRoutineNameField"].value as? String, field.isEmpty || field == "Desk stretches" {
+           app.textFields["newRoutineNameField"].exists, let field = app.textFields["newRoutineNameField"].value as? String, field.isEmpty || field == "Desk stretches" {
+            return true
+        }
+        // I56: the same for the step editor's Save, unavailable while the step can't be saved, which the line under
+        // Step length then explains.
+        if issue.auditType == .contrast, let element = issue.element, element.elementType == .button, element.label == "Save",
+           app.textFields["stepNameField"].exists, app.staticTexts["stepMessage"].exists {
+            return true
+        }
+        // I56: on a new step the audit reports "Potentially inaccessible text" without naming an element. It comes from
+        // the word "Once" beside the Repeat stepper, which the stepper reads as its value: the report goes away when the
+        // count shows "1 ×", but stays with "Once" in either weight and with the stepper as its only label. "Once" is the
+        // agreed I37 wording. The user accepted this until I30 (see the I56 spec's results).
+        if issue.auditType == .elementDetection, issue.element == nil, app.textFields["stepNameField"].exists,
+           (app.steppers["repeatStepper"].value as? String) == "Once" {
             return true
         }
         // WCAG exempts inactive controls from contrast: the Start button is disabled while a timer runs.
@@ -211,7 +270,8 @@ final class AccessibilityAuditTests: XCTestCase {
         case .focusPaused: ["phase": "runningA", "paused": true, "remainingSeconds": 750, "cycleID": cycle]
         case .waitingForBreak: ["phase": "runningA", "endTimestamp": now - 5, "paused": false, "cycleID": cycle]
         case .cycleComplete: ["phase": "runningB", "endTimestamp": now - 5, "paused": false, "cycleID": cycle]
-        case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine: ["phase": "idle", "paused": false]
+        case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep:
+            ["phase": "idle", "paused": false]
         }
         let config: [String: Any] = ["durationASeconds": 25 * 60, "durationBSeconds": 5 * 60]
         var arguments = [
@@ -227,6 +287,14 @@ final class AccessibilityAuditTests: XCTestCase {
                 ["id": UUID().uuidString, "name": "Desk stretches", "steps": [] as [Any]],
                 ["id": UUID().uuidString, "name": "Eye rest", "steps": [] as [Any]],
                 ["id": UUID().uuidString, "name": "Morning set", "steps": [["kind": "video"]]],
+            ]
+        case .routineEditor, .stepEditor, .newStep:
+            [
+                ["id": UUID().uuidString, "name": "Desk stretches", "steps": [
+                    ["name": "Stretch your neck, move it back to the max and hold", "durationSeconds": 5, "repeatCount": 10, "waitSeconds": 2],
+                    ["name": "Shoulders up", "durationSeconds": 3, "repeatCount": 10, "waitSeconds": 0],
+                    ["name": "", "durationSeconds": 30, "repeatCount": 1, "waitSeconds": 0],
+                ] as [Any]],
             ]
         case .idle, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete, .settingsEmpty:
             []
