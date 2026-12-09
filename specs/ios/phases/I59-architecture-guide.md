@@ -1,6 +1,6 @@
 # I59 System architecture guide
 
-Status: planned
+Status: verified
 
 ## Goal
 
@@ -48,13 +48,13 @@ Tick an item only when it is done.
 - [x] Verify every named type, file, method, and flow against the code, and check every link and Mermaid block.
 - [x] Link the guide from `tech-stack.md`, the mission, and `AGENTS.md`, and add the rule that keeps it current.
 - [x] Write the quiz questions, with answers held back for checking.
-- [ ] User: read the guide and take the quiz; record in Results as user-reported.
-- [ ] Set `Status: verified` and move the roadmap row to Completed.
+- [x] User: read the guide and take the quiz; record in Results as user-reported.
+- [x] Set `Status: verified` and move the roadmap row to Completed.
 - [x] Open the PR; fix correctness findings from the Codex review and recheck the affected parts.
 
 ## Quiz
 
-Answer from the [architecture guide](../architecture.md), without reading the code. The agent keeps the answers until you have replied, then records both here.
+A self-test for anyone reading the [architecture guide](../architecture.md): answer from the guide, without reading the code, then open the answers below. The user skipped the quiz (2026-12-09).
 
 1. The Focus alert arrives while the app is closed. You open the app with a plain tap, see "Focus complete", and quit the app from the app switcher. Later you choose OK on the same alert. What happens, and why?
 2. Break was running with its deadline in five minutes when the app was closed. You open it an hour later. What does the screen show, and which code decides that?
@@ -64,6 +64,19 @@ Answer from the [architecture guide](../architecture.md), without reading the co
 6. A step editor is open with unsaved changes when a Break alert's Restart starts Focus in the background. What happens to the sheet and the changes, and which two pieces of code guarantee it?
 7. You want a step's longest duration to be 30 minutes instead of 60. Which type do you change, and what else must follow?
 8. You add a field to `TimerState`. What three things does the change need besides the field itself?
+
+<details><summary>Answers</summary>
+
+1. Nothing changes. Quitting and relaunching ran the launch reset: the saved `waitingForAConfirm` state became idle, with no cycle ID. `startBreakFromNotification` compares the alert's cycle ID with `state.cycleID` before reconciling, finds no match, and stops.
+2. "Cycle complete", once. The launch reset looks at the saved phase, `runningB`, so it doesn't reset. `reconcileWithCurrentTime()` then finds the deadline passed and `handlePhaseCompletion()` moves to `completed`.
+3. `reconcileWithCurrentTime()` sees a deadline further away than the phase is long, caps it at now + 25 minutes, saves the state, and reschedules the alert, with no notice.
+4. `SavedRecords.load()` returns `.unsupportedVersion` and reads or writes nothing. The store starts from defaults with the repair notice. The first save then writes `config`, `state`, and schema version 4 (`claimsVersionOnNextSave`).
+5. Settings lists it as "Can't be read" (`SavedRoutine.damaged`), and tapping it only offers removal; the other routines stay readable. Renaming another routine saves the whole list, writing the damaged entry's original JSON back unchanged.
+6. The sheet closes and the changes are lost. `ContentView` closes Settings when `canEditRoutines` turns false, and `TimerStore` refuses step changes outside idle and completed anyway.
+7. `RoutineStep`, the validation authority. The editor's copies of the limit must follow: `TimeWheel`'s ranges, `StepDraft.seconds(minutes:seconds:)`, and the texts in `StepDraft.message`. So must `RoutineStepTests`, `StepDraftTests`, and the boundary UI test.
+8. The next `schemaVersion`, a migration step appended to `SavedRecords.migrations`, and a migration test in `TimerStoreMigrationTests`. `AGENTS.md` also asks for a manual check for saved-data changes.
+
+</details>
 
 ## Checks
 
@@ -83,6 +96,10 @@ Agent-run, 2026-12-09:
 - Mermaid rendering, checked on GitHub's file view of the PR branch: all six diagrams render, with no "unable to render" errors. The state machine was inspected by eye, multi-line labels included. No Mermaid tool runs locally, under the no-npm rule.
 
 No build or test run: no Swift or project file changed.
+
+User-reported, 2026-12-09: the user chose to skip the quiz and accepted the guide for merge after Codex's approval. No separate read-through was reported. The answer key is kept with the questions as a self-test for later readers.
+
+Remaining limitation: it is unverified whether the guide works for an engineer who has never seen the code, since the user and Codex both know the project.
 
 ### Review
 
