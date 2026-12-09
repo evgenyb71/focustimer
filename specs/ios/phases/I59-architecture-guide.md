@@ -50,7 +50,7 @@ Tick an item only when it is done.
 - [x] Write the quiz questions, with answers held back for checking.
 - [ ] User: read the guide and take the quiz; record in Results as user-reported.
 - [ ] Set `Status: verified` and move the roadmap row to Completed.
-- [ ] Open the PR; fix correctness findings from the Codex review and recheck the affected parts.
+- [x] Open the PR; fix correctness findings from the Codex review and recheck the affected parts.
 
 ## Quiz
 
@@ -96,3 +96,5 @@ Codex review of the PR, posted 2026-12-09. It found the structure and depth righ
 - **Optional, taken:** a five-minute reading path at the top.
 
 Agent-run after the fixes: every code name in the guide exists in the sources, including the project file for the test-host settings; all 65 relative links and anchors resolve; `git diff --check` is clean. The guide is now about 5,100 words.
+
+Codex re-review, posted 2026-12-09: all five findings are addressed, there are no remaining correctness findings, and Codex approved the documentation. It noted that the user's read-through and quiz, then `Status: verified` and the roadmap move, must come before the merge.
