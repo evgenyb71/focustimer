@@ -17,6 +17,7 @@ User, 2026-12-09:
 - **About:** the minimum, namely the app's name, its version and build, and one line saying everything stays on this iPhone, with no account or tracking. No links.
 - **Checks:** Cmd+U and a walkthrough, listed below. VoiceOver and the largest text size are left to the automated audit, as in I56.
 - **Architecture guide (after verification):** the user asked for a docs-only phase, I59, which writes one guide to the app's architecture, UI flows, data flows and storage, and major types for new engineers. It is added to the roadmap in this PR and placed first in Next phases.
+- **Translation-ready text (during the PR):** the user asked for a phase, I60, that routes every user-visible text through Apple's localization system (one String Catalog, plurals, formatters), so later translation needs no code changes. English stays the only language. It is added to the roadmap after I59 and before I39.
 - **UI test split (during the build):** `scripts/test.sh --ui` now runs only the screen flows, in about two minutes. The accessibility audits, at the default and the largest text size, run only with `--allui`, before an App Store submission. The default-size audit had taken more than half of each `--ui` run, about 156 s of 271 s. `AGENTS.md`, `scripts/test.sh`, and the roadmap's I21 note say so.
 
 Agent decisions, confirmed at the design review (2026-12-09):
