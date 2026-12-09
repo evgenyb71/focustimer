@@ -1,10 +1,10 @@
 # Guided Break screens
 
-Planned screens from [I36](../phases/I36-guided-break-design.md) (1 to 11), [I37](../phases/I37-step-timing-design.md) (12 to 14), [I52](../phases/I52-settings-design.md) (15 and 16, and the redesigns of 1, 2, 3, and 10), [I38](../phases/I38-routine-list.md) (17 to 22, its authoring-only screens), and [I56](../phases/I56-routine-editor.md) (23 to 27, the editor states, and the updates to 4, 12, and 13). Screens 4, 12, 13, and 15 to 27 are built (I38, I56); the others are not, and several were marked Revisit after the user's walkthrough: their phase redesigns them before building. Every phase that builds a screen reviews its design with the user first ([rule](README.md#design-review-before-building)). Each screen has its own status line; the [catalogue](README.md#screen-catalogue) lists the same values. Wording, layout, and controls are refined by the phase that builds each screen, and the decisions behind them are in the I36 spec.
+Planned screens from [I36](../phases/I36-guided-break-design.md) (1 to 11), [I37](../phases/I37-step-timing-design.md) (12 to 14), [I52](../phases/I52-settings-design.md) (15 and 16, and the redesigns of 1, 2, 3, and 10), [I38](../phases/I38-routine-list.md) (17 to 22, its authoring-only screens), [I56](../phases/I56-routine-editor.md) (23 to 27, the editor states, and the updates to 4, 12, and 13), and [I55](../phases/I55-help-about.md) (28 and 29, Help and About, and the updates to 17 and 18). Screens 4, 12, 13, and 15 to 29 are built (I38, I56, I55); the others are not, and several were marked Revisit after the user's walkthrough: their phase redesigns them before building. Every phase that builds a screen reviews its design with the user first ([rule](README.md#design-review-before-building)). Each screen has its own status line; the [catalogue](README.md#screen-catalogue) lists the same values. Wording, layout, and controls are refined by the phase that builds each screen, and the decisions behind them are in the I36 spec.
 
 The example throughout: Focus 45 min, Break 15 min, and the routine "Desk stretches" with four steps taking 2 min 40 s (the shoulder repetitions at 3 s, an illustration only), which leaves 12 min 20 s of rest. Times on different screens are consistent with one Break deadline. Screens redesigned or added in I52 use the I37 timing instead: the same routine takes 3 min 20 s, leaving 11 min 40 s of rest.
 
-Overview boards: [main screen](mockups/guided-break/overview-main.svg), [authoring routines (I38)](mockups/guided-break/overview-authoring.svg), [I38 states](mockups/guided-break/overview-authoring-states.svg), [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg), [step editor](mockups/guided-break/overview-steps.svg), [routine editor (I56)](mockups/guided-break/overview-editor.svg), [step editor states (I56)](mockups/guided-break/overview-step-states.svg).
+Overview boards: [main screen](mockups/guided-break/overview-main.svg), [authoring routines (I38)](mockups/guided-break/overview-authoring.svg), [I38 states](mockups/guided-break/overview-authoring-states.svg), [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg), [step editor](mockups/guided-break/overview-steps.svg), [routine editor (I56)](mockups/guided-break/overview-editor.svg), [step editor states (I56)](mockups/guided-break/overview-step-states.svg), [Help and About (I55)](mockups/guided-break/overview-help.svg).
 
 ## Flow
 
@@ -494,9 +494,9 @@ The routine line when the chosen routine cannot run in the current Break, here a
 
 ### 17. Settings, authoring only (I38)
 
-**ID** `guided-break/17-settings-authoring` · **Status** Built in [I38](../phases/I38-routine-list.md) · **Decided in** [I38](../phases/I38-routine-list.md) · **Builds it** I38 · **Superseded by** none
+**ID** `guided-break/17-settings-authoring` · **Status** Built in [I38](../phases/I38-routine-list.md); Help and About built in [I55](../phases/I55-help-about.md) · **Decided in** [I38](../phases/I38-routine-list.md); updated in [I55](../phases/I55-help-about.md) · **Builds it** I38; Help and About I55 · **Superseded by** none
 
-The interim Settings for I38's authoring-only rollout: the routine list without None or checkmarks, since choosing arrives with I40, and without Help and About, which arrive with I55. Each row shows the routine's name and "No steps yet" until I56 adds steps, and opens its routine page (screen 20) with a chevron, the standard control for a row that opens details. A damaged routine shows its name if it can be read, with "Can't be read" in amber; tapping it asks to remove it (screen 22). New Break routine ends the list (screen 19). Screen 3 stays the target that I40 and I55 complete.
+The interim Settings for the authoring-only rollout: the routine list without None or checkmarks, since choosing arrives with I40, then a second section with Help and About (I55), each opening its own page inside Settings (screens 28 and 29). Each row shows the routine's name and its steps and total, or "No steps yet", and opens its routine editor (screen 4) with a chevron, the standard control for a row that opens details. A damaged routine shows its name if it can be read, with "Can't be read" in amber; tapping it asks to remove it (screen 22). New Break routine ends the list (screen 19). Screen 3 stays the target that I40 and I55 complete.
 
 <details><summary>Text wireframe</summary>
 
@@ -506,12 +506,15 @@ The interim Settings for I38's authoring-only rollout: the routine list without 
 ├─────────────────────────────────────┤
 │ ROUTINES                            │
 │ Desk stretches                    › │
-│ No steps yet                        │
+│ 4 steps · 3:20                      │
 │ Eye rest                          › │
 │ No steps yet                        │
 │ Morning set                       › │  damaged
 │ Can't be read                       │  amber
 │ + New Break routine                 │
+├─────────────────────────────────────┤
+│ Help                              › │
+│ About                             › │
 └─────────────────────────────────────┘
 ```
 
@@ -521,9 +524,9 @@ The interim Settings for I38's authoring-only rollout: the routine list without 
 
 ### 18. Settings, no routines (I38)
 
-**ID** `guided-break/18-settings-authoring-empty` · **Status** Built in [I38](../phases/I38-routine-list.md) · **Decided in** [I38](../phases/I38-routine-list.md) · **Builds it** I38 · **Superseded by** none
+**ID** `guided-break/18-settings-authoring-empty` · **Status** Built in [I38](../phases/I38-routine-list.md); Help and About built in [I55](../phases/I55-help-about.md) · **Decided in** [I38](../phases/I38-routine-list.md); updated in [I55](../phases/I55-help-about.md) · **Builds it** I38; Help and About I55 · **Superseded by** none
 
-The interim version of screen 10: only New Break routine, since Help and About wait for I55.
+The interim version of screen 10: New Break routine, then Help and About (I55). It matches screen 10, which has no None row either until a routine exists.
 
 <details><summary>Text wireframe</summary>
 
@@ -533,6 +536,9 @@ The interim version of screen 10: only New Break routine, since Help and About w
 ├─────────────────────────────────────┤
 │ ROUTINES                            │
 │ [ New Break routine ]               │
+├─────────────────────────────────────┤
+│ Help                              › │
+│ About                             › │
 └─────────────────────────────────────┘
 ```
 
@@ -766,6 +772,57 @@ Edit on screen 4 shows a delete control and a reorder handle on each step, and D
 
 ![Screen 27 mockup](mockups/guided-break/27-routine-editor-reorder.svg)
 
+### 28. Help
+
+**ID** `guided-break/28-help` · **Status** Built in [I55](../phases/I55-help-about.md) · **Decided in** [I55](../phases/I55-help-about.md) · **Builds it** I55 · **Superseded by** none
+
+Help, opened from Settings: one scrolling page of short headed sections about what the app does today, namely the Focus → Break cycle, alerts, and designing Break routines. It does not describe choosing or following a routine, which arrives with I40. The final wording, checked against Apple's guidance, is I58.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ ‹ Settings        Help              │
+├─────────────────────────────────────┤
+│ Focus and Break                     │  heading
+│ Set how long Focus and Break last,  │
+│ then tap Start. When Focus ends …   │
+│ Alerts                              │  heading
+│ FocusTimer alerts you when Focus …  │
+│ Break routines                      │  heading
+│ Here in Settings you can design …   │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 28 mockup](mockups/guided-break/28-help.svg)
+
+### 29. About
+
+**ID** `guided-break/29-about` · **Status** Built in [I55](../phases/I55-help-about.md) · **Decided in** [I55](../phases/I55-help-about.md) · **Builds it** I55 · **Superseded by** none
+
+About, opened from Settings: the minimum until I58, namely the app's name, its version and build read from the app, and a card saying the data stays on this iPhone, with no account and no tracking. No icon and no links.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ ‹ Settings        About             │
+├─────────────────────────────────────┤
+│             FocusTimer              │
+│          Version 1.0 (1)            │
+├─────────────────────────────────────┤
+│ Your timers and routines stay on    │
+│ this iPhone. No account, no         │
+│ tracking.                           │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 29 mockup](mockups/guided-break/29-about.svg)
+
 ## Earlier versions
 
 Designs replaced by a later phase, kept so that older specs and reviews stay readable. Their wireframes are in Git history.
@@ -811,3 +868,15 @@ The I37 sketch: value boxes for every field, a tinted step-length card, and Dupl
 **ID** `guided-break/13-new-timed-step-proposed.I37` · **Status** Superseded by `guided-break/13-new-timed-step-proposed` (I56) · **Decided in** [I37](../phases/I37-step-timing-design.md)
 
 The I37 sketch of a new step, with "Step length appears when filled in". ![Screen 13, I37 version](mockups/guided-break/13-new-timed-step-proposed.I37.svg)
+
+### 17. I38 version
+
+**ID** `guided-break/17-settings-authoring.I38` · **Status** Superseded by `guided-break/17-settings-authoring` (I55) · **Decided in** [I38](../phases/I38-routine-list.md)
+
+The routine list without Help and About, each routine with "No steps yet". ![Screen 17, I38 version](mockups/guided-break/17-settings-authoring.I38.svg)
+
+### 18. I38 version
+
+**ID** `guided-break/18-settings-authoring-empty.I38` · **Status** Superseded by `guided-break/18-settings-authoring-empty` (I55) · **Decided in** [I38](../phases/I38-routine-list.md)
+
+Only New Break routine. ![Screen 18, I38 version](mockups/guided-break/18-settings-authoring-empty.I38.svg)

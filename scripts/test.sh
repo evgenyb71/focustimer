@@ -1,15 +1,15 @@
 #!/bin/sh
 # Runs the unit tests and fails unless the build succeeds, tests ran, and none failed.
-# With --ui first, runs the minimal UI tests instead ("FocusTimer UI Tests" scheme): the screen flows and the
-# accessibility audit at the default text size. With --allui, runs every UI test, including the largest-text
-# audit, which takes most of the time; run it once before an App Store submission (roadmap: I21).
+# With --ui first, runs the minimal UI tests instead ("FocusTimer UI Tests" scheme): the screen flows only, in a
+# couple of minutes. With --allui, runs every UI test, adding the accessibility audits at the default and the
+# largest text size, which take most of the time; run it once before an App Store submission (roadmap: I21).
 # Usage: scripts/test.sh [--ui | --allui] [device name] [iOS version]
 set -u
 
 scheme=FocusTimer
 kind=Tests
-# UI tests that only check larger text sizes; --ui skips them and --allui runs them.
-extended_ui="-skip-testing:FocusTimerUITests/AccessibilityAuditTests/testAuditAtLargestTextSize"
+# The accessibility audits (text sizes, contrast, VoiceOver labels); --ui skips them and --allui runs them (user, 2026-12-09).
+extended_ui="-skip-testing:FocusTimerUITests/AccessibilityAuditTests"
 filter=""
 case "${1:-}" in
     --ui)

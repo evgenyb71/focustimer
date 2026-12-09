@@ -272,7 +272,7 @@ def settings_row(p, y, label, value=None, color=TEXT, chevron=True):
 
 
 def settings_more(p, y):
-    """Help and About, placeholders whose content I55 designs."""
+    """Help and About (I55), each opening its own page inside Settings."""
     p.group(y, 108)
     settings_row(p, y, "Help")
     p.divider(y + 54)
@@ -300,10 +300,10 @@ def settings_no_routines(p):
 
 
 def settings_authoring_list(p):
-    """I38 interim: the routine list for authoring only. No None row or checkmarks until I40 makes choosing work,
-    and no Help or About until I55. A row opens its routine page; a damaged routine offers only removal."""
+    """Interim Settings: the routine list for authoring only, then Help and About (I55). No None row or checkmarks
+    until I40 makes choosing work. A row opens its routine editor; a damaged routine offers only removal."""
     p.caps(32, 150, "Routines")
-    rows = [("Desk stretches", "No steps yet", False), ("Eye rest", "No steps yet", False),
+    rows = [("Desk stretches", "4 steps · 3:20", False), ("Eye rest", "No steps yet", False),
             ("Morning set", "Can't be read", True)]
     p.group(162, len(rows) * 62 + 54)
     for i, (name, detail, damaged) in enumerate(rows):
@@ -316,6 +316,7 @@ def settings_authoring_list(p):
     y = 162 + len(rows) * 62
     p.divider(y, x=32, w=PW - 48)
     p.text(32, y + 33, "+  New Break routine", size=16, weight=600, fill=FOCUS)
+    settings_more(p, y + 74)
 
 
 def settings_authoring(p):
@@ -328,6 +329,7 @@ def settings_authoring_empty(p):
     p.caps(32, 150, "Routines")
     p.group(162, 76)
     p.button(178, "New Break routine", FOCUS, x=32, w=PW - 64, h=44)
+    settings_more(p, 270)
 
 
 def name_field(p, y, value, placeholder=False):
@@ -723,6 +725,34 @@ def step_discard_confirm(p):
     action_sheet(p, ["Discard your changes to this step?"], "Discard Changes", cancel="Keep Editing")
 
 
+HELP_SECTIONS = [
+    ("Focus and Break", ["Set how long Focus and Break last, then", "tap Start. When Focus ends, the timer", "waits: Break starts only when you tap", "Start Break, or OK on the Focus alert.", "When Break ends, Restart begins another", "cycle and Done finishes."]),
+    ("Alerts", ["FocusTimer alerts you when Focus or", "Break ends, even when the app is closed.", "If alerts are off, turn them on in", "Settings > Notifications > FocusTimer."]),
+    ("Break routines", ["Here in Settings you can design Break", "routines: named lists of short timed", "steps, such as stretches. A step can", "repeat, with a wait after each repetition."]),
+]
+
+
+def help_page(p):
+    """I55: Help, one scrolling page of short headed sections about what the app does today."""
+    back_bar(p, "Help")
+    y = 140
+    for title, lines in HELP_SECTIONS:
+        p.text(32, y, title, size=17, weight=700)
+        for k, line in enumerate(lines):
+            p.text(32, y + 26 + k * 21, line, size=15, fill=TEXT)
+        y += 26 + len(lines) * 21 + 30
+
+
+def about_page(p):
+    """I55: About, the minimum until I58: name, version and build, and where data stays."""
+    back_bar(p, "About")
+    p.text(PW / 2, 178, "FocusTimer", size=22, weight=700, anchor="middle")
+    p.text(PW / 2, 204, "Version 1.0 (1)", size=15, fill=SECONDARY, anchor="middle")
+    p.group(238, 76)
+    p.text(32, 266, "Your timers and routines stay on this", size=15)
+    p.text(32, 288, "iPhone. No account, no tracking.", size=15)
+
+
 # Stable ID (file name) → caption, drawing function, and annotations. Annotations are design notes drawn
 # below the phone, never app text. Numbers match the screen catalogue in specs/ios/design/ and are never reused.
 SCREENS = {
@@ -766,11 +796,11 @@ SCREENS = {
     "16-main-routine-unavailable": ("16 · Main screen, routine can't run", main_routine_unavailable,
                                     ["Break shortened to 3 min. Start still runs", "Focus; at Focus complete only Plain Break",
                                      "can start (I36). Tap opens the picker."]),
-    "17-settings-authoring": ("17 · Settings, authoring only (I38)", settings_authoring,
-                              ["Interim until I40: no None, no checkmarks.", "A row opens its routine page.",
-                               "Help and About arrive with I55."]),
-    "18-settings-authoring-empty": ("18 · Settings, no routines (I38)", settings_authoring_empty,
-                                    ["Interim version of 10 until I55."]),
+    "17-settings-authoring": ("17 · Settings, authoring only (I55)", settings_authoring,
+                              ["Interim until I40: no None, no checkmarks.", "A row opens its routine editor.",
+                               "Help and About each open a page (28, 29)."]),
+    "18-settings-authoring-empty": ("18 · Settings, no routines (I55)", settings_authoring_empty,
+                                    ["Interim version of 10: the same, without None.", "Help and About open pages 28 and 29."]),
     "19-routine-new": ("19 · New Break routine", routine_new,
                        ["Save is unavailable until the name has text.", "Grey text is placeholder."]),
     "20-routine-page": ("20 · Routine page (I38)", routine_page,
@@ -792,6 +822,10 @@ SCREENS = {
     "27-routine-editor-reorder": ("27 · Reordering steps", routine_editor_reorder,
                                   ["Edit: drag ≡ to reorder, − to delete.", "Swipe left on a step also deletes.",
                                    "Changes save as they happen."]),
+    "28-help": ("28 · Help (I55)", help_page,
+                ["One page of short sections about what works", "today. Final wording waits for I58."]),
+    "29-about": ("29 · About (I55)", about_page,
+                 ["The minimum until I58. The version comes", "from the app itself."]),
 }
 
 BOARDS = {
@@ -807,6 +841,7 @@ BOARDS = {
                                                       "14-add-step-menu-proposed"]),
     "overview-editor": ("Routine editor (I56)", ["04-routine-editor", "23-routine-editor-empty",
                                                           "27-routine-editor-reorder"]),
+    "overview-help": ("Help and About (I55)", ["18-settings-authoring-empty", "28-help", "29-about"]),
     "overview-step-states": ("Step editor states (I56)", ["24-step-duration-wheel", "25-step-invalid",
                                                                    "26-step-discard-confirm"]),
 }

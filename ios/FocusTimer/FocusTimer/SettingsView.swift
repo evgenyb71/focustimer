@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings, authoring only: the routine list (screens 17 and 18), a page to name a new routine (19), and the routine
 /// editor (4, 21, 23, 27, from I56), whose steps open in `StepEditorView`. A damaged routine can only be removed (22).
-/// Choosing a routine arrives with I40, and Help and About with I55. Every change goes through `TimerStore`, which refuses
+/// Help and About (28, 29, from I55) follow the routines. Choosing a routine arrives with I40. Every change goes through `TimerStore`, which refuses
 /// it outside idle and completed.
 struct SettingsView: View {
     @EnvironmentObject private var timer: TimerStore
@@ -44,6 +44,20 @@ struct SettingsView: View {
                     SectionHeader("Routines")
                 }
                 .listRowBackground(Palette.card.color)
+                // Help and About (I55), each a page inside Settings.
+                Section {
+                    NavigationLink(value: SettingsPage.help) {
+                        Text("Help")
+                            .foregroundStyle(Palette.primaryText.color)
+                    }
+                    .accessibilityIdentifier("helpRow")
+                    NavigationLink(value: SettingsPage.about) {
+                        Text("About")
+                            .foregroundStyle(Palette.primaryText.color)
+                    }
+                    .accessibilityIdentifier("aboutRow")
+                }
+                .listRowBackground(Palette.card.color)
             }
             .scrollContentBackground(.hidden)
             .background(Palette.backgroundTop.color)
@@ -57,6 +71,12 @@ struct SettingsView: View {
             }
             .navigationDestination(for: UUID.self) { id in
                 RoutinePage(id: id)
+            }
+            .navigationDestination(for: SettingsPage.self) { page in
+                switch page {
+                case .help: HelpView()
+                case .about: AboutView()
+                }
             }
             .sheet(isPresented: $creating) {
                 NewRoutineView()
@@ -300,6 +320,12 @@ private struct RoutinePage: View {
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("stepRow")
     }
+}
+
+/// A Settings page other than a routine's.
+private enum SettingsPage: Hashable {
+    case help
+    case about
 }
 
 /// Which step editor the routine editor shows.
