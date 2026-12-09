@@ -2,7 +2,7 @@
 
 FocusTimer has a frozen Chrome extension and an active native iPhone app. The user's explicit decisions take precedence; raise conflicts with the specs instead of widening scope.
 
-- `specs/ios/mission.md`: purpose, current behavior, invariants. `tech-stack.md`: stack and source map. `roadmap.md`: phases, in order.
+- `specs/ios/mission.md`: purpose, current behavior, invariants. `tech-stack.md`: stack and source map. `architecture.md`: how the app works (state, screens, storage, notifications, tests, and where each invariant is enforced); read it first when new to the code. `roadmap.md`: phases, in order.
 - `specs/ios/phases/`: one spec per phase, holding its decisions and evidence.
 - `specs/ios/design/`: mockups, wireframes, and the visual language, with a status for each screen. Phase specs record the decisions; update the design folder when a phase changes or builds a screen. A phase that builds or changes a screen or flow first reviews its design with the user and records it as approved, updated, or redesigned, before any code.
 - `chrome/`, `specs/chrome/`: read-only unless the user reopens Chrome.
@@ -15,7 +15,7 @@ Work on one phase at a time, on one short-lived branch in the main checkout. Bef
 1. **Start.** The user runs `$start-phase`, which agrees the open decisions, creates `feat/Ixx-short-name`, and writes the spec. Do not invoke it yourself.
 2. **Build.** Implement only that phase; split it if it is too large to review. Add Swift Testing tests for changed logic. Tick each item in the spec's Plan as soon as it is done, and only then, through the remaining steps too.
 3. **Verify.** Run `scripts/test.sh`. If the phase changes any screen, text, or flow, also run `scripts/test.sh --ui` and extend the UI tests to cover new screens. Accessibility checks (the audits at any text size, contrast, VoiceOver labels) belong in the `--allui` set, not `--ui`; add new screens to the audit too, so `--allui` covers them. The user runs the spec's Xcode checks.
-4. **Record, on the same branch.** Spec results and `Status: verified`, the roadmap row moved to Completed, and the mission and tech stack if they changed. If the phase changed what the user sees, also update the [design folder](specs/ios/design/README.md): each screen's status and entry, and recaptured [built app screens](specs/ios/design/built-app.md#refreshing). Nothing is left for after the merge.
+4. **Record, on the same branch.** Spec results and `Status: verified`, the roadmap row moved to Completed, and the mission, tech stack, and [architecture guide](specs/ios/architecture.md) if they changed (for example a new type, file, saved record, screen path, boundary, or invariant). If the phase changed what the user sees, also update the [design folder](specs/ios/design/README.md): each screen's status and entry, and recaptured [built app screens](specs/ios/design/built-app.md#refreshing). Nothing is left for after the merge.
 5. **Review.** Open a PR with a clear title. The user has Codex review it. Fix findings that affect correctness and skip style. After any fix, rerun the affected checks and update the results.
 6. **Merge.** Squash with `gh pr merge <number> --squash`, so the phase is one commit on `main`. Then update the local copy: `git switch main`, then `git pull --ff-only`.
 

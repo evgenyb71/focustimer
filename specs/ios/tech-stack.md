@@ -1,6 +1,6 @@
 # iOS tech stack
 
-Build and test commands are in [AGENTS.md](../../AGENTS.md#build-and-verification).
+Build and test commands are in [AGENTS.md](../../AGENTS.md#build-and-verification). For how the parts fit together (state, screens, storage, notifications, tests, and invariants), read the [architecture guide](architecture.md).
 
 | Area | Choice |
 | --- | --- |
