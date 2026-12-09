@@ -24,13 +24,17 @@ final class AccessibilityAuditTests: XCTestCase {
         case help
         case about
 
-        /// Settings screens are sheets: they are reached by taps after launch and audited in one part.
+        /// Settings screens are sheets: they are reached by taps after launch and audited in one part, except Help.
         var isSettings: Bool {
             switch self {
             case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep, .help, .about: true
             case .idle, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete: false
             }
         }
+
+        /// Screens audited in several scrolled parts at the largest text size, where their content runs below the
+        /// fold: the main screens, and Help, a page of text inside Settings (Codex review of I55).
+        var scrollsAtLargerSizes: Bool { !isSettings || self == .help }
     }
 
     static let largestTextSize = "UICTContentSizeCategoryAccessibilityXXXL"
@@ -78,8 +82,9 @@ final class AccessibilityAuditTests: XCTestCase {
         let size = textSize ?? "default"
         let required = Self.requiredElements(screen, in: app)
         var seen = Set<String>()
-        let scrollView = app.scrollViews.firstMatch
-        let parts = textSize == nil || screen.isSettings ? 1 : Self.largestTextParts
+        // Help scrolls on its own page inside the Settings sheet, over the main screen's scroll view.
+        let scrollView = screen == .help ? app.scrollViews["helpPage"] : app.scrollViews.firstMatch
+        let parts = textSize == nil || !screen.scrollsAtLargerSizes ? 1 : Self.largestTextParts
 
         for part in 1...parts {
             // The audit itself can move the scroll view, so each part scrolls to its place from the top instead of

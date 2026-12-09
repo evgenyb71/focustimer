@@ -130,3 +130,11 @@ Remaining limitations:
 - The Dynamic Type allowance for the Help and About rows waits for I30, and the audit with it has not been rerun since it moved to `--allui`.
 - Check 5, Help or About closing when a cycle starts, was dropped by the user.
 - VoiceOver and the largest text size were not checked by hand; no physical device.
+
+### Review
+
+Codex review of the PR, posted 2026-12-09. It found the app change sound (flows, scope, reuse, and data handling), and raised one test-coverage finding, fixed:
+
+- **[P2] The Help audit never scrolled at the largest text size.** Help was audited as one part, like the other Settings screens. At accessibility XXXL its last section is below the fold, so the audit's check that "Break routines" was brought into view failed. Fixed: Help is now audited in scrolled parts, like the main screens, using its own scroll view (`helpPage`). The other Settings screens stay in one part. The check that both sections were brought into view is kept. The audit stays in `--allui`.
+
+Agent-run after the fix, 2026-12-09, iPhone 17 Pro, iOS 26.5: the largest-text audit, restricted temporarily to the Help case, passed in 49 s with no issues reported, and both sections were brought into view. The restriction was removed afterwards. As Codex suggested, this targeted run is the verification; the full `--allui` suite was not run, and no app code changed, so the unit tests and `--ui` were not rerun.
