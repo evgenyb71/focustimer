@@ -80,6 +80,6 @@ Agent-run, 2026-12-09:
 - A script checked every code name the guide puts in backticks against the app, test, and script sources: all exist. Spot checks confirmed the claims about the test doubles.
 - All 60 relative links and heading anchors in the guide resolve, and `git diff --check` is clean.
 - The guide is about 4,700 words, with six Mermaid diagrams: the type map, launch, the phase state machine, the screen map, the data flow, and a Focus alert's OK.
-- Mermaid rendering is checked in the PR's GitHub preview; no Mermaid tool runs locally, under the no-npm rule.
+- Mermaid rendering, checked on GitHub's file view of the PR branch: all six diagrams render, with no "unable to render" errors. The state machine was inspected by eye, multi-line labels included. No Mermaid tool runs locally, under the no-npm rule.
 
 No build or test run: no Swift or project file changed.
