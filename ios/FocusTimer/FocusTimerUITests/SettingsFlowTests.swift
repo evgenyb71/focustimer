@@ -173,6 +173,26 @@ final class SettingsFlowTests: XCTestCase {
         XCTAssertTrue(step.label.contains("59:30"), "the saved step should be 59:30, not \(step.label)")
     }
 
+    /// I55: Help and About open from Settings, with and without routines, and Back returns to Settings.
+    func testHelpAndAboutOpenFromSettings() {
+        for routines in [[], [["id": UUID().uuidString, "name": "Eye rest", "steps": [] as [Any]]]] as [[[String: Any]]] {
+            let app = launch(routines: routines)
+
+            app.buttons["helpRow"].tap()
+            XCTAssertTrue(app.staticTexts["Focus and Break"].waitForExistence(timeout: 5), "Help did not open")
+            XCTAssertTrue(app.staticTexts["Break routines"].exists)
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(app.buttons["aboutRow"].waitForExistence(timeout: 5), "Back did not return to Settings")
+
+            app.buttons["aboutRow"].tap()
+            XCTAssertTrue(Self.label(containing: "Version", in: app).waitForExistence(timeout: 5), "About shows no version")
+            XCTAssertTrue(Self.label(containing: "stay on this iPhone", in: app).exists, "About shows no data note")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(app.buttons["newRoutineButton"].waitForExistence(timeout: 5))
+            app.terminate()
+        }
+    }
+
     private static func label(containing text: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }

@@ -20,14 +20,21 @@ final class AccessibilityAuditTests: XCTestCase {
         case routineEditor
         case stepEditor
         case newStep
+        /// I55: Help and About, opened from Settings with no routines.
+        case help
+        case about
 
-        /// Settings screens are sheets: they are reached by taps after launch and audited in one part.
+        /// Settings screens are sheets: they are reached by taps after launch and audited in one part, except Help.
         var isSettings: Bool {
             switch self {
-            case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep: true
+            case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep, .help, .about: true
             case .idle, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete: false
             }
         }
+
+        /// Screens audited in several scrolled parts at the largest text size, where their content runs below the
+        /// fold: the main screens, and Help, a page of text inside Settings (Codex review of I55).
+        var scrollsAtLargerSizes: Bool { !isSettings || self == .help }
     }
 
     static let largestTextSize = "UICTContentSizeCategoryAccessibilityXXXL"
@@ -75,8 +82,9 @@ final class AccessibilityAuditTests: XCTestCase {
         let size = textSize ?? "default"
         let required = Self.requiredElements(screen, in: app)
         var seen = Set<String>()
-        let scrollView = app.scrollViews.firstMatch
-        let parts = textSize == nil || screen.isSettings ? 1 : Self.largestTextParts
+        // Help scrolls on its own page inside the Settings sheet, over the main screen's scroll view.
+        let scrollView = screen == .help ? app.scrollViews["helpPage"] : app.scrollViews.firstMatch
+        let parts = textSize == nil || !screen.scrollsAtLargerSizes ? 1 : Self.largestTextParts
 
         for part in 1...parts {
             // The audit itself can move the scroll view, so each part scrolls to its place from the top instead of
@@ -131,6 +139,11 @@ final class AccessibilityAuditTests: XCTestCase {
                 app.buttons["addStepButton"].tap()
                 XCTAssertTrue(app.textFields["stepNameField"].waitForExistence(timeout: 5), "newStep did not open")
             }
+        case .help, .about:
+            let row = app.buttons[screen == .help ? "helpRow" : "aboutRow"]
+            XCTAssertTrue(row.waitForExistence(timeout: 5), "\(screen): no row in Settings")
+            row.tap()
+            XCTAssertTrue(app.navigationBars[screen == .help ? "Help" : "About"].waitForExistence(timeout: 5), "\(screen) did not open")
         case .settingsWithRoutines:
             XCTAssertTrue(app.buttons["newRoutineButton"].waitForExistence(timeout: 5), "\(screen) did not open")
             XCTAssertTrue(Self.anyLabel(containing: "No steps yet", in: app).exists, "settingsWithRoutines: the seeded routines are not listed")
@@ -178,7 +191,17 @@ final class AccessibilityAuditTests: XCTestCase {
                 "New Break routine": app.buttons["newRoutineButton"],
             ]
         case .settingsEmpty:
-            ["New Break routine": app.buttons["newRoutineButton"]]
+            ["New Break routine": app.buttons["newRoutineButton"], "Help": app.buttons["helpRow"], "About": app.buttons["aboutRow"]]
+        case .help:
+            [
+                "first section": app.staticTexts["Focus and Break"],
+                "last section": app.staticTexts["Break routines"],
+            ]
+        case .about:
+            [
+                "name and version": Self.anyLabel(containing: "FocusTimer, Version", in: app),
+                "data note": app.staticTexts["Your timers and routines stay on this iPhone. No account, no tracking."],
+            ]
         case .routinePage:
             ["name": app.textFields["routineNameField"], "Delete": app.buttons["Delete Break routine"]]
         case .newRoutine:
@@ -223,9 +246,10 @@ final class AccessibilityAuditTests: XCTestCase {
         // the font size of this SwiftUI.AccessibilityNode"). Screenshots at accessibility sizes show their text growing
         // like the rows beside it, which are built the same way but always shown and are not reported; removing their
         // semibold weight did not change the report. The user accepted this until I30 (see the I56 spec's results). A time value is the Total's or the
-        // wait's, such as "2:10", "2 s", or "3 min".
+        // wait's, such as "2:10", "2 s", or "3 min". I55: the same report on the Help and About rows, only when Settings
+        // lists routines above them; with no routines the same rows pass. Accepted until I30 as well.
         if issue.auditType == .dynamicType, let element = issue.element,
-           ["Total", "Wait after each", "Duplicate step", "Delete step"].contains(element.label)
+           ["Total", "Wait after each", "Duplicate step", "Delete step", "Help", "About"].contains(element.label)
             || element.identifier == "stepMessage"
             || (element.elementType == .staticText
                 && element.label.wholeMatch(of: /\d+(:\d\d)?( s| min)?/) != nil
@@ -270,7 +294,7 @@ final class AccessibilityAuditTests: XCTestCase {
         case .focusPaused: ["phase": "runningA", "paused": true, "remainingSeconds": 750, "cycleID": cycle]
         case .waitingForBreak: ["phase": "runningA", "endTimestamp": now - 5, "paused": false, "cycleID": cycle]
         case .cycleComplete: ["phase": "runningB", "endTimestamp": now - 5, "paused": false, "cycleID": cycle]
-        case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep:
+        case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep, .help, .about:
             ["phase": "idle", "paused": false]
         }
         let config: [String: Any] = ["durationASeconds": 25 * 60, "durationBSeconds": 5 * 60]
@@ -296,7 +320,7 @@ final class AccessibilityAuditTests: XCTestCase {
                     ["name": "", "durationSeconds": 30, "repeatCount": 1, "waitSeconds": 0],
                 ] as [Any]],
             ]
-        case .idle, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete, .settingsEmpty:
+        case .idle, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete, .settingsEmpty, .help, .about:
             []
         }
         arguments += ["-routines", plistData(routines)]
