@@ -4,7 +4,7 @@
 
 A small, reliable offline iPhone timer for Focus followed by an explicitly confirmed Break. Remaining time stays correct across suspension and relaunch using persisted deadlines and local notifications. The app stays usable when notifications are denied; sound and delivery timing are subject to system settings.
 
-Native SwiftUI, iPhone-only portrait, iOS 26 minimum. No accounts, analytics, cloud sync, network backend, shared cross-platform code, or Chrome changes. App Store delivery is a later possibility, not a committed target.
+The [architecture guide](architecture.md) explains how the code implements this. Native SwiftUI, iPhone-only portrait, iOS 26 minimum. No accounts, analytics, cloud sync, network backend, shared cross-platform code, or Chrome changes. App Store delivery is a later possibility, not a committed target.
 
 Planned direction: Focus stays a plain timer, and Break can optionally guide the user through their own exercises. See [Guided Break](#planned-guided-break-not-built); none of it exists yet.
 
