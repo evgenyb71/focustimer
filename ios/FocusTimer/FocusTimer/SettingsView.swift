@@ -19,7 +19,7 @@ struct SettingsView: View {
                         Button {
                             creating = true
                         } label: {
-                            Text("New Break routine")
+                            Text(.settingsNewRoutine)
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
@@ -33,26 +33,26 @@ struct SettingsView: View {
                         Button {
                             creating = true
                         } label: {
-                            Text("+  New Break routine")
+                            Text(.settingsNewRoutineRow)
                                 .fontWeight(.semibold)
                         }
                         .foregroundStyle(Palette.focus.color)
-                        .accessibilityLabel("New Break routine")
+                        .accessibilityLabel(Text(.settingsNewRoutine))
                         .accessibilityIdentifier("newRoutineButton")
                     }
                 } header: {
-                    SectionHeader("Routines")
+                    SectionHeader(.settingsRoutines)
                 }
                 .listRowBackground(Palette.card.color)
                 // Help and About (I55), each a page inside Settings.
                 Section {
                     NavigationLink(value: SettingsPage.help) {
-                        Text("Help")
+                        Text(.settingsHelp)
                             .foregroundStyle(Palette.primaryText.color)
                     }
                     .accessibilityIdentifier("helpRow")
                     NavigationLink(value: SettingsPage.about) {
-                        Text("About")
+                        Text(.settingsAbout)
                             .foregroundStyle(Palette.primaryText.color)
                     }
                     .accessibilityIdentifier("aboutRow")
@@ -61,11 +61,13 @@ struct SettingsView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Palette.backgroundTop.color)
-            .navigationTitle("Settings")
+            .navigationTitle(Text(.settingsTitle))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button {
                         dismiss()
+                    } label: {
+                        Text(.settingsDone)
                     }
                 }
             }
@@ -82,13 +84,15 @@ struct SettingsView: View {
                 NewRoutineView()
             }
             .confirmationDialog(
-                damagedTitle,
+                Text(damagedTitle),
                 isPresented: Binding(get: { damagedToRemove != nil }, set: { if !$0 { damagedToRemove = nil } }),
                 titleVisibility: .visible,
                 presenting: damagedToRemove
             ) { index in
-                Button("Remove routine", role: .destructive) {
+                Button(role: .destructive) {
                     timer.deleteRoutine(at: index)
+                } label: {
+                    Text(.settingsRemoveRoutine)
                 }
             }
         }
@@ -116,10 +120,10 @@ struct SettingsView: View {
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(entry.name ?? "Routine")
+                        Text(entry.name ?? String(localized: .settingsDamagedFallbackName))
                             .fontWeight(.semibold)
                             .foregroundStyle(Palette.secondaryText.color)
-                        Text("Can't be read")
+                        Text(.settingsDamaged)
                             .font(.footnote)
                             .foregroundStyle(Palette.focusComplete.color)
                     }
@@ -130,20 +134,22 @@ struct SettingsView: View {
                         .accessibilityHidden(true)
                 }
             }
-            .accessibilityHint("Asks to remove it")
+            .accessibilityHint(Text(.settingsRemoveHint))
         }
     }
 
-    private var damagedTitle: String {
+    /// One catalog entry with the name, and one for a routine whose name can't be read either.
+    private var damagedTitle: LocalizedStringResource {
         let name = damagedToRemove.flatMap { timer.routines.indices.contains($0) ? timer.routines[$0].name : nil }
-        return "\u{201C}\(name ?? "This routine")\u{201D} can't be read, so it can't be opened. Remove it?"
+        return name.map { .settingsRemoveNamedTitle($0) } ?? .settingsRemoveUnnamedTitle
     }
 
-    /// "No steps yet" until a routine has steps (I56), then its steps and length.
+    /// "No steps yet" until a routine has steps (I56), then its steps and length, for example "4 steps · 3 min 20 sec".
+    /// The count has plural forms in the catalog.
     static func summary(of routine: Routine) -> String {
-        guard !routine.steps.isEmpty else { return "No steps yet" }
-        let count = routine.steps.count == 1 ? "1 step" : "\(routine.steps.count) steps"
-        return routine.totalSeconds.map { "\(count) · \(RoutineStep.shortDuration($0))" } ?? count
+        guard !routine.steps.isEmpty else { return String(localized: .settingsNoStepsYet) }
+        let count = String(localized: .settingsStepCount(routine.steps.count))
+        return routine.totalSeconds.map { String(localized: .settingsRoutineSummary(count, RoutineStep.shortDuration($0))) } ?? count
     }
 }
 
@@ -171,7 +177,9 @@ private struct RoutinePage: View {
     var body: some View {
         List {
             Section {
-                TextField("Name", text: $name, prompt: Text("Name").foregroundStyle(Palette.secondaryText.color))
+                TextField(text: $name, prompt: Text(.routineName).foregroundStyle(Palette.secondaryText.color)) {
+                    Text(.routineName)
+                }
                     .foregroundStyle(Palette.primaryText.color)
                     .accessibilityIdentifier("routineNameField")
                     .onChange(of: name) { _, new in
@@ -180,7 +188,7 @@ private struct RoutinePage: View {
                         }
                     }
             } header: {
-                SectionHeader("Name")
+                SectionHeader(.routineName)
             }
             .listRowBackground(Palette.card.color)
             Section {
@@ -197,23 +205,23 @@ private struct RoutinePage: View {
                     Button {
                         stepSheet = .new
                     } label: {
-                        Text("+  Add step")
+                        Text(.routineAddStepRow)
                             .fontWeight(.semibold)
                     }
                     .foregroundStyle(Palette.focus.color)
-                    .accessibilityLabel("Add step")
+                    .accessibilityLabel(Text(.routineAddStep))
                     .accessibilityIdentifier("addStepButton")
                 }
             } header: {
-                SectionHeader("Steps")
+                SectionHeader(.routineSteps)
             }
             .listRowBackground(Palette.card.color)
             if !steps.isEmpty {
                 Section {
                     HStack {
-                        Text("Total")
+                        Text(.routineTotal)
                         Spacer()
-                        Text(routine?.totalSeconds.map(RoutineStep.shortDuration) ?? "\u{2014}")
+                        Text(routine?.totalSeconds.map(RoutineStep.shortDuration) ?? String(localized: .routineNoValue))
                     }
                     .fontWeight(.semibold)
                     .foregroundStyle(Palette.primaryText.color)
@@ -223,8 +231,10 @@ private struct RoutinePage: View {
                 .listRowBackground(Palette.card.color)
             }
             Section {
-                Button("Delete Break routine", role: .destructive) {
+                Button(role: .destructive) {
                     confirmingDelete = true
+                } label: {
+                    Text(.routineDelete)
                 }
                 .foregroundStyle(Palette.destructive.color)
             }
@@ -240,10 +250,12 @@ private struct RoutinePage: View {
         .toolbar {
             if !steps.isEmpty || editMode.isEditing {
                 ToolbarItem(placement: .primaryAction) {
-                    Button(editMode.isEditing ? "Done" : "Edit") {
+                    Button {
                         withAnimation {
                             editMode = editMode.isEditing ? .inactive : .active
                         }
+                    } label: {
+                        Text(editMode.isEditing ? .routineDoneEditing : .routineEdit)
                     }
                     .fontWeight(editMode.isEditing ? .semibold : .regular)
                     .accessibilityIdentifier("editStepsButton")
@@ -272,18 +284,20 @@ private struct RoutinePage: View {
             }
         }
         .confirmationDialog(
-            "Delete \u{201C}\(routine?.name ?? "")\u{201D}?",
+            Text(.routineDeleteTitle(routine?.name ?? "")),
             isPresented: $confirmingDelete,
             titleVisibility: .visible
         ) {
-            Button("Delete Break routine", role: .destructive) {
+            Button(role: .destructive) {
                 if let index = timer.routines.firstIndex(where: { $0.id == id }) {
                     timer.deleteRoutine(at: index)
                 }
                 dismiss()
+            } label: {
+                Text(.routineDelete)
             }
         } message: {
-            Text("This can't be undone.")
+            Text(.routineDeleteMessage)
         }
     }
 
@@ -311,7 +325,7 @@ private struct RoutinePage: View {
                         .font(.subheadline)
                         .foregroundStyle(Palette.secondaryText.color)
                 } else {
-                    Text("Can't run")
+                    Text(.routineCantRun)
                         .font(.subheadline)
                         .foregroundStyle(Palette.focusComplete.color)
                 }
@@ -352,7 +366,9 @@ private struct NewRoutineView: View {
         NavigationStack {
             List {
                 Section {
-                    TextField("Name", text: $name, prompt: Text("Desk stretches").foregroundStyle(Palette.secondaryText.color))
+                    TextField(text: $name, prompt: Text(.routineNamePlaceholder).foregroundStyle(Palette.secondaryText.color)) {
+                        Text(.routineName)
+                    }
                         .foregroundStyle(Palette.primaryText.color)
                         .focused($nameFocused)
                         .accessibilityIdentifier("newRoutineNameField")
@@ -362,25 +378,29 @@ private struct NewRoutineView: View {
                             }
                         }
                 } header: {
-                    SectionHeader("Name")
+                    SectionHeader(.routineName)
                 }
                 .listRowBackground(Palette.card.color)
             }
             .scrollContentBackground(.hidden)
             .background(Palette.backgroundTop.color)
             .contentMargins(.top, 24, for: .scrollContent)
-            .navigationTitle("New Break routine")
+            .navigationTitle(Text(.routineNewTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button {
                         dismiss()
+                    } label: {
+                        Text(.commonCancel)
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button {
                         timer.createRoutine(named: name)
                         dismiss()
+                    } label: {
+                        Text(.commonSave)
                     }
                     .disabled(Routine.validatedName(name) == nil)
                 }
@@ -396,9 +416,9 @@ private struct NewRoutineView: View {
 /// A list section header in the app's secondary text colour: the system grey falls below the contrast the audit
 /// requires on the cream background.
 struct SectionHeader: View {
-    let title: String
+    let title: LocalizedStringResource
 
-    init(_ title: String) {
+    init(_ title: LocalizedStringResource) {
         self.title = title
     }
 

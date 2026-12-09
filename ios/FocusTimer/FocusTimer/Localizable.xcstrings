@@ -1,0 +1,1458 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "about.appName": {
+      "comment": "The app's name on the About page.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FocusTimer"
+          }
+        }
+      }
+    },
+    "about.build": {
+      "comment": "About page, when only the build number is known.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build %@"
+          }
+        }
+      }
+    },
+    "about.dataNote": {
+      "comment": "About page: where the app's data is kept.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your timers and routines stay on this iPhone. No account, no tracking."
+          }
+        }
+      }
+    },
+    "about.title": {
+      "comment": "Title of the About page.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        }
+      }
+    },
+    "about.version": {
+      "comment": "About page, when only the version is known.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@"
+          }
+        }
+      }
+    },
+    "about.versionBuild": {
+      "comment": "About page. %1$@ is the version, %2$@ the build number.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "common.cancel": {
+      "comment": "Button that closes a page without saving.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "common.save": {
+      "comment": "Button that saves.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "help.alerts.body": {
+      "comment": "Help section text. Name the Settings path as the system shows it in this language.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FocusTimer alerts you when Focus or Break ends, even when the app is closed. If alerts are off, turn them on in Settings > Notifications > FocusTimer."
+          }
+        }
+      }
+    },
+    "help.alerts.title": {
+      "comment": "Help section heading.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerts"
+          }
+        }
+      }
+    },
+    "help.focusAndBreak.body": {
+      "comment": "Help section text. Button and action names must match their translations.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set how long Focus and Break last, then tap Start. When Focus ends, the timer waits: Break starts only when you tap Start Break, or OK on the Focus alert. When Break ends, Restart begins another cycle and Done finishes."
+          }
+        }
+      }
+    },
+    "help.focusAndBreak.title": {
+      "comment": "Help section heading.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus and Break"
+          }
+        }
+      }
+    },
+    "help.routines.body": {
+      "comment": "Help section text.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here in Settings you can design Break routines: named lists of short timed steps, such as stretches. A step can repeat, with a wait after each repetition."
+          }
+        }
+      }
+    },
+    "help.routines.title": {
+      "comment": "Help section heading.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break routines"
+          }
+        }
+      }
+    },
+    "help.title": {
+      "comment": "Title of the Help page.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        }
+      }
+    },
+    "main.breakTimer": {
+      "comment": "Label of the Break duration row; shown in capitals.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break Timer"
+          }
+        }
+      }
+    },
+    "main.cancelAndReset": {
+      "comment": "VoiceOver label of the × button that cancels the cycle.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel and reset"
+          }
+        }
+      }
+    },
+    "main.countdownPlaceholder": {
+      "comment": "Shown instead of the countdown when no timer is running.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "--:--"
+          }
+        }
+      }
+    },
+    "main.done": {
+      "comment": "Button that ends a finished cycle and returns to the start.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "main.durationActive": {
+      "comment": "VoiceOver value of a duration row while its timer runs. %@ is the duration, for example '25 minutes'.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, active"
+          }
+        }
+      }
+    },
+    "main.focusTimer": {
+      "comment": "Label of the Focus duration row; shown in capitals.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus Timer"
+          }
+        }
+      }
+    },
+    "main.pauseTimer": {
+      "comment": "VoiceOver label of the pause button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause timer"
+          }
+        }
+      }
+    },
+    "main.resumeTimer": {
+      "comment": "VoiceOver label of the resume button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume timer"
+          }
+        }
+      }
+    },
+    "main.settings": {
+      "comment": "VoiceOver label of the gear button that opens Settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "main.subtitle": {
+      "comment": "Main screen subtitle under the title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run Focus, confirm, then run Break."
+          }
+        }
+      }
+    },
+    "main.title": {
+      "comment": "Main screen title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus / Break Timer"
+          }
+        }
+      }
+    },
+    "notification.action.done": {
+      "comment": "Action on the Break notification that ends the cycle.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "notification.action.ok": {
+      "comment": "Action on the Focus notification that opens the app and starts Break.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "notification.action.restart": {
+      "comment": "Action on the Break notification that starts a new Focus.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart"
+          }
+        }
+      }
+    },
+    "notification.break.body": {
+      "comment": "Body of the notification when Break ends. 'Restart' and 'Done' are its actions.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Restart for another Focus, or Done to finish."
+          }
+        }
+      }
+    },
+    "notification.break.title": {
+      "comment": "Title of the notification when Break ends.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cycle complete"
+          }
+        }
+      }
+    },
+    "notification.focus.body": {
+      "comment": "Body of the notification when Focus ends. 'OK' is the notification's action.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the app or choose OK to start Break."
+          }
+        }
+      }
+    },
+    "notification.focus.title": {
+      "comment": "Title of the notification when Focus ends.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus complete"
+          }
+        }
+      }
+    },
+    "routine.addStep": {
+      "comment": "VoiceOver label of the row that adds a step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add step"
+          }
+        }
+      }
+    },
+    "routine.addStepRow": {
+      "comment": "Row that adds a step to a routine; keep the plus sign.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+  Add step"
+          }
+        }
+      }
+    },
+    "routine.cantRun": {
+      "comment": "Shown instead of a step's length when its saved values are out of range.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't run"
+          }
+        }
+      }
+    },
+    "routine.delete": {
+      "comment": "Destructive button that deletes a routine.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Break routine"
+          }
+        }
+      }
+    },
+    "routine.deleteMessage": {
+      "comment": "Confirmation message for deleting a routine.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This can't be undone."
+          }
+        }
+      }
+    },
+    "routine.deleteTitle": {
+      "comment": "Confirmation title for deleting a routine. %@ is its name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%@”?"
+          }
+        }
+      }
+    },
+    "routine.doneEditing": {
+      "comment": "Button that ends reordering and deleting steps.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "routine.edit": {
+      "comment": "Button that starts reordering and deleting steps.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "routine.name": {
+      "comment": "Label and placeholder of a routine's name field; also the section header.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "routine.namePlaceholder": {
+      "comment": "Example name shown in an empty new routine's name field.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk stretches"
+          }
+        }
+      }
+    },
+    "routine.newTitle": {
+      "comment": "Title of the page that names a new routine.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Break routine"
+          }
+        }
+      }
+    },
+    "routine.noValue": {
+      "comment": "Shown instead of a time that cannot be worked out.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "—"
+          }
+        }
+      }
+    },
+    "routine.steps": {
+      "comment": "Section header of a routine's steps.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps"
+          }
+        }
+      }
+    },
+    "routine.total": {
+      "comment": "Label of a routine's total time.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        }
+      }
+    },
+    "settings.about": {
+      "comment": "Settings row that opens About.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        }
+      }
+    },
+    "settings.damaged": {
+      "comment": "Shown under a saved routine this version cannot read.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't be read"
+          }
+        }
+      }
+    },
+    "settings.damagedFallbackName": {
+      "comment": "Name shown for an unreadable routine whose name cannot be read either.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routine"
+          }
+        }
+      }
+    },
+    "settings.done": {
+      "comment": "Button that closes Settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "settings.help": {
+      "comment": "Settings row that opens Help.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        }
+      }
+    },
+    "settings.newRoutine": {
+      "comment": "Button that creates a Break routine.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Break routine"
+          }
+        }
+      }
+    },
+    "settings.newRoutineRow": {
+      "comment": "Row at the end of the routine list that creates a Break routine; keep the plus sign.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+  New Break routine"
+          }
+        }
+      }
+    },
+    "settings.noStepsYet": {
+      "comment": "Summary of a routine with no steps.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No steps yet"
+          }
+        }
+      }
+    },
+    "settings.removeHint": {
+      "comment": "VoiceOver hint of an unreadable routine's row.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asks to remove it"
+          }
+        }
+      }
+    },
+    "settings.removeNamedTitle": {
+      "comment": "Confirmation title for removing an unreadable routine. %@ is its name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” can't be read, so it can't be opened. Remove it?"
+          }
+        }
+      }
+    },
+    "settings.removeRoutine": {
+      "comment": "Destructive button that removes an unreadable routine.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove routine"
+          }
+        }
+      }
+    },
+    "settings.removeUnnamedTitle": {
+      "comment": "Confirmation title for removing an unreadable routine without a readable name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This routine can't be read, so it can't be opened. Remove it?"
+          }
+        }
+      }
+    },
+    "settings.routineSummary": {
+      "comment": "Summary under a routine's name. %1$@ is the step count, for example '4 steps'; %2$@ is its total time, for example '3 min 20 sec'.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "settings.routines": {
+      "comment": "Section header of the Break routine list in Settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routines"
+          }
+        }
+      }
+    },
+    "settings.stepCount": {
+      "comment": "Number of steps in a routine.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld step"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld steps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings.title": {
+      "comment": "Title of the Settings sheet.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "step.closesPicker": {
+      "comment": "VoiceOver hint of a time field whose picker is open.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closes the time picker"
+          }
+        }
+      }
+    },
+    "step.delete": {
+      "comment": "Destructive button that deletes the step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete step"
+          }
+        }
+      }
+    },
+    "step.discardChanges": {
+      "comment": "Destructive button that discards a step's changes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard Changes"
+          }
+        }
+      }
+    },
+    "step.discardTitle": {
+      "comment": "Confirmation title when cancelling a changed step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard your changes to this step?"
+          }
+        }
+      }
+    },
+    "step.duplicate": {
+      "comment": "Button that saves the step and adds a copy after it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicate step"
+          }
+        }
+      }
+    },
+    "step.duration": {
+      "comment": "Label of a step's duration field.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration"
+          }
+        }
+      }
+    },
+    "step.editTitle": {
+      "comment": "Title of the page that edits a step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step"
+          }
+        }
+      }
+    },
+    "step.keepEditing": {
+      "comment": "Button that returns to editing a step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Editing"
+          }
+        }
+      }
+    },
+    "step.length": {
+      "comment": "Label of a step's total length.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step length"
+          }
+        }
+      }
+    },
+    "step.message.durationRange": {
+      "comment": "Explains why Save is unavailable.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration must be 1 s to 60 min."
+          }
+        }
+      }
+    },
+    "step.message.nameTooLong": {
+      "comment": "Explains why Save is unavailable. %lld is the limit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The name can be up to %lld characters."
+          }
+        }
+      }
+    },
+    "step.message.repeatRange": {
+      "comment": "Explains why Save is unavailable.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat must be 1 to 100 times."
+          }
+        }
+      }
+    },
+    "step.message.setDuration": {
+      "comment": "Explains why Save is unavailable for a new step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a duration to save this step."
+          }
+        }
+      }
+    },
+    "step.message.waitRange": {
+      "comment": "Explains why Save is unavailable.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait after each must be 0 s to 60 min."
+          }
+        }
+      }
+    },
+    "step.minutes": {
+      "comment": "Label of the minutes wheel.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutes"
+          }
+        }
+      }
+    },
+    "step.nameField": {
+      "comment": "VoiceOver label of a step's name field.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name or description"
+          }
+        }
+      }
+    },
+    "step.namePlaceholder": {
+      "comment": "Example name shown in an empty step's name field.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relax"
+          }
+        }
+      }
+    },
+    "step.nameSection": {
+      "comment": "Section header of a step's name field.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name or description (optional)"
+          }
+        }
+      }
+    },
+    "step.newTitle": {
+      "comment": "Title of the page that adds a step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New step"
+          }
+        }
+      }
+    },
+    "step.notSet": {
+      "comment": "VoiceOver value of a time or length that has not been set.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set"
+          }
+        }
+      }
+    },
+    "step.once": {
+      "comment": "Repeat count of 1.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once"
+          }
+        }
+      }
+    },
+    "step.opensPicker": {
+      "comment": "VoiceOver hint of a time field whose picker is closed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the time picker"
+          }
+        }
+      }
+    },
+    "step.repeat": {
+      "comment": "Label of a step's repeat count.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat"
+          }
+        }
+      }
+    },
+    "step.repeatCount": {
+      "comment": "Repeat count of 2 or more, for example '10 ×'.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ×"
+          }
+        }
+      }
+    },
+    "step.seconds": {
+      "comment": "Label of the seconds wheel.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seconds"
+          }
+        }
+      }
+    },
+    "step.timingRepeat": {
+      "comment": "A step's timing: repetitions times duration, for example '10 × 5 sec'.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld × %2$@"
+          }
+        }
+      }
+    },
+    "step.timingRepeatWait": {
+      "comment": "A step's timing with a wait after each repetition, for example '10 × 5 sec, wait 2 sec'.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld × %2$@, wait %3$@"
+          }
+        }
+      }
+    },
+    "step.waitAfterEach": {
+      "comment": "Label of the wait after each repetition.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait after each"
+          }
+        }
+      }
+    },
+    "step.wheelMinutes": {
+      "comment": "VoiceOver label of the minutes wheel. %@ is the field, for example 'Duration'.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ minutes"
+          }
+        }
+      }
+    },
+    "step.wheelSeconds": {
+      "comment": "VoiceOver label of the seconds wheel. %@ is the field, for example 'Duration'.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ seconds"
+          }
+        }
+      }
+    },
+    "timer.accessibility.breakPaused": {
+      "comment": "VoiceOver label of the status card while Break is paused. %@ is the time left.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break, paused, %@ remaining"
+          }
+        }
+      }
+    },
+    "timer.accessibility.breakRunning": {
+      "comment": "VoiceOver label of the status card while Break runs. %@ is the time left.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break, running, %@ remaining"
+          }
+        }
+      }
+    },
+    "timer.accessibility.focusPaused": {
+      "comment": "VoiceOver label of the status card while Focus is paused. %@ is the time left.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus, paused, %@ remaining"
+          }
+        }
+      }
+    },
+    "timer.accessibility.focusRunning": {
+      "comment": "VoiceOver label of the status card while Focus runs. %@ is the time left, for example '12 minutes, 30 seconds'.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus, running, %@ remaining"
+          }
+        }
+      }
+    },
+    "timer.accessibility.noTimer": {
+      "comment": "VoiceOver label of the countdown when no timer runs (the screen shows dashes).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No timer running"
+          }
+        }
+      }
+    },
+    "timer.break": {
+      "comment": "Name of the Break phase on the status card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break"
+          }
+        }
+      }
+    },
+    "timer.button.restart": {
+      "comment": "Primary button that starts a new Focus after Break has ended.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart"
+          }
+        }
+      }
+    },
+    "timer.button.start": {
+      "comment": "Primary button that starts Focus.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
+    "timer.button.startBreak": {
+      "comment": "Primary button that starts Break after Focus has ended.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Break"
+          }
+        }
+      }
+    },
+    "timer.focus": {
+      "comment": "Name of the Focus phase on the status card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus"
+          }
+        }
+      }
+    },
+    "timer.headline.cycleComplete": {
+      "comment": "Large headline shown instead of the time when Break has ended.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cycle complete"
+          }
+        }
+      }
+    },
+    "timer.headline.focusComplete": {
+      "comment": "Large headline shown instead of the time when Focus has ended.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus complete"
+          }
+        }
+      }
+    },
+    "timer.hint.alertsDenied": {
+      "comment": "Hint under the controls while notifications are turned off. Name the Settings path as the system shows it in this language.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerts are off, so you won't be told when a phase ends. Turn them on in Settings > Notifications > FocusTimer."
+          }
+        }
+      }
+    },
+    "timer.message.breakPaused": {
+      "comment": "Status card message while Break is paused.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume to continue Break."
+          }
+        }
+      }
+    },
+    "timer.message.breakRunning": {
+      "comment": "Status card message while Break runs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for completion."
+          }
+        }
+      }
+    },
+    "timer.message.completed": {
+      "comment": "Status card message when Break has ended.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart for another Focus, or press Done to finish."
+          }
+        }
+      }
+    },
+    "timer.message.focusPaused": {
+      "comment": "Status card message while Focus is paused.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume to continue Focus."
+          }
+        }
+      }
+    },
+    "timer.message.focusRunning": {
+      "comment": "Status card message while Focus runs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break Timer will wait for confirmation."
+          }
+        }
+      }
+    },
+    "timer.message.idle": {
+      "comment": "Status card message when no timer is running.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set durations and press Start."
+          }
+        }
+      }
+    },
+    "timer.message.waiting": {
+      "comment": "Status card message when Focus has ended and Break waits for confirmation.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a break when you're ready."
+          }
+        }
+      }
+    },
+    "timer.notice.repair": {
+      "comment": "Notice shown when saved data had to be repaired at launch.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved timer data was corrected."
+          }
+        }
+      }
+    },
+    "timer.notice.schedulingFailure": {
+      "comment": "Notice shown when iOS rejected the end-of-phase notification.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The end-of-phase alert couldn't be scheduled. Keep the app open to see when it ends."
+          }
+        }
+      }
+    },
+    "timer.status.cycleComplete": {
+      "comment": "Status card label when Break has ended.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cycle complete"
+          }
+        }
+      }
+    },
+    "timer.status.focusTimerComplete": {
+      "comment": "Status card label when Focus has ended and Break waits for confirmation.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus Timer complete"
+          }
+        }
+      }
+    },
+    "timer.status.paused": {
+      "comment": "Status card label while a timer is paused.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
+          }
+        }
+      }
+    },
+    "timer.status.ready": {
+      "comment": "Status card label when no timer is running.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready"
+          }
+        }
+      }
+    },
+    "timer.status.running": {
+      "comment": "Status card label while a timer runs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

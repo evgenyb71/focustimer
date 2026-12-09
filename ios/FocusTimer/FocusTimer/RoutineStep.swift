@@ -75,24 +75,23 @@ nonisolated struct RoutineStep: Codable, Equatable {
         isValid ? segments.reduce(0) { $0 + $1.seconds } : nil
     }
 
-    /// The name, or for an unnamed step its time, for example "30 s" or "10 × 5 s, wait 2 s".
+    /// The name, or for an unnamed step its time, for example "30 sec" or "10 × 5 sec, wait 2 sec".
     var title: String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? timeSummary : trimmed
     }
 
+    /// The step's timing as one catalog entry with placeholders, never assembled from pieces (I60).
     var timeSummary: String {
         let duration = Self.shortDuration(durationSeconds)
         guard repeatCount > 1 else { return duration }
-        let repeated = "\(repeatCount) × \(duration)"
-        return effectiveWaitSeconds > 0 ? "\(repeated), wait \(Self.shortDuration(effectiveWaitSeconds))" : repeated
+        guard effectiveWaitSeconds > 0 else { return String(localized: .stepTimingRepeat(repeatCount, duration)) }
+        return String(localized: .stepTimingRepeatWait(repeatCount, duration, Self.shortDuration(effectiveWaitSeconds)))
     }
 
-    /// "45 s" under a minute, "2 min" for whole minutes, otherwise "1:30".
+    /// A step time in short words, from Apple's duration formatting in the user's language: "45 sec", "2 min",
+    /// "1 min 10 sec" in English (I60).
     static func shortDuration(_ seconds: Int) -> String {
-        if seconds < 60 { return "\(seconds) s" }
-        let minutes = seconds / 60
-        let rest = seconds % 60
-        return rest == 0 ? "\(minutes) min" : String(format: "%d:%02d", minutes, rest)
+        Duration.seconds(max(0, seconds)).formatted(.units(allowed: [.minutes, .seconds], width: .condensedAbbreviated, zeroValueUnits: .hide))
     }
 }

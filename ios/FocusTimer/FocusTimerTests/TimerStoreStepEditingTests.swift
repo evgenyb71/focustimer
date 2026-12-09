@@ -294,6 +294,6 @@ struct TimerStoreStepEditingTests {
         }
 
         #expect(saved.totalSeconds == 200)
-        #expect(SettingsView.summary(of: saved) == "4 steps · 3:20")
+        #expect(SettingsView.summary(of: saved) == "4 steps · 3 min 20 sec")
     }
 }

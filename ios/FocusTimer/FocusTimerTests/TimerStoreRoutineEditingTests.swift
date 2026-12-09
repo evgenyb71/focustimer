@@ -231,7 +231,7 @@ struct TimerStoreRoutineEditingTests {
     @Test func summaryShowsNoStepsYetThenStepsAndLength() {
         let empty = Routine(id: UUID(), name: "Desk stretches", steps: [])
         #expect(SettingsView.summary(of: empty) == "No steps yet")
-        #expect(SettingsView.summary(of: RoutineExamples.deskStretches) == "4 steps · 3:20")
-        #expect(SettingsView.summary(of: Routine(id: UUID(), name: "Relax", steps: [RoutineExamples.relax])) == "1 step · 30 s")
+        #expect(SettingsView.summary(of: RoutineExamples.deskStretches) == "4 steps · 3 min 20 sec")
+        #expect(SettingsView.summary(of: Routine(id: UUID(), name: "Relax", steps: [RoutineExamples.relax])) == "1 step · 30 sec")
     }
 }

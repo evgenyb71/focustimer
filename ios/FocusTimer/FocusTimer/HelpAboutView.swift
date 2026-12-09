@@ -3,14 +3,13 @@ import SwiftUI
 /// Help (screen 28, I55): one page of short sections about what the app does today. It does not describe choosing
 /// or following a routine, which arrives with I40; I58 writes the final wording.
 struct HelpView: View {
-    static let sections: [(title: String, text: String)] = [
-        ("Focus and Break",
-         "Set how long Focus and Break last, then tap Start. When Focus ends, the timer waits: Break starts only when you tap Start Break, or OK on the Focus alert. When Break ends, Restart begins another cycle and Done finishes."),
-        ("Alerts",
-         "FocusTimer alerts you when Focus or Break ends, even when the app is closed. If alerts are off, turn them on in Settings > Notifications > FocusTimer."),
-        ("Break routines",
-         "Here in Settings you can design Break routines: named lists of short timed steps, such as stretches. A step can repeat, with a wait after each repetition."),
-    ]
+    static var sections: [(title: String, text: String)] {
+        [
+            (String(localized: .helpFocusAndBreakTitle), String(localized: .helpFocusAndBreakBody)),
+            (String(localized: .helpAlertsTitle), String(localized: .helpAlertsBody)),
+            (String(localized: .helpRoutinesTitle), String(localized: .helpRoutinesBody)),
+        ]
+    }
 
     var body: some View {
         ScrollView {
@@ -30,7 +29,7 @@ struct HelpView: View {
             .padding(.vertical, 24)
         }
         .background(Palette.backgroundTop.color)
-        .navigationTitle("Help")
+        .navigationTitle(Text(.helpTitle))
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("helpPage")
     }
@@ -39,16 +38,16 @@ struct HelpView: View {
 /// About (screen 29, I55): the minimum until I58, namely the app's name, its version and build from the bundle,
 /// and where the data stays.
 struct AboutView: View {
-    static let dataNote = "Your timers and routines stay on this iPhone. No account, no tracking."
+    static var dataNote: String { String(localized: .aboutDataNote) }
 
     /// "Version 1.0 (1)" from the bundle's version and build; either part is left out if missing.
     static func versionText(info: [String: Any]?) -> String {
         let version = info?["CFBundleShortVersionString"] as? String
         let build = info?["CFBundleVersion"] as? String
         switch (version, build) {
-        case let (version?, build?): return "Version \(version) (\(build))"
-        case let (version?, nil): return "Version \(version)"
-        case let (nil, build?): return "Build \(build)"
+        case let (version?, build?): return String(localized: .aboutVersionBuild(version, build))
+        case let (version?, nil): return String(localized: .aboutVersion(version))
+        case let (nil, build?): return String(localized: .aboutBuild(build))
         case (nil, nil): return ""
         }
     }
@@ -57,7 +56,7 @@ struct AboutView: View {
         List {
             Section {
                 VStack(spacing: 4) {
-                    Text("FocusTimer")
+                    Text(.aboutAppName)
                         .font(.title2.bold())
                         .foregroundStyle(Palette.primaryText.color)
                     Text(Self.versionText(info: Bundle.main.infoDictionary))
@@ -78,7 +77,7 @@ struct AboutView: View {
         .scrollContentBackground(.hidden)
         .background(Palette.backgroundTop.color)
         .contentMargins(.top, 24, for: .scrollContent)
-        .navigationTitle("About")
+        .navigationTitle(Text(.aboutTitle))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

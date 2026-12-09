@@ -48,6 +48,7 @@ All app code is in [`ios/FocusTimer/FocusTimer/`](../../ios/FocusTimer/FocusTime
 | [`SettingsView.swift`](../../ios/FocusTimer/FocusTimer/SettingsView.swift) | The Settings sheet: routine list, New Break routine, the routine editor (`RoutinePage`), Help and About rows, and the remove and delete confirmations |
 | [`StepEditorView.swift`](../../ios/FocusTimer/FocusTimer/StepEditorView.swift) | The step editor sheet, its form state `StepDraft`, and the minutes-and-seconds `TimeWheel` |
 | [`HelpAboutView.swift`](../../ios/FocusTimer/FocusTimer/HelpAboutView.swift) | The Help and About pages |
+| [`Localizable.xcstrings`](../../ios/FocusTimer/FocusTimer/Localizable.xcstrings), [`InfoPlist.xcstrings`](../../ios/FocusTimer/FocusTimer/InfoPlist.xcstrings) | Every text a user sees or hears, by key, with a comment for translators; the app's Home Screen name (I60) |
 | [`Palette.swift`](../../ios/FocusTimer/FocusTimer/Palette.swift) | Every colour, as light and dark pairs that meet WCAG AA, and the button fill |
 
 How the main types relate. Arrows read "uses":
@@ -179,7 +180,7 @@ Each Focus → Break cycle has a `UUID` saved in `state.cycleID`, and every sche
 
 ### What the main screen reads
 
-`TimerStore` also exposes presentation values: `statusTitle`, `statusMessage`, `primaryButtonTitle`, `endHeadline`, `endState`, `activeTimer`, and the VoiceOver labels built with `spokenDuration(_:)`. They live beside the state today. Separating presentation from state is a planned cleanup (I48), so check the roadmap before adding more text here.
+`TimerStore` also exposes presentation values: `statusTitle`, `statusMessage`, `primaryButtonTitle`, `endHeadline`, `endState`, `activeTimer`, and the VoiceOver labels built with `spokenDuration(_:)`; their wording comes from the catalog (see [Presentation, text, and accessibility](#presentation-text-and-accessibility)). They live beside the state today. Separating presentation from state is a planned cleanup (I48), so check the roadmap before adding more text here.
 
 The `can…` properties are `canStart`, `canPause`, `canFinish`, `canCancel`, `canEditDurations`, and `canEditRoutines`; the last two are both "idle or completed". The views use all of them to show, hide, or disable controls. The store itself checks `canPause`, `canFinish`, and `canEditRoutines` inside its methods, and the start methods check the phase directly. `canCancel` and `canEditDurations` are only view restrictions.
 
@@ -305,7 +306,8 @@ The model is in [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift)
 - **Colours** come only from [`Palette`](../../ios/FocusTimer/FocusTimer/Palette.swift): light and dark pairs, checked for WCAG AA contrast by `PaletteContrastTests` against every background they are drawn on. Focus is teal, Break sage, Focus complete amber, Cycle complete green. Buttons use `Palette.buttonFill(_:)`.
 - **Dynamic Type:** text scales to the largest accessibility size. The main screen moves its header buttons above the title and the steppers under their labels at accessibility sizes, and the step editor moves the Repeat count under its label. The [visual language](design/visual-language.md) lists the components and rules.
 - **VoiceOver:** the status card and duration rows have composed labels (`activeTimerAccessibilityLabel`, `durationAccessibilityValue`), and editor rows combine their parts into one element.
-- **Text** is English, written inline in the views and in `TimerStore`. Making every text translation-ready, with a String Catalog, plurals, and formatters instead of hand-built English such as `spokenDuration`, is I60. Until then, add text the same way as the code around it.
+- **Text (I60): none is written in code.** Every text a user sees or hears is an entry in [`Localizable.xcstrings`](../../ios/FocusTimer/FocusTimer/Localizable.xcstrings), keyed by area (for example `timer.status.ready` or `step.timingRepeatWait`), with its English value and a comment for translators. Xcode generates a Swift name for each entry (`STRING_CATALOG_GENERATE_SYMBOLS`, on by default), so code uses `Text(.timerStatusReady)` or `String(localized: .timerStatusReady)`; entries with placeholders become functions such as `.settingsStepCount(4)`, and a mistyped key fails to build. Counts use the catalog's plural forms; sentences are single entries with placeholders, never joined from pieces. User-written routine and step names are shown as typed. The Home Screen name is in [`InfoPlist.xcstrings`](../../ios/FocusTimer/FocusTimer/InfoPlist.xcstrings).
+- **Durations** come from Apple's formatters, which follow the user's language: `TimerStore.countdownText` ("12:30"), `minutesText` ("25 min"), and `spokenDuration` ("12 minutes, 30 seconds"), and `RoutineStep.shortDuration` ("45 sec", "1 min 10 sec"). Translating the app means adding languages to the two catalogs; no code changes. To check a change, launch with `-NSDoubleLocalizedStrings YES` (every catalog text appears twice) or the right-to-left arguments `-AppleTextDirection YES -NSForceRightToLeftWritingDirection YES`.
 
 ## Testing
 
@@ -360,7 +362,8 @@ The [mission](mission.md) states the product rules. This table shows where each 
 | Change a transition or add a phase rule | `TimerStore` methods and `reconcileWithCurrentTime()` | `TimerState.repaired`; the transition, recovery, and notification test suites; the mission |
 | Add or change a saved field | `Configuration`, `TimerState`, or `Routine` (Codable) | Next `schemaVersion`, a step in `SavedRecords.migrations`, `TimerStoreMigrationTests`; a manual check per `AGENTS.md` |
 | Change an alert's text or actions | `NotificationScheduler.content(for:cycleID:)` and `configureCategories()` | `AppDelegate` routing; `TimerStoreNotification…Tests` |
-| Change main-screen text or layout | `ContentView`; the text properties in `TimerStore` | I48 plans to move presentation out of `TimerStore`; I60 plans translation-ready text; the design folder |
+| Change or add any text | The entry in `Localizable.xcstrings` (key, English value, comment); code refers to it by its generated name | Never write user-visible text in Swift; the design folder for screens; tests that check English |
+| Change main-screen layout | `ContentView`; the text properties in `TimerStore` | I48 plans to move presentation out of `TimerStore`; the design folder |
 | Add a Settings page | `SettingsView` (a new `SettingsPage` case or a `navigationDestination`) | A design review first; `SettingsFlowTests` and the audit's `Screen` list |
 | Change a step rule or bound | `RoutineStep` (the validation authority) | The editor's copies of the limits: `TimeWheel`'s ranges, `StepDraft.seconds(minutes:seconds:)`, and the texts in `StepDraft.message`; `RoutineStepTests`, `StepDraftTests`, and the boundary UI test (`testSixtyMinutesKeepsTheSecondsWheelAtZero`); the I37 decisions |
 | Edit routines from new UI | Call the `TimerStore` routine and step methods | Never mutate `routines` elsewhere; respect `canEditRoutines` |

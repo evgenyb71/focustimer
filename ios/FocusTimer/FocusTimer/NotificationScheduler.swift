@@ -26,13 +26,13 @@ enum NotificationScheduler {
     static func configureCategories() {
         let startBreak = UNNotificationAction(
             identifier: startBreakAction,
-            title: "OK",
+            title: String(localized: .notificationActionOk),
             options: [.foreground]
         )
         // No options: Restart and Done act in the background without opening the app. Restart comes first,
         // as in the app.
-        let restart = UNNotificationAction(identifier: restartAction, title: "Restart", options: [])
-        let done = UNNotificationAction(identifier: doneAction, title: "Done", options: [])
+        let restart = UNNotificationAction(identifier: restartAction, title: String(localized: .notificationActionRestart), options: [])
+        let done = UNNotificationAction(identifier: doneAction, title: String(localized: .notificationActionDone), options: [])
         UNUserNotificationCenter.current().setNotificationCategories([
             UNNotificationCategory(identifier: focusCategory, actions: [startBreak], intentIdentifiers: []),
             UNNotificationCategory(identifier: breakCategory, actions: [restart, done], intentIdentifiers: []),
@@ -48,12 +48,12 @@ enum NotificationScheduler {
         }
         switch phase {
         case .runningA:
-            content.title = "Focus complete"
-            content.body = "Open the app or choose OK to start Break."
+            content.title = String(localized: .notificationFocusTitle)
+            content.body = String(localized: .notificationFocusBody)
             content.categoryIdentifier = focusCategory
         case .runningB:
-            content.title = "Cycle complete"
-            content.body = "Choose Restart for another Focus, or Done to finish."
+            content.title = String(localized: .notificationBreakTitle)
+            content.body = String(localized: .notificationBreakBody)
             content.categoryIdentifier = breakCategory
         case .idle, .waitingForAConfirm, .completed:
             return nil
