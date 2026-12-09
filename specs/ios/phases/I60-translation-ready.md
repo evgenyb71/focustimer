@@ -91,7 +91,7 @@ Tick an item only when it is done.
 - [x] User: run Cmd+U and a look at the app in English; record in Results as user-reported.
 - [x] Recapture the built app screens if any visible wording changed, and update the mission.
 - [x] Set `Status: verified` and move the roadmap row to Completed.
-- [ ] Open the PR; fix correctness findings from the Codex review and rerun the affected checks.
+- [x] Open the PR; fix correctness findings from the Codex review and rerun the affected checks.
 
 ## Checks
 
@@ -149,3 +149,7 @@ Remaining limitations:
 - Full right-to-left support is unverified beyond the mirrored pseudolanguage screens.
 - VoiceOver was not checked by hand (the audit is in `--allui`, which wasn't run).
 - No physical device was used.
+
+### Review
+
+Codex review of the PR, posted 2026-12-09: no correctness findings, and Codex approved the PR for merge. Its own run on iPhone 17, iOS 26.5, matched: 374 of 374 unit tests passed, and the UI run had 4 passed and the 1 expected failure. Its audit of the source and catalog found 120 manual English entries, all used and all with translator comments, and no user-facing text left in Swift. It inspected the pseudolanguage screenshots but did not repeat the run.
