@@ -17,7 +17,7 @@ struct RoutineStepTests {
         #expect(step.lengthSeconds == 30)
         #expect(step.segments == [RoutineStep.Segment(kind: .whole, seconds: 30)])
         #expect(step.waitSeconds == 10)
-        #expect(step.timeSummary == "30 s")
+        #expect(step.timeSummary == "30 sec")
     }
 
     @Test func twoRepetitionsHaveTwoWaitsIncludingTheFinalOne() {
@@ -89,15 +89,18 @@ struct RoutineStepTests {
     // MARK: Text
 
     @Test func unnamedStepShowsItsTime() {
-        #expect(RoutineStep(durationSeconds: 30).title == "30 s")
-        #expect(RoutineStep(name: "  ", durationSeconds: 5, repeatCount: 10, waitSeconds: 2).title == "10 × 5 s, wait 2 s")
-        #expect(RoutineStep(durationSeconds: 3, repeatCount: 10).title == "10 × 3 s")
+        #expect(RoutineStep(durationSeconds: 30).title == "30 sec")
+        #expect(RoutineStep(name: "  ", durationSeconds: 5, repeatCount: 10, waitSeconds: 2).title == "10 × 5 sec, wait 2 sec")
+        #expect(RoutineStep(durationSeconds: 3, repeatCount: 10).title == "10 × 3 sec")
         #expect(RoutineExamples.relax.title == "Relax")
     }
 
     @Test func shortDurations() {
-        #expect(RoutineStep.shortDuration(45) == "45 s")
+        // I60: Apple's formatters in short words, approved in the text review.
+        #expect(RoutineStep.shortDuration(45) == "45 sec")
         #expect(RoutineStep.shortDuration(120) == "2 min")
-        #expect(RoutineStep.shortDuration(90) == "1:30")
+        #expect(RoutineStep.shortDuration(90) == "1 min 30 sec")
+        #expect(RoutineStep.shortDuration(0) == "0 sec")
+        #expect(RoutineStep.shortDuration(3600) == "60 min")
     }
 }

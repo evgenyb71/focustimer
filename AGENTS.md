@@ -71,6 +71,7 @@ If `xcode-select -p` points at Command Line Tools, set `DEVELOPER_DIR` for the i
 - `ios/FocusTimer/FocusTimer/`: Swift 6, SwiftUI, Foundation, UIKit lifecycle bridge, UserDefaults, UserNotifications. iPhone only, portrait, iOS 26.0+; Apple frameworks only.
 - `ios/FocusTimer/FocusTimerTests/`: Swift Testing (`import Testing`), hosted by the app, one `*Tests.swift` file per suite. Put tests in the suite they belong to, or a new suite for a new area; helpers shared across suites go in `TestDoubles.swift`. The target uses a synchronized folder, so new files need no project edit.
 - `ios/FocusTimer/FocusTimerUITests/`: XCTest UI tests, in their own scheme, FocusTimer UI Tests, so Cmd+U on FocusTimer stays fast. Reach a screen by seeding saved data through launch arguments, not by adding test code to the app. Synchronized folder, like the unit tests.
+- No user-visible text in Swift code: every text a user sees or hears is an entry in `Localizable.xcstrings` with a key grouped by area and a comment for translators, used through its generated symbol (`Text(.key)`, `String(localized: .key)`). Counts use plural forms, sentences are single entries with placeholders, and durations use Foundation's formatters. User-written names stay as typed.
 - 4-space Swift indentation, camelCase values and functions, PascalCase types. No formatter, linter, or npm commands. Do not move existing code into a new generic structure.
 - `CHANGELOG.md` holds history through 2026-11-02. It is not updated per phase; it is written from Git history at release (I21).
 

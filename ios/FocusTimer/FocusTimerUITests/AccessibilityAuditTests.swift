@@ -246,13 +246,13 @@ final class AccessibilityAuditTests: XCTestCase {
         // the font size of this SwiftUI.AccessibilityNode"). Screenshots at accessibility sizes show their text growing
         // like the rows beside it, which are built the same way but always shown and are not reported; removing their
         // semibold weight did not change the report. The user accepted this until I30 (see the I56 spec's results). A time value is the Total's or the
-        // wait's, such as "2:10", "2 s", or "3 min". I55: the same report on the Help and About rows, only when Settings
+        // wait's, such as "2 min 10 sec", "2 sec", or "3 min" (I60's short words). I55: the same report on the Help and About rows, only when Settings
         // lists routines above them; with no routines the same rows pass. Accepted until I30 as well.
         if issue.auditType == .dynamicType, let element = issue.element,
            ["Total", "Wait after each", "Duplicate step", "Delete step", "Help", "About"].contains(element.label)
             || element.identifier == "stepMessage"
             || (element.elementType == .staticText
-                && element.label.wholeMatch(of: /\d+(:\d\d)?( s| min)?/) != nil
+                && element.label.wholeMatch(of: /\d+ (min|sec)( \d+ sec)?/) != nil
                 && (app.buttons["waitField"].exists || app.descendants(matching: .any)["routineTotal"].exists)) {
             return true
         }

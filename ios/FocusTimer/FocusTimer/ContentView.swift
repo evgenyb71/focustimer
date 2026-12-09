@@ -34,8 +34,10 @@ struct ContentView: View {
                     .disabled(!timer.canStart)
                     .accessibilityIdentifier("primaryTimerButton")
                     if timer.canFinish {
-                        Button("Done") {
+                        Button {
                             timer.done()
+                        } label: {
+                            Text(.mainDone)
                         }
                         // A solid neutral fill: text on a bordered button's light glass failed the contrast audit (I28).
                         .buttonStyle(.borderedProminent)
@@ -92,9 +94,9 @@ struct ContentView: View {
 
     private var headerTitle: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text("Focus / Break Timer")
+            Text(.mainTitle)
                 .font(.title2.bold())
-            Text("Run Focus, confirm, then run Break.")
+            Text(.mainSubtitle)
                 .font(.subheadline)
                 .foregroundStyle(Palette.secondaryText.color)
         }
@@ -108,7 +110,7 @@ struct ContentView: View {
                 } label: {
                     Image(systemName: timer.state.paused ? "play.fill" : "pause.fill")
                 }
-                .accessibilityLabel(timer.state.paused ? "Resume timer" : "Pause timer")
+                .accessibilityLabel(Text(timer.state.paused ? .mainResumeTimer : .mainPauseTimer))
             }
             // Idle and completed offer Settings; × appears only while there is a timer to cancel (I52).
             if timer.canEditRoutines {
@@ -117,7 +119,7 @@ struct ContentView: View {
                 } label: {
                     Image(systemName: "gearshape")
                 }
-                .accessibilityLabel("Settings")
+                .accessibilityLabel(Text(.mainSettings))
                 .accessibilityIdentifier("settingsButton")
             } else if timer.canCancel {
                 Button {
@@ -125,7 +127,7 @@ struct ContentView: View {
                 } label: {
                     Image(systemName: "xmark")
                 }
-                .accessibilityLabel("Cancel and reset")
+                .accessibilityLabel(Text(.mainCancelAndReset))
             }
         }
         // Solid fills: a teal icon on the light glass of a bordered button failed the contrast audit (I28).
@@ -138,14 +140,14 @@ struct ContentView: View {
     private var durationPanel: some View {
         VStack(spacing: 16) {
             durationRow(
-                title: "Focus Timer",
+                title: .mainFocusTimer,
                 seconds: $timer.configuration.durationASeconds,
                 range: TimerStore.Configuration.focusRange,
                 kind: .focus
             )
             Divider()
             durationRow(
-                title: "Break Timer",
+                title: .mainBreakTimer,
                 seconds: $timer.configuration.durationBSeconds,
                 range: TimerStore.Configuration.breakRange,
                 kind: .breakTime
@@ -166,17 +168,18 @@ struct ContentView: View {
     }
 
     private func durationRow(
-        title: String,
+        title: LocalizedStringResource,
         seconds: Binding<Int>,
         range: ClosedRange<Int>,
         kind: TimerStore.ActiveTimer.Kind
     ) -> some View {
         let active = timer.activeTimer?.kind == kind ? timer.activeTimer : nil
         let label = VStack(alignment: .leading, spacing: 3) {
-            Text(title.uppercased())
+            Text(title)
+                .textCase(.uppercase)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(active.map { $0.kind.accent.color } ?? Palette.secondaryText.color)
-            Text("\(seconds.wrappedValue / 60) min")
+            Text(TimerStore.minutesText(seconds.wrappedValue))
                 .font(.headline)
         }
         let stepper = Stepper(value: seconds, in: range, step: 60) { label }
@@ -312,8 +315,8 @@ struct ContentView: View {
     }
 
     private var formattedTime: String {
-        guard let total = timer.displayedSeconds else { return "--:--" }
-        return String(format: "%02d:%02d", total / 60, total % 60)
+        guard let total = timer.displayedSeconds else { return String(localized: .mainCountdownPlaceholder) }
+        return TimerStore.countdownText(total)
     }
 }
 

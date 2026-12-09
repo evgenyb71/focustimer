@@ -7,6 +7,7 @@ Build and test commands are in [AGENTS.md](../../AGENTS.md#build-and-verificatio
 | Platform | Native iPhone only, portrait, minimum iOS 26.0 |
 | Toolchain | Swift 6 language mode; Xcode 26.5 or later |
 | UI | SwiftUI `ContentView`, native SF Symbols, asset catalog |
+| Text | String Catalogs (`Localizable.xcstrings`, `InfoPlist.xcstrings`), English only; code uses Xcode's generated symbols, never literal text; durations from Foundation's `Duration` formatting (I60) |
 | State | `@MainActor TimerStore: ObservableObject`; `TimerStore.shared` is the app's single instance |
 | Persistence | Codable JSON in UserDefaults keys `config`, `state`, and `routines`, plus a JSON-encoded integer `schemaVersion` (current version 4) |
 | Timing | Foundation `Date` deadlines; one-second `Timer` for display and reconciliation |

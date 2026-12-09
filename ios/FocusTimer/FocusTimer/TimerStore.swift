@@ -124,15 +124,16 @@ final class TimerStore: ObservableObject {
 
         var name: String {
             switch kind {
-            case .focus: "Focus"
-            case .breakTime: "Break"
+            case .focus: String(localized: .timerFocus)
+            case .breakTime: String(localized: .timerBreak)
             }
         }
     }
 
-    static let repairNotice = "Saved timer data was corrected."
-    static let schedulingFailureNotice = "The end-of-phase alert couldn't be scheduled. Keep the app open to see when it ends."
-    static let alertsDeniedHint = "Alerts are off, so you won't be told when a phase ends. Turn them on in Settings > Notifications > FocusTimer."
+    // Every text a user sees or hears comes from Localizable.xcstrings by key (I60); none is written here.
+    static var repairNotice: String { String(localized: .timerNoticeRepair) }
+    static var schedulingFailureNotice: String { String(localized: .timerNoticeSchedulingFailure) }
+    static var alertsDeniedHint: String { String(localized: .timerHintAlertsDenied) }
 
     /// Version of the saved `config` and `state` format; `SavedRecords` owns it and the migrations.
     nonisolated static let currentSchemaVersion = SavedRecords.currentSchemaVersion
@@ -280,8 +281,8 @@ final class TimerStore: ObservableObject {
     /// The headline shown instead of the time at the end of a phase.
     var endHeadline: String? {
         switch endState {
-        case .focusComplete: "Focus complete"
-        case .breakComplete: "Cycle complete"
+        case .focusComplete: String(localized: .timerHeadlineFocusComplete)
+        case .breakComplete: String(localized: .timerHeadlineCycleComplete)
         case nil: nil
         }
     }
@@ -298,61 +299,72 @@ final class TimerStore: ObservableObject {
     /// The small label on the status card. While a timer is active it sits under the phase name.
     var statusTitle: String {
         switch state.phase {
-        case .idle: "Ready"
-        case .completed: "Cycle complete"
-        case .runningA, .runningB: state.paused ? "Paused" : "Running"
-        case .waitingForAConfirm: "Focus Timer complete"
+        case .idle: String(localized: .timerStatusReady)
+        case .completed: String(localized: .timerStatusCycleComplete)
+        case .runningA, .runningB: String(localized: state.paused ? .timerStatusPaused : .timerStatusRunning)
+        case .waitingForAConfirm: String(localized: .timerStatusFocusTimerComplete)
         }
     }
 
-    /// What VoiceOver reads for an active timer, for example "Focus, running, 12 minutes 30 seconds
-    /// remaining"; nil when no timer is active.
+    /// What VoiceOver reads for an active timer, for example "Focus, running, 12 minutes, 30 seconds
+    /// remaining"; nil when no timer is active. One catalog entry per phase and state, so no sentence is built
+    /// from pieces.
     var activeTimerAccessibilityLabel: String? {
         guard let activeTimer else { return nil }
         let remaining = Self.spokenDuration(displayedSeconds ?? 0)
-        return "\(activeTimer.name), \(statusTitle.lowercased()), \(remaining) remaining"
+        return switch (activeTimer.kind, activeTimer.paused) {
+        case (.focus, false): String(localized: .timerAccessibilityFocusRunning(remaining))
+        case (.focus, true): String(localized: .timerAccessibilityFocusPaused(remaining))
+        case (.breakTime, false): String(localized: .timerAccessibilityBreakRunning(remaining))
+        case (.breakTime, true): String(localized: .timerAccessibilityBreakPaused(remaining))
+        }
     }
 
     /// What VoiceOver reads for the time on the status card outside an active timer: the time in words, or
     /// "No timer running" in idle, where the card shows dashes.
     var statusTimeAccessibilityLabel: String {
-        displayedSeconds.map { Self.spokenDuration($0) } ?? "No timer running"
+        displayedSeconds.map { Self.spokenDuration($0) } ?? String(localized: .timerAccessibilityNoTimer)
     }
 
     /// What VoiceOver reads as a duration row's value, for example "25 minutes" or "25 minutes, active".
     nonisolated static func durationAccessibilityValue(seconds: Int, active: Bool) -> String {
-        spokenDuration(seconds) + (active ? ", active" : "")
+        let duration = spokenDuration(seconds)
+        return active ? String(localized: .mainDurationActive(duration)) : duration
     }
 
-    /// Whole minutes and seconds in words, leaving out a zero part: "12 minutes 30 seconds", "1 minute", "5 seconds".
+    /// Whole minutes and seconds in words, leaving out a zero part, from Apple's duration formatting in the
+    /// user's language: "12 minutes, 30 seconds", "1 minute", "5 seconds" in English (I60).
     nonisolated static func spokenDuration(_ seconds: Int) -> String {
-        let total = max(0, seconds)
-        let minutes = total / 60
-        let rest = total % 60
-        func unit(_ value: Int, _ name: String) -> String { "\(value) \(name)\(value == 1 ? "" : "s")" }
-        switch (minutes, rest) {
-        case (0, _): return unit(rest, "second")
-        case (_, 0): return unit(minutes, "minute")
-        default: return "\(unit(minutes, "minute")) \(unit(rest, "second"))"
-        }
+        Duration.seconds(max(0, seconds)).formatted(.units(allowed: [.minutes, .seconds], width: .wide, zeroValueUnits: .hide))
+    }
+
+    /// The countdown on the status card, minutes and seconds with minutes padded to two digits: "12:30", "00:05",
+    /// "240:00".
+    nonisolated static func countdownText(_ seconds: Int) -> String {
+        Duration.seconds(max(0, seconds)).formatted(.time(pattern: .minuteSecond(padMinuteToLength: 2)))
+    }
+
+    /// A configured duration in whole minutes, abbreviated: "25 min".
+    nonisolated static func minutesText(_ seconds: Int) -> String {
+        Duration.seconds(max(0, seconds) / 60 * 60).formatted(.units(allowed: [.minutes], width: .abbreviated))
     }
 
     var statusMessage: String {
         if let noticeMessage { return noticeMessage }
         return switch state.phase {
-        case .idle: "Set durations and press Start."
-        case .completed: "Restart for another Focus, or press Done to finish."
-        case .runningA: state.paused ? "Resume to continue Focus." : "Break Timer will wait for confirmation."
-        case .waitingForAConfirm: "Take a break when you're ready."
-        case .runningB: state.paused ? "Resume to continue Break." : "Waiting for completion."
+        case .idle: String(localized: .timerMessageIdle)
+        case .completed: String(localized: .timerMessageCompleted)
+        case .runningA: String(localized: state.paused ? .timerMessageFocusPaused : .timerMessageFocusRunning)
+        case .waitingForAConfirm: String(localized: .timerMessageWaiting)
+        case .runningB: String(localized: state.paused ? .timerMessageBreakPaused : .timerMessageBreakRunning)
         }
     }
 
     var primaryButtonTitle: String {
         switch endState {
-        case .focusComplete: "Start Break"
-        case .breakComplete: "Restart"
-        case nil: "Start"
+        case .focusComplete: String(localized: .timerButtonStartBreak)
+        case .breakComplete: String(localized: .timerButtonRestart)
+        case nil: String(localized: .timerButtonStart)
         }
     }
 

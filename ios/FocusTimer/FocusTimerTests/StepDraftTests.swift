@@ -101,6 +101,11 @@ struct StepDraftTests {
         #expect(draft.step.lengthSeconds == 5)
     }
 
+    @Test func plainOnceAndCountsComeFromTheCatalog() {
+        #expect(StepDraft.repeatText(2) == "2 ×")
+        #expect(StepDraft.repeatText(100) == "100 ×")
+    }
+
     @Test func repeatReadsOnceThenATimesSign() {
         #expect(StepDraft.repeatText(1) == "Once")
         #expect(StepDraft.repeatText(10) == "10 ×")

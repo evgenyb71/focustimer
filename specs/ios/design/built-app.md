@@ -1,6 +1,6 @@
 # Built app screens
 
-Screenshots of the app as it is today, for comparing with the [mockups](README.md#screen-catalogue). They show the app after [I55](../phases/I55-help-about.md), captured 2026-12-07 and, for Settings, Help, and About, 2026-12-09 on the iPhone 17 Pro simulator, iOS 26.5, with Focus 25 min and Break 5 min. Status: **Built**.
+Screenshots of the app as it is today, for comparing with the [mockups](README.md#screen-catalogue). They show the app after [I60](../phases/I60-translation-ready.md), captured 2026-12-07 and, for Settings, the editors, Help, and About, 2026-12-09 (I60 recaptured Settings and the editors for its new step-time wording) on the iPhone 17 Pro simulator, iOS 26.5, with Focus 25 min and Break 5 min. Status: **Built**.
 
 Each screen was reached by seeding saved data through launch arguments, as the accessibility audit does; the times on running screens are whatever had elapsed at capture. The status bar is fixed at 9:41. A screenshot shows only the top of the screen, so at the largest text size the status card and buttons are below the fold.
 

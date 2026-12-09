@@ -43,19 +43,19 @@ nonisolated struct StepDraft: Equatable {
     /// Why Save is unavailable, or nil when the step can be saved. `isProblem` is false for a new step that only
     /// needs a duration, which is shown in secondary text rather than amber.
     var message: (text: String, isProblem: Bool)? {
-        if durationSeconds == nil { return ("Set a duration to save this step.", false) }
+        if durationSeconds == nil { return (String(localized: .stepMessageSetDuration), false) }
         switch step.problem {
         case nil: return nil
-        case .nameTooLong: return ("The name can be up to \(RoutineStep.nameLimit) characters.", true)
-        case .durationOutOfRange: return ("Duration must be 1 s to 60 min.", true)
-        case .repeatOutOfRange: return ("Repeat must be 1 to 100 times.", true)
-        case .waitOutOfRange: return ("Wait after each must be 0 s to 60 min.", true)
+        case .nameTooLong: return (String(localized: .stepMessageNameTooLong(RoutineStep.nameLimit)), true)
+        case .durationOutOfRange: return (String(localized: .stepMessageDurationRange), true)
+        case .repeatOutOfRange: return (String(localized: .stepMessageRepeatRange), true)
+        case .waitOutOfRange: return (String(localized: .stepMessageWaitRange), true)
         }
     }
 
     /// "Once", or "10 ×".
     static func repeatText(_ count: Int) -> String {
-        count == 1 ? "Once" : "\(count) ×"
+        count == 1 ? String(localized: .stepOnce) : String(localized: .stepRepeatCount(count))
     }
 
     /// The seconds a wheel shows as minutes and seconds. 60 minutes allows only 0 seconds, so a wheel can't go past
@@ -96,8 +96,10 @@ struct StepEditorView: View {
         NavigationStack {
             List {
                 Section {
-                    TextField("Name or description", text: $draft.name,
-                              prompt: Text("Relax").foregroundStyle(Palette.secondaryText.color), axis: .vertical)
+                    TextField(text: $draft.name, prompt: Text(.stepNamePlaceholder).foregroundStyle(Palette.secondaryText.color),
+                              axis: .vertical) {
+                        Text(.stepNameField)
+                    }
                         .lineLimit(1...6)
                         .foregroundStyle(Palette.primaryText.color)
                         .accessibilityIdentifier("stepNameField")
@@ -107,14 +109,14 @@ struct StepEditorView: View {
                             }
                         }
                 } header: {
-                    SectionHeader("Name or description (optional)")
+                    SectionHeader(.stepNameSection)
                 }
                 .listRowBackground(Palette.card.color)
                 Section {
-                    timeRow("Duration", field: .duration, seconds: draft.durationSeconds, placeholder: "0 s",
+                    timeRow(.stepDuration, field: .duration, seconds: draft.durationSeconds, placeholder: RoutineStep.shortDuration(0),
                             invalid: draft.durationSeconds.map { !RoutineStep.durationRange.contains($0) } ?? false)
                     if openWheel == .duration {
-                        TimeWheel(label: "Duration", seconds: Binding(
+                        TimeWheel(label: String(localized: .stepDuration), seconds: Binding(
                             get: { draft.durationSeconds ?? 0 },
                             set: { draft.durationSeconds = $0 }))
                     }
@@ -124,7 +126,7 @@ struct StepEditorView: View {
                         let layout = dynamicTypeSize.isAccessibilitySize
                             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout())
                         layout {
-                            Text("Repeat")
+                            Text(.stepRepeat)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                             if !dynamicTypeSize.isAccessibilitySize {
@@ -137,15 +139,15 @@ struct StepEditorView: View {
                         // The stepper itself reads "Repeat" and the count, once.
                         .accessibilityHidden(true)
                     }
-                    .accessibilityLabel("Repeat")
+                    .accessibilityLabel(Text(.stepRepeat))
                     .accessibilityValue(StepDraft.repeatText(draft.repeatCount))
                     .accessibilityIdentifier("repeatStepper")
                     // Wait after each shows only from 2 repetitions (I37).
                     if draft.repeatCount > 1 {
-                        timeRow("Wait after each", field: .wait, seconds: draft.waitSeconds, placeholder: "0 s",
+                        timeRow(.stepWaitAfterEach, field: .wait, seconds: draft.waitSeconds, placeholder: RoutineStep.shortDuration(0),
                                 invalid: draft.waitSeconds.map { !RoutineStep.waitRange.contains($0) } ?? false)
                         if openWheel == .wait {
-                            TimeWheel(label: "Wait after each", seconds: Binding(
+                            TimeWheel(label: String(localized: .stepWaitAfterEach), seconds: Binding(
                                 get: { draft.waitSeconds ?? 0 },
                                 set: { draft.waitSeconds = $0 }))
                         }
@@ -154,20 +156,20 @@ struct StepEditorView: View {
                 .listRowBackground(Palette.card.color)
                 Section {
                     HStack {
-                        Text("Step length")
+                        Text(.stepLength)
                         Spacer()
                         if let length = draft.step.lengthSeconds {
                             Text(RoutineStep.shortDuration(length))
                         } else {
                             // A dash for the eye; VoiceOver reads the row's value, "Not set", instead.
-                            Text("\u{2014}")
+                            Text(.routineNoValue)
                                 .accessibilityHidden(true)
                         }
                     }
                     .fontWeight(.semibold)
                     .foregroundStyle(Palette.primaryText.color)
                     .accessibilityElement(children: .combine)
-                    .accessibilityValue(draft.step.lengthSeconds == nil ? "Not set" : "")
+                    .accessibilityValue(draft.step.lengthSeconds == nil ? String(localized: .stepNotSet) : "")
                     .accessibilityIdentifier("stepLength")
                 } footer: {
                     if let message = draft.message {
@@ -179,18 +181,22 @@ struct StepEditorView: View {
                 .listRowBackground(Palette.card.color)
                 if let index {
                     Section {
-                        Button("Duplicate step") {
+                        Button {
                             if timer.updateStep(at: index, inRoutine: routineID, to: draft.step) {
                                 timer.duplicateStep(at: index, inRoutine: routineID)
                             }
                             dismiss()
+                        } label: {
+                            Text(.stepDuplicate)
                         }
                         .fontWeight(.semibold)
                         .foregroundStyle(draft.canSave ? Palette.focus.color : Palette.secondaryText.color)
                         .disabled(!draft.canSave)
-                        Button("Delete step", role: .destructive) {
+                        Button(role: .destructive) {
                             timer.deleteSteps(at: IndexSet(integer: index), inRoutine: routineID)
                             dismiss()
+                        } label: {
+                            Text(.stepDelete)
                         }
                         .fontWeight(.semibold)
                         .foregroundStyle(Palette.destructive.color)
@@ -201,36 +207,44 @@ struct StepEditorView: View {
             .scrollContentBackground(.hidden)
             .background(Palette.backgroundTop.color)
             .contentMargins(.top, 24, for: .scrollContent)
-            .navigationTitle(index == nil ? "New step" : "Step")
+            .navigationTitle(Text(index == nil ? .stepNewTitle : .stepEditTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button {
                         if draft.hasChanges {
                             confirmingDiscard = true
                         } else {
                             dismiss()
                         }
+                    } label: {
+                        Text(.commonCancel)
                     }
                     .confirmationDialog(
-                        "Discard your changes to this step?",
+                        Text(.stepDiscardTitle),
                         isPresented: $confirmingDiscard,
                         titleVisibility: .visible
                     ) {
-                        Button("Discard Changes", role: .destructive) {
+                        Button(role: .destructive) {
                             dismiss()
+                        } label: {
+                            Text(.stepDiscardChanges)
                         }
-                        Button("Keep Editing", role: .cancel) {}
+                        Button(role: .cancel) {} label: {
+                            Text(.stepKeepEditing)
+                        }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button {
                         if let index {
                             timer.updateStep(at: index, inRoutine: routineID, to: draft.step)
                         } else {
                             timer.addStep(draft.step, toRoutine: routineID)
                         }
                         dismiss()
+                    } label: {
+                        Text(.commonSave)
                     }
                     .disabled(!draft.canSave)
                 }
@@ -242,7 +256,7 @@ struct StepEditorView: View {
     }
 
     /// A time field: its label and value, which opens or closes its wheel in place.
-    private func timeRow(_ label: String, field: TimeField, seconds: Int?, placeholder: String, invalid: Bool) -> some View {
+    private func timeRow(_ label: LocalizedStringResource, field: TimeField, seconds: Int?, placeholder: String, invalid: Bool) -> some View {
         Button {
             withAnimation {
                 openWheel = openWheel == field ? nil : field
@@ -262,8 +276,8 @@ struct StepEditorView: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue(seconds.map(RoutineStep.shortDuration) ?? "Not set")
-        .accessibilityHint(openWheel == field ? "Closes the time picker" : "Opens the time picker")
+        .accessibilityValue(seconds.map(RoutineStep.shortDuration) ?? String(localized: .stepNotSet))
+        .accessibilityHint(Text(openWheel == field ? .stepClosesPicker : .stepOpensPicker))
         .accessibilityIdentifier(field == .duration ? "durationField" : "waitField")
     }
 }
@@ -278,21 +292,35 @@ private struct TimeWheel: View {
     @State private var minuteSelection = 0
     @State private var secondSelection = 0
 
+    /// A wheel row: "25 min", "0 min", from Apple's duration formatting in the user's language.
+    static func minutesText(_ minutes: Int) -> String {
+        Duration.seconds(minutes * 60).formatted(.units(allowed: [.minutes], width: .condensedAbbreviated, zeroValueUnits: .show(length: 1)))
+    }
+
+    /// A wheel row: "30 sec", "0 sec".
+    static func secondsText(_ seconds: Int) -> String {
+        Duration.seconds(seconds).formatted(.units(allowed: [.seconds], width: .condensedAbbreviated, zeroValueUnits: .show(length: 1)))
+    }
+
     var body: some View {
         HStack(spacing: 0) {
-            Picker("Minutes", selection: $minuteSelection) {
-                ForEach(0...60, id: \.self) { Text("\($0) min").tag($0) }
+            Picker(selection: $minuteSelection) {
+                ForEach(0...60, id: \.self) { Text(Self.minutesText($0)).tag($0) }
+            } label: {
+                Text(.stepMinutes)
             }
             .pickerStyle(.wheel)
-            .accessibilityLabel("\(label) minutes")
+            .accessibilityLabel(Text(.stepWheelMinutes(label)))
             // At 60 minutes the seconds wheel offers only 0; rebuilding it on that change keeps its rows current.
-            Picker("Seconds", selection: $secondSelection) {
-                ForEach(minuteSelection == 60 ? [0] : Array(0...59), id: \.self) { Text("\($0) s").tag($0) }
+            Picker(selection: $secondSelection) {
+                ForEach(minuteSelection == 60 ? [0] : Array(0...59), id: \.self) { Text(Self.secondsText($0)).tag($0) }
+            } label: {
+                Text(.stepSeconds)
             }
             .pickerStyle(.wheel)
             .id(minuteSelection == 60)
             .disabled(minuteSelection == 60)
-            .accessibilityLabel("\(label) seconds")
+            .accessibilityLabel(Text(.stepWheelSeconds(label)))
         }
         .frame(height: 150)
         .accessibilityIdentifier("timeWheel")
