@@ -83,3 +83,16 @@ Agent-run, 2026-12-09:
 - Mermaid rendering, checked on GitHub's file view of the PR branch: all six diagrams render, with no "unable to render" errors. The state machine was inspected by eye, multi-line labels included. No Mermaid tool runs locally, under the no-npm rule.
 
 No build or test run: no Swift or project file changed.
+
+### Review
+
+Codex review of the PR, posted 2026-12-09. It found the structure and depth right and no major area missing, and asked for corrections to how the guide describes the code. All are fixed in the guide; no code changed:
+
+- **[P2] Changing a step bound:** `RoutineStep` is the validation authority, but the editor repeats the 60-minute limit in `TimeWheel`, in `StepDraft.seconds(minutes:seconds:)`, and in the `StepDraft.message` texts. The routine section and the "where to change what" row now name all of them, plus the boundary UI test. This also corrects the kept answer to quiz question 7.
+- **[P2] View restrictions and store guarantees:** the guide now says which protections are the store's. `configuration` is publicly writable, and the stepper restriction is the view's. Normalization happens at launch, in `startFocus()`, and in `done()`, not on every save. `cancel()` has no phase guard. Only some `can…` properties are checked inside the store. The invariant table follows.
+- **[P2] Duplicate saves:** the editor's saving rules now say that Duplicate step first saves the draft with `updateStep`, then copies it.
+- **[P3] Launch diagram:** it now shows the unsupported-version branch as an `alt` block.
+- **[P3] Test hosts:** unit tests load into the app (`TEST_HOST`, `BUNDLE_LOADER`); UI tests run in a separate runner (`TEST_TARGET_NAME`) and drive the app through `XCUIApplication`.
+- **Optional, taken:** a five-minute reading path at the top.
+
+Agent-run after the fixes: every code name in the guide exists in the sources, including the project file for the test-host settings; all 65 relative links and anchors resolve; `git diff --check` is clean. The guide is now about 5,100 words.
