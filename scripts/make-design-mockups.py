@@ -415,6 +415,9 @@ def step_editor(p):
     p.text(36, y + 113, "Step length 50 s", size=16, weight=700, fill=BREAK)
 
 
+TOO_LONG_REASON = "Needs 3 min 20 sec. Break is 3 min."
+
+
 def confirmation(p, choice="guided", minutes=15):
     header(p, buttons=("x",))
     p.card(152, 304, tint=(AMBER, 0.12), stroke=AMBER, width=2)
@@ -426,7 +429,7 @@ def confirmation(p, choice="guided", minutes=15):
     title, detail, action = {
         "guided": ("Desk stretches", f"3 min 20 sec, then {minutes - 4} min 40 sec rest", "Start Guided Break"),
         "plain": ("Plain Break", "Countdown only", "Start Break"),
-        "long": ("Desk stretches", "Needs 3 min 20 sec. Too long for this Break.", "Start Plain Break"),
+        "long": ("Desk stretches", TOO_LONG_REASON, "Start Plain Break"),
     }[choice]
     p.text(36, 347, title, 18, 600)
     p.text(324, 347, "Change", 16, 600, FOCUS, "end")
@@ -438,7 +441,7 @@ def confirmation(p, choice="guided", minutes=15):
 def picker_while_waiting(p, minutes=15):
     confirmation(p, minutes=minutes)
     sheet(p, "Break routine", y=302)
-    detail = ("Needs 3 min 20 sec. Break is 3 min." if minutes == 3
+    detail = (TOO_LONG_REASON if minutes == 3
               else f"3 min 20 sec · {minutes - 4} min 40 sec rest")
     routine_list(p, 374, [
         (False, "None", "Plain Break, countdown only", False),

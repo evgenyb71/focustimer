@@ -96,7 +96,7 @@ Apply the [I36 table](I36-guided-break-design.md#behavior-table-for-starting-bre
 ### Handoff
 
 - **I39** decides how Resume continues a segment, how clock changes and recovery affect progress, how to handle invalid data during a run, and how Debug minutes scale segments. Include the wait after the last repetition. Compare a 3:20 total with 3:20 and 3:19 available in a model test, using second-level inputs. In the actual whole-minute UI use 3:00 and 3:01 routines against a 3-minute Break.
-- **I40** rechecks the drawings against I39 before coding. Verify selection persistence, editing without selecting, unavailable reasons, alert entry, screen wake behavior and the exact-fit transition. Check a 50-character routine name and a 200-character step at default and largest text sizes. Switch between short and long steps and scroll the full instruction while the countdown stays in place. Verify VoiceOver and dark mode. Keep accessibility audits in `--allui`.
+- **I40** rechecks the drawings against I39 before coding. Use one String Catalog entry with placeholders for the required and available durations on 09 and 11. Verify selection persistence, editing without selecting, unavailable reasons, alert entry, screen wake behavior and the exact-fit transition. Check a 50-character routine name and a 200-character step at default and largest text sizes. Switch between short and long steps and scroll the full instruction while the countdown stays in place. Verify VoiceOver and dark mode. Keep accessibility audits in `--allui`.
 
 ## Non-goals
 
@@ -116,7 +116,7 @@ Tick an item only when it is done.
 - [x] Record the user's outcome per screen under the [design review rule](../design/README.md#design-review-before-building). Update the mockups, wireframes, flow, catalogue and overview boards together. Preserve historical drawings.
 - [x] Record the checks and remaining decisions for I39 and I40. Update the mission and roadmap, mark this phase verified and move it to Completed once approved.
 - [x] Open the requested draft PR.
-- [ ] Address any correctness findings and repeat affected checks after fixes.
+- [x] Address any correctness findings and repeat affected checks after fixes.
 
 ## Checks
 
@@ -137,7 +137,7 @@ Claude Code reviewed this plan on 2026-12-12, before implementation. The plan is
 
 The largest-text countdown issue is real: at the largest text size, the title and subtitle push the running countdown below the fold.
 
-To address before the PR:
+All six notes below were addressed in this PR. The original review is preserved here.
 
 1. **Don't reopen I52's selection model.** Section 3 says "Compare today's Settings row … with I52's selection model", which reads as choosing between them. I52 already agreed the checkmark with a separate edit control; today's row, which opens the editor, is I38's interim. Reword it to confirm I52's model and review only the edit control's appearance and its VoiceOver label, for example "Edit Desk stretches".
 2. **Give the plain-timer suggestions a home.** Moving the countdown above the locked setup controls, and removing the running subtitle, the extra status sentence, and the disabled Start button, appear only as a non-goal here and in one roadmap bullet. Add a "Later candidates" entry or a phase ID to the roadmap so they aren't lost, citing the largest-text screenshot.
@@ -154,5 +154,7 @@ Small:
 **User-reported, 2026-12-12.** All six design reviews approved. The revised Paused label retains the original controls. The design now covers long instructions with a stationary countdown.
 
 **Agent-run.** Inspected the rendered review boards. Regenerating all 44 SVGs twice gave identical files. Checked SVG parsing and references, five preserved originals against main, 389 relative links, 43 catalogue statuses and Git whitespace. All passed. Checked the alert cases against I36 and the timing examples against I37, including the last wait, recovery, exact fit and one second over. Addressed Claude’s six planning notes, including the [later timer candidate](../roadmap.md#later-candidates).
+
+**PR review.** [Claude Code approved the design](https://github.com/evgenyb71/focustimer/pull/29#issuecomment-7652803697) with no correctness findings. Screens 09 and 11 now share “Needs 3 min 20 sec. Break is 3 min.” The planning notes above are resolved. After the wording change, all 44 generated drawings reproduced exactly, all 58 SVGs parsed, and the shared wording, relative links, statuses, timing, preserved originals and whitespace checks passed.
 
 **Limits.** Design and documentation only. No Swift changes or Xcode runs. Runtime verification remains with I39 and I40 as described above.

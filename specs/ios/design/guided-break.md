@@ -282,8 +282,7 @@ This is the unavailable variant of 06. A selected routine that is too long, empt
 │           Focus complete                │
 ├─────────────────────────────────────────┤
 │ Desk stretches              Change      │
-│ Needs 3 min 20 sec. Too long for this   │
-│ Break.                                  │
+│ Needs 3 min 20 sec. Break is 3 min.     │
 │ Break · 3 min                           │
 ├─────────────────────────────────────────┤
 │          [ Start Plain Break ]          │
