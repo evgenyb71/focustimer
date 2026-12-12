@@ -814,7 +814,8 @@ Help, opened from Settings: one scrolling page of short headed sections about wh
 │ Break routines                      │  heading
 │ Here in Settings you can design …   │
 │ Turn on Repeat routine to run the   │
-│ whole routine until the Break ends. │
+│ whole routine again until the Break │
+│ ends.                               │
 └─────────────────────────────────────┘
 ```
 

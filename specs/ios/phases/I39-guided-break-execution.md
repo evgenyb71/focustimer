@@ -48,7 +48,7 @@ Tick an item only when it is done.
 - [x] Build the editor setting and localized notices. Extend UI flows and accessibility coverage under the [long text rules](../design/visual-language.md#long-text-and-dynamic-type).
 - [x] Add Swift Testing coverage, run the checks below and record results and limitations.
 - [x] Update the mission, tech stack, architecture, design catalogue, screen entries and built screenshots. Mark verified and move I39 to Completed in the roadmap.
-- [ ] When requested, open the PR with screenshots, address correctness findings and repeat affected checks.
+- [x] When requested, open the PR with screenshots, address correctness findings and repeat affected checks.
 
 ## Checks
 
@@ -118,9 +118,10 @@ Agent-run after the fixes on iPhone 17, iOS 26.5: `scripts/test.sh 'iPhone 17' 2
 
 On 2026-12-12 the user also asked to explain Repeat routine in Help (screen 28). The Break routines section now ends with “Turn on Repeat routine to run the whole routine again until the Break ends.”, in the existing `help.routines.body` entry. `testHelpAndAboutOpenFromSettings` checks the new sentence. The [Help capture](../design/built-app.md#settings-the-routine-editor-help-and-about-i38-i56-i55) was retaken on iPhone 17 Pro, iOS 26.5, with a temporary UI test in a project copy. Agent-run afterwards on iPhone 17, iOS 26.5: `scripts/test.sh` ran 390 tests with 390 passed, and `scripts/test.sh --ui` ran 8 with 7 passed and the existing expected 60-minute wheel failure.
 
-
 ### Codex review follow-up
 
 The largest-text routine editor audit on iPhone 17 Pro, iOS 26.5 reported clipping and unsupported Dynamic Type while the Total row was visible. XCTest did not identify an element. The shared summary now places the duration below Total at accessibility text sizes. The editor audit also checks that Total is reached while scrolling. Both focused routine editor audits passed on the same simulator with the existing allowances, and neither unidentified report returned. The Help mockup and catalogue now include the I39 copy change. The archived I56 editor entry points to its own mockup.
 
 Agent-run on iPhone 17, iOS 26.5: all 390 unit tests passed. The UI suite ran 8 tests with 7 passed and the existing expected 60-minute wheel failure. [Updated largest-text captures](../design/built-app.md#largest-text-size-i39) show the two summaries after scrolling. The full `--allui` suite was not run.
+
+Claude Code re-reviewed the follow-up and found no correctness issues. Before merging it fixed the Help wireframe text, which lacked “again”, and a blank line in this spec. Both are documentation only. The 48 generated mockups reproduced exactly, relative links resolved and `git diff --check` passed. At the user's request on 2026-12-12, the agent did not rerun the UI tests or the largest-text audit for this re-review. The audit results above remain the latest.
