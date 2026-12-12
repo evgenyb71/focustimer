@@ -26,7 +26,7 @@ Related documents: the [mission](mission.md) is the product's behavior and invar
 
 FocusTimer runs one cycle at a time: a **Focus** countdown, then a **Break** countdown that starts only when the user confirms it. When either ends, iOS delivers a local notification, even if the app is closed. The Focus alert can start Break (its OK action). The Break alert offers Restart and Done without opening the app. Everything is stored on the device in `UserDefaults`. There is no server, account, or analytics.
 
-Since Stage 2, Settings also lets the user design **Break routines**: named lists of short timed steps. Routines are saved, and the timer state already records which routine a cycle's Focus alert named. Choosing and following a routine during Break is not built yet (I39, I40), so every Break is still a plain countdown.
+Since Stage 2, Settings also lets the user design **Break routines**: named lists of short timed steps. Routines are saved, and the timer state already records which routine a cycle's Focus alert named. The store can run a guided Break. Selection and guidance arrive in I40, so the current app still starts plain Breaks.
 
 The code is small (about 2,700 lines of Swift in 13 files) and uses only Apple frameworks: SwiftUI, Foundation, UserNotifications, and a little UIKit for the app delegate. It targets iPhone, portrait, iOS 26.0 and later, with Swift 6 strict concurrency.
 
@@ -42,6 +42,7 @@ All app code is in [`ios/FocusTimer/FocusTimer/`](../../ios/FocusTimer/FocusTime
 | [`KeyValueStore.swift`](../../ios/FocusTimer/FocusTimer/KeyValueStore.swift) | The storage boundary (`data(forKey:)`, `setData(_:forKey:)`), implemented by `UserDefaults` |
 | [`Clock.swift`](../../ios/FocusTimer/FocusTimer/Clock.swift) | The time boundary (`now`), implemented by `SystemClock` |
 | [`NotificationScheduler.swift`](../../ios/FocusTimer/FocusTimer/NotificationScheduler.swift) | Notification identifiers, categories, actions, and content (`NotificationScheduler`); the scheduling boundary (`NotificationScheduling`) and its system implementation (`SystemNotificationScheduler`) |
+| [`RoutineProgress.swift`](../../ios/FocusTimer/FocusTimer/RoutineProgress.swift) | Run, segment, next step and rest derived from the Break time left |
 | [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift) | `Routine`, `SavedRoutine` (readable or damaged), `RoutineChoice`, and `BreakOption` (what Break would run) |
 | [`RoutineStep.swift`](../../ios/FocusTimer/FocusTimer/RoutineStep.swift) | `RoutineStep`, the one owner of a step's rules: bounds, validity, the Once rule, length, segments, and an unnamed step's title |
 | [`ContentView.swift`](../../ios/FocusTimer/FocusTimer/ContentView.swift) | The main screen: header (Pause, Settings or ×), duration steppers, status card, primary button, Done, the alerts-off hint, and the Settings sheet with its lock |
@@ -86,11 +87,12 @@ sequenceDiagram
     iOS->>App: launch
     App->>Store: first use of TimerStore.shared
     Store->>Records: load()
-    alt saved version 0 to 4 (the usual path)
-        Records->>Records: migrate to version 4
+    alt saved version 0 to 5 (the usual path)
+        Records->>Records: migrate to version 5
         Records-->>Store: loaded: config and state records
         Store->>Records: loadRoutines()
         Store->>Store: normalize, repair, clamp, fall back a missing routine choice
+        Store->>Store: cancel if active routine cannot run
         Store->>Store: launch reset of a saved waiting or completed state
     else newer or unreadable version
         Records-->>Store: unsupportedVersion (nothing read or written)
@@ -100,6 +102,7 @@ sequenceDiagram
     Store->>UN: remove obsolete delivered alerts
     Store->>Store: start the 1-second ticker, check alert permission
     iOS->>Delegate: didFinishLaunching
+    Delegate->>Store: observe system clock adjustments
     Delegate->>UN: set delegate, register categories, request permission
     Delegate->>Store: checkAlertPermission() after the answer
     App->>Store: activate() whenever the scene becomes active
@@ -118,7 +121,7 @@ sequenceDiagram
 | Property | Meaning |
 | --- | --- |
 | `configuration: Configuration` | `durationASeconds` (Focus), `durationBSeconds` (Break), and `breakRoutineID` (nil is Plain Break). Saved as `config`. |
-| `state: TimerState` | `phase`, `endTimestamp` (running), `paused` and `remainingSeconds` (paused), `cycleID`, `namedRoutineID`. Saved as `state`. |
+| `state: TimerState` | `phase`, `endTimestamp` (running), `paused` and `remainingSeconds` (paused), `cycleID`, `namedRoutineID`, plus `activeRoutineID` for a guided Break and optional `pausedRounding` for precise resume. Saved as `state`. |
 | `displayedSeconds` | The countdown on screen, derived from the state and the clock |
 | `noticeMessage` | One notice line: a repair notice or a scheduling failure |
 | `routines: [SavedRoutine]` | The saved routines, in order. Saved as `routines`. |
@@ -163,7 +166,7 @@ Every transition goes through a `TimerStore` method. All of them except `cancel(
 - `startOrConfirmBreak()` is the primary button: in `waitingForAConfirm` it calls `startBreak()`, otherwise `startFocus()`.
 - `startFocus()` runs only from idle or completed. It normalizes and saves the configuration, removes every pending and delivered alert, and starts `runningA` with a new `cycleID`. It also records `namedRoutineID`, the routine choice this cycle's Focus alert names.
 - `startBreak()` runs only from `waitingForAConfirm`. It keeps the cycle's ID and named routine, and removes the delivered Focus alert.
-- `pauseOrResume()`: pausing first reconciles, so pausing at or after expiry completes the phase instead. It then stores whole seconds left (at least 1) and cancels that phase's pending alert. Resuming sets a new deadline from now and schedules the alert again.
+- `pauseOrResume()`: pausing first reconciles, so pausing at or after expiry completes the phase instead. It then stores rounded-up seconds left (at least 1) and cancels that phase's pending alert. For guided Breaks, `pausedRounding` preserves the fractional difference. Resuming subtracts that difference and sets a new deadline from now and schedules the alert again.
 - `cancel()` and `done()` share `resetToIdle()`, which clears the state and every pending and delivered alert. `cancel()` has no phase guard. `done()` runs only in `completed`, and also normalizes and saves the configuration.
 
 ### Deadlines, not ticks
@@ -172,7 +175,7 @@ A running phase is stored as an absolute deadline (`endTimestamp`), never as a c
 
 - **`reconcileWithCurrentTime()`** is the one place time moves the state forward. If the deadline has passed, it calls `handlePhaseCompletion()` (`runningA` → `waitingForAConfirm`, `runningB` → `completed`). If the deadline is further away than the phase is long, which happens after the clock is set back, it caps the deadline at now + the phase length, saves it, and reschedules the alert. It runs at launch, on activation, every second from the ticker, before notification actions, and before pausing.
 - **The ticker** is a repeating 1-second `Timer` that only calls `reconcileWithCurrentTime()`. Missing ticks therefore loses nothing. The store's isolated `deinit` invalidates it, because the run loop would otherwise keep it alive. Tests create the store with `ticksAutomatically: false` and drive time with `FakeClock`.
-- **Clock jumps:** a forward jump simply completes the phase at the next reconcile, and Break still waits for confirmation. A backward jump is capped as above, with no notice.
+- **Clock adjustments.** The app delegate registers a main-queue observer for `NSSystemClockDidChange` at launch. The default `clockChangeToleranceSeconds = 0` accepts every event. A positive tolerance compares wall time since the previous sample with `ContinuousClock` elapsed time, including sleep. Calendar and time zone notifications alone do nothing. Outside idle an accepted adjustment cancels the cycle and replaces the status hint with the reason. Without an event, the deadline and cap above still apply.
 
 ### Cycle IDs
 
@@ -196,6 +199,7 @@ flowchart TD
     Settings -->|Help| Help[Help page]
     Settings -->|About| About[About page]
     Editor -->|Add step or a step row| Step[Step editor sheet<br/>StepEditorView]
+    New -->|Add step or a step row| Step
     Editor -->|Edit| Reorder[Edit mode: reorder, delete]
     Editor -->|Delete Break routine| Delete[Delete confirmation]
     Step -->|Cancel with changes| Discard[Discard confirmation]
@@ -204,7 +208,8 @@ flowchart TD
 - **Main screen** ([`ContentView`](../../ios/FocusTimer/FocusTimer/ContentView.swift)): a scroll view with the header, the duration card (two `Stepper`s bound to `configuration`, in whole minutes, disabled outside idle and completed), the status card (phase colour, symbol, time, message), the primary button, Done in `completed`, and the alerts-off hint. The header shows Pause or Resume while a timer runs, then Settings in idle and completed, or × in every other phase.
 - **Settings** ([`SettingsView`](../../ios/FocusTimer/FocusTimer/SettingsView.swift)) is a sheet holding its own `NavigationStack`. A routine row pushes `RoutinePage` by the routine's `UUID`; Help and About push by a private `SettingsPage` value. New Break routine and each step's editor are further sheets. Damaged routines can only be removed, never opened.
 - **The Settings lock.** `ContentView` closes the sheet as soon as `canEditRoutines` turns false, for example when a Break alert's Restart starts Focus while Settings is open. Any unsaved text in an editor is dropped with it. `TimerStore` refuses routine changes outside idle and completed as well, so the lock never depends on the view alone.
-- **Saving rules in the editors.** A routine's name saves when you leave its page (`onDisappear` calls `renameRoutine`, and an empty name keeps the old one). Reordering and deleting steps save at once. A step saves through the step editor's Save, which is available only for a valid step, and also through **Duplicate step**: it first saves the current draft with `updateStep`, then inserts a copy after it with `duplicateStep`, and closes. Unsaved valid edits therefore update both the original and its copy. Cancel asks before discarding a changed step; swiping the sheet down discards without asking.
+- **Creating a routine.** The new-routine sheet keeps the name, steps, and Repeat setting in memory. The step editor returns actions to the form that opened it. Cancel drops the routine draft. Save calls `createRoutine`, which validates the entire draft and writes the routines list once.
+- **Saving rules for an existing routine.** A routine's name saves when you leave its page (`onDisappear` calls `renameRoutine`, and an empty name keeps the old one). Reordering and deleting steps save at once. A step saves through the step editor's Save, which is available only for a valid step, and also through **Duplicate step**: it first saves the current draft with `updateStep`, then inserts a copy after it with `duplicateStep`, and closes. Unsaved valid edits therefore update both the original and its copy. Cancel asks before discarding a changed step; swiping the sheet down discards without asking.
 - **Accessibility identifiers** such as `primaryTimerButton`, `settingsButton`, `newRoutineButton`, `addStepButton`, `stepRow`, `durationField`, `helpRow`, and `aboutRow` exist for the UI tests. Keep them when you change a view.
 
 The design for every screen, with its status (Proposed, Agreed, Built, Superseded), is in [`design/guided-break.md`](design/guided-break.md) and the [catalogue](design/README.md#screen-catalogue). Screenshots of the built app are in [`built-app.md`](design/built-app.md).
@@ -220,7 +225,7 @@ Everything is JSON in `UserDefaults`, behind the `KeyValueStore` protocol, under
 | `config` | `TimerStore.Configuration` | Focus starts, Done, a routine choice is cleared, a repair at launch |
 | `state` | `TimerStore.TimerState` | Every transition, pause and resume, a capped deadline, a repair or reset at launch |
 | `routines` | A JSON array, one object per routine | Every routine or step change |
-| `schemaVersion` | An integer, currently `4` | After a migration, or on the first save after an unsupported version |
+| `schemaVersion` | An integer, currently `5` | After a migration, or on the first save after an unsupported version |
 
 Durations are not saved as the steppers move: an edit that is never started is lost on relaunch, by design.
 
@@ -238,7 +243,7 @@ flowchart LR
 
 `SavedRecords.load()` reads `schemaVersion`; a missing key counts as 0. Then:
 
-- **Older version:** it runs the migrations in order, one per version step, and saves the new version. Today's steps are 0 → 1 (version only), 1 → 2 (gives an active cycle a `cycleID`), 2 → 3 (marks the new `completed` phase), and 3 → 4 (adds `routines` and the optional routine IDs). Each record is then decoded once and returned as `Record.missing`, `.unreadable`, or `.valid`.
+- **Older version:** it runs the migrations in order, one per version step, and saves the new version. Today's steps are 0 → 1 (version only), 1 → 2 (gives an active cycle a `cycleID`), 2 → 3 (marks the new `completed` phase), 3 → 4 (adds routines and optional choice IDs), and 4 → 5 (adds per-routine Repeat and guided Break state). Missing fields mean Repeat off and no guided run. The last migration leaves the record bytes intact. Each record is then decoded once and returned as `Record.missing`, `.unreadable`, or `.valid`.
 - **Newer or unreadable version:** it returns `.unsupportedVersion` and writes nothing. The store starts from defaults with a repair notice. The first save then claims the records: it writes both `config` and `state` and the current version (`claimsVersionOnNextSave`).
 - **Routines** are read separately by `loadRoutines()`, entry by entry. An entry that does not decode becomes `SavedRoutine.damaged(id:raw:)`, keeping its JSON, so one bad routine never hides the others, and saving the list writes it back unchanged until the user removes it.
 
@@ -286,20 +291,22 @@ sequenceDiagram
     Store->>UN: schedule "Cycle complete", remove delivered Focus alert
 ```
 
-**Debug short minutes.** In Debug builds, `TimerStore.shared` reads `debugSecondsPerMinute` from `UserDefaults` (set by [`scripts/debug-minute.sh`](../../scripts/debug-minute.sh)), so a configured minute runs for fewer seconds. It affects only run lengths, through `Configuration.runLength(of:secondsPerMinute:)`; saved durations stay in real minutes. Release builds compile it out.
+**Debug short minutes.** In Debug builds, `TimerStore.shared` reads `debugSecondsPerMinute` from `UserDefaults` (set by [`scripts/debug-minute.sh`](../../scripts/debug-minute.sh)), so a configured minute runs for fewer seconds. It scales both `Configuration.runLength(of:secondsPerMinute:)` and cumulative segment boundaries. Saved durations and fit checks stay in configured time. Finish or cancel before changing speed. Release builds compile it out.
 
 ## Break routines
 
 The model is in [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift) and [`RoutineStep.swift`](../../ios/FocusTimer/FocusTimer/RoutineStep.swift). The rules come from the I37 design ([spec](phases/I37-step-timing-design.md)).
 
 - **`RoutineStep`** is the authority on a step's rules, and the only place that validates them: an optional name up to 200 characters, a duration of 1 s to 60 min, a repeat count of 1 to 100, and a wait after each repetition of 0 s to 60 min. `problem` names the first broken rule, and `isValid` is `problem == nil`. **The Once rule:** at repeat 1 the effective wait is 0, even if the record holds a leftover wait. `segments` turns a valid step into timed parts (the whole step, or each repetition and its wait), and `lengthSeconds` adds them up: repeat × (duration + wait). `title` is the name, or for an unnamed step its timing, for example "10 × 5 s, wait 2 s".
-- **`Routine`** has an `id`, a `name` (1 to 50 characters after trimming, checked by `validatedName`), and ordered `steps`. Its `totalSeconds` and `segments` come only from its steps; nothing about time is saved. `unavailability(inBreakOf:)` says why it cannot run: no steps, an invalid step, or longer than the Break.
+- **`Routine`** has an `id`, a `name` (1 to 50 characters after trimming, checked by `validatedName`), ordered `steps` and a `repeats` flag. Its `totalSeconds` and `segments` come only from its steps; nothing about time is saved. `unavailability(inBreakOf:)` says why it cannot run: no steps, an invalid step, or longer than the Break.
 - **`SavedRoutine`** is `.readable(Routine)` or `.damaged(id:raw:)`, as described under [Loading and versions](#loading-and-versions).
 - **`RoutineChoice`** is `.plain` or `.routine(UUID)`; it's saved as the optional `breakRoutineID`.
-- **`BreakOption`** combines the choice, the routines, and the Break length into `.plain`, `.guided(Routine)`, or `.unavailable(routineID:reason:)`. `TimerStore.breakOption` and `namedChoiceCanStart` are ready for I40, but nothing acts on them yet.
-- **Editing** goes only through `TimerStore`: `createRoutine`, `renameRoutine`, and `deleteRoutine(at:)`, then `addStep`, `updateStep`, `duplicateStep`, `moveSteps`, and `deleteSteps`. The step methods share one private helper, `changeRoutine(id:_:)`, which refuses changes outside idle and completed and for a missing or damaged routine, and saves only when something changed. Invalid steps are refused, with names trimmed first. Deleting the chosen routine returns the choice to Plain Break.
+- **`BreakOption`** combines the choice, the routines, and the Break length into `.plain`, `.guided(Routine)`, or `.unavailable(routineID:reason:)`. `startGuidedBreak()` requires a guided option. I40 will use `namedChoiceCanStart` for notification entry.
+- **Editing saved routines** goes through `TimerStore`: `createRoutine`, `renameRoutine`, `setRepeats`, and `deleteRoutine(at:)`, then `addStep`, `updateStep`, `duplicateStep`, `moveSteps`, and `deleteSteps`. The step methods share one private helper, `changeRoutine(id:_:)`, which refuses changes outside idle and completed and for a missing or damaged routine, and saves only when something changed. Invalid steps are refused, with names trimmed first. Deleting the last step turns Repeat off, in a saved routine and in the new-routine draft alike. Deleting the chosen routine returns the choice to Plain Break.
 - **The step editor's form state** is `StepDraft` in [`StepEditorView.swift`](../../ios/FocusTimer/FocusTimer/StepEditorView.swift). It adds only what a form needs: a duration not set yet (shown as a "0 s" placeholder), whether anything changed, and the line explaining why Save is unavailable. Validation stays in `RoutineStep`. Three editor details repeat the 60-minute limit and must follow any change to the bounds: `TimeWheel` offers 0 to 60 minutes and 0 to 59 seconds, with only 0 seconds at 60 minutes; `StepDraft.seconds(minutes:seconds:)` clamps to 60 minutes; and the messages in `StepDraft.message` name the limits ("Duration must be 1 s to 60 min.").
-- **Not built yet:** running a routine during Break, with its timing, pause, and recovery (I39); choosing a routine and the guidance screen (I40); cues and speech (I41, I42). A run will read the routine's `segments` against the single Break deadline; the I54 decision was that a run does not keep its own copy of the routine, because Settings stays closed for the whole cycle.
+- **Guided execution ([I39](phases/I39-guided-break-execution.md)).** After explicit confirmation, `startGuidedBreak()` records the chosen ID in `activeRoutineID`. The running Break uses that routine even if the selection changes or needs repair. A missing, damaged, empty, invalid or overlong active routine cancels the cycle on restore. Its notice takes precedence over generic repair. Settings locks routine edits throughout the cycle.
+- **Timing.** `Routine.progress` divides elapsed time by the duration of one run, then locates the segment within that run. It includes the final wait. Repeat off gives rest after one run. Repeat on previews another step only if it starts before the deadline. Debug scales cumulative boundaries in sixtieths of a second. The Break deadline cuts off the last segment. No routine copy, separate position or step deadline is saved.
+- **Entry points.** I40 connects selection and guidance. I41 and I42 cover cues and speech.
 
 ## Presentation, text, and accessibility
 
@@ -331,8 +338,8 @@ The usual pattern is `TimerStore(clock:store:notifications:ticksAutomatically: f
 
 **UI tests** never add test code to the app. They reach a screen by seeding saved data through launch arguments: `-config`, `-state`, `-schemaVersion`, and `-routines`, each JSON written as a property-list data literal. Launch arguments form `UserDefaults`' argument domain, which overrides the stored values for that launch only. Every launch states its routines explicitly, so data an earlier test saved cannot leak in.
 
-- [`SettingsFlowTests`](../../ios/FocusTimer/FocusTimerUITests/SettingsFlowTests.swift) drive the flows: creating, renaming, and deleting routines; removing a damaged one; the step editor; the 60-minute wheel; Help and About.
-- [`AccessibilityAuditTests`](../../ios/FocusTimer/FocusTimerUITests/AccessibilityAuditTests.swift) run Apple's accessibility audit on every screen at the default and the largest text size, scrolling in parts where content runs below the fold. They check that each screen's key elements were brought into view, and allow a few known issues, each with its reason in the test: I28's contrast readings, Dynamic Type reports on some editor and Settings rows (I56, I55), and I56's "Once" text report. Removing them is I30.
+- [`SettingsFlowTests`](../../ios/FocusTimer/FocusTimerUITests/SettingsFlowTests.swift) drive the flows: creating, renaming, and deleting routines; removing a damaged one; the step editor; the 60-minute wheel, Repeat across relaunch, a damaged active routine, Help and About.
+- [`AccessibilityAuditTests`](../../ios/FocusTimer/FocusTimerUITests/AccessibilityAuditTests.swift) run Apple's accessibility audit on every screen at the default and the largest text size, scrolling in parts where content runs below the fold. They check that each screen's key elements were brought into view, and allow a few known issues, each with its reason in the test: I28's contrast readings, Dynamic Type reports on some editor and Settings rows (I56, I55) and the two Repeat labels at default size (I39), and I56's "Once" text report. Removing them is I30.
 
 Since I55, `--ui` runs only the flows (about two minutes) and `--allui` adds both audits, once before an App Store submission. Build, test, and verification rules are in [`AGENTS.md`](../../AGENTS.md#build-and-verification).
 
@@ -343,7 +350,9 @@ The [mission](mission.md) states the product rules. This table shows where each 
 | Invariant | Enforced by |
 | --- | --- |
 | One authoritative timer state | `TimerStore` is the only owner; `state` and `routines` are `private(set)`; one shared instance; notification actions go through it |
-| Break never starts by itself | `handlePhaseCompletion()` stops at `waitingForAConfirm`; only `startBreak()` (the button or the Focus alert's OK, with a matching cycle) leaves it |
+| Break never starts by itself | `handlePhaseCompletion()` stops at `waitingForAConfirm`; `beginBreak(activeRoutineID:)` requires that phase after explicit confirmation |
+| A reported clock change cancels any non-idle cycle | `systemClockDidChange()` uses `resetToIdle()`, clearing pending and delivered alerts and invalidating the cycle ID even after reconciliation |
+| A guided Break keeps one deadline | `guidedProgress` derives the position from remaining time and the locked routine. Recovery validates `activeRoutineID` independently of the current choice |
 | Deadline-based recovery | `endTimestamp` or `remainingSeconds` is saved on every change; `reconcileWithCurrentTime()` derives everything from the clock; `wholeSecondsUntil` is bounded |
 | A stale or repeated action changes nothing | Phase guards in every transition except `cancel()`, which is idempotent; the cycle-ID check before reconciling in the `…FromNotification` methods; Restart requires `completed` |
 | The timer never shows more than the phase length | The clock-jump cap in `reconcileWithCurrentTime()`; `clampingPausedTime` at launch |

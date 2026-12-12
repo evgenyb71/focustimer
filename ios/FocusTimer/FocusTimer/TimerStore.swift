@@ -69,6 +69,11 @@ final class TimerStore: ObservableObject {
         /// including cycles saved before version 4. Kept for the whole cycle; idle has none.
         var namedRoutineID: UUID?
 
+        /// Set only for an explicitly started guided Break, independent of selection and alert.
+        var activeRoutineID: UUID?
+        /// Fraction to subtract from the rounded paused seconds for a precise guided resume.
+        var pausedRounding: TimeInterval?
+
         var namedChoice: RoutineChoice { RoutineChoice(routineID: namedRoutineID) }
 
         /// Fields that do not belong to the phase are removed. A running phase without a
@@ -84,14 +89,17 @@ final class TimerStore: ObservableObject {
             case .waitingForAConfirm, .completed:
                 return TimerState(phase: phase, cycleID: cycleID, namedRoutineID: named)
             case .runningA, .runningB:
+                let active = phase == .runningB ? activeRoutineID : nil
                 if paused {
                     guard let remainingSeconds, remainingSeconds > 0 else {
                         return TimerState(phase: phase == .runningA ? .waitingForAConfirm : .completed, cycleID: cycleID, namedRoutineID: named)
                     }
-                    return TimerState(phase: phase, endTimestamp: nil, paused: true, remainingSeconds: remainingSeconds, cycleID: cycleID, namedRoutineID: named)
+                    let rounding = pausedRounding.flatMap { active != nil && (0..<1).contains($0) ? $0 : nil }
+                    return TimerState(phase: phase, paused: true, remainingSeconds: remainingSeconds,
+                                      cycleID: cycleID, namedRoutineID: named, activeRoutineID: active, pausedRounding: rounding)
                 }
                 guard let endTimestamp else { return TimerState() }
-                return TimerState(phase: phase, endTimestamp: endTimestamp, paused: false, remainingSeconds: nil, cycleID: cycleID, namedRoutineID: named)
+                return TimerState(phase: phase, endTimestamp: endTimestamp, cycleID: cycleID, namedRoutineID: named, activeRoutineID: active)
             }
         }
 
@@ -102,6 +110,7 @@ final class TimerStore: ObservableObject {
                   remainingSeconds > duration else { return self }
             var state = self
             state.remainingSeconds = duration
+            state.pausedRounding = nil
             return state
         }
     }
@@ -133,6 +142,8 @@ final class TimerStore: ObservableObject {
     // Every text a user sees or hears comes from Localizable.xcstrings by key (I60); none is written here.
     static var repairNotice: String { String(localized: .timerNoticeRepair) }
     static var schedulingFailureNotice: String { String(localized: .timerNoticeSchedulingFailure) }
+    static var clockChangeNotice: String { String(localized: .timerNoticeClockChange) }
+    static var routineRecoveryNotice: String { String(localized: .timerNoticeRoutineRecovery) }
     static var alertsDeniedHint: String { String(localized: .timerHintAlertsDenied) }
 
     /// Version of the saved `config` and `state` format; `SavedRecords` owns it and the migrations.
@@ -167,6 +178,8 @@ final class TimerStore: ObservableObject {
     /// Counts permission reads, so only the latest one is applied.
     private var alertPermissionGeneration = 0
 
+    static let clockChangeToleranceSeconds: TimeInterval = 0
+    private var clockSample: (wall: Date, continuous: ContinuousClock.Instant)
     private let clock: any Clock
     private var records: SavedRecords
     private let notifications: any NotificationScheduling
@@ -183,6 +196,7 @@ final class TimerStore: ObservableObject {
         ticksAutomatically: Bool = true
     ) {
         self.clock = clock
+        clockSample = (clock.now, .now)
         self.notifications = notifications
         self.secondsPerMinute = (1...60).contains(secondsPerMinute) ? secondsPerMinute : 60
         var records = SavedRecords(store: store)
@@ -218,6 +232,10 @@ final class TimerStore: ObservableObject {
             if configuration != savedConfiguration || state != savedState || configurationUnreadable || stateUnreadable {
                 noticeMessage = Self.repairNotice
             }
+            if state.activeRoutineID != nil && activeRoutine == nil {
+                resetToIdle()
+                noticeMessage = Self.routineRecoveryNotice
+            }
             // An end screen the user already had when the app closed does not come back. Going by the saved
             // phase, before reconciling, lets a phase that expired while closed still show its end screen once.
             if savedState.phase == .waitingForAConfirm || savedState.phase == .completed {
@@ -250,8 +268,16 @@ final class TimerStore: ObservableObject {
     }
 
     /// What the current routine choice gives in a Break of the configured length.
-    var breakOption: BreakOption {
-        BreakOption(configuration.routineChoice, routines: routines, breakSeconds: configuration.normalized.durationBSeconds)
+    var breakOption: BreakOption { option(for: configuration.routineChoice) }
+
+    /// The routine the running guided Break follows, or nil when it can no longer run.
+    private var activeRoutine: Routine? {
+        guard let id = state.activeRoutineID, case .guided(let routine) = option(for: .routine(id)) else { return nil }
+        return routine
+    }
+
+    private func option(for choice: RoutineChoice) -> BreakOption {
+        BreakOption(choice, routines: routines, breakSeconds: configuration.normalized.durationBSeconds)
     }
 
     /// Whether the Focus alert's OK may start Break: the choice it named is still the current choice, and that
@@ -390,9 +416,33 @@ final class TimerStore: ObservableObject {
         startPhase(.runningA, durationSeconds: runLength(of: .runningA), cycleID: UUID(), namedRoutineID: configuration.breakRoutineID)
     }
 
+    var guidedProgress: Routine.Progress? {
+        guard let routine = activeRoutine else { return nil }
+        let remaining: TimeInterval
+        if let paused = state.remainingSeconds {
+            remaining = Double(paused) - (state.pausedRounding ?? 0)
+        } else if let deadline = state.endTimestamp {
+            remaining = deadline.timeIntervalSince(clock.now)
+        } else {
+            return nil
+        }
+        return routine.progress(breakSeconds: configuration.normalized.durationBSeconds, remaining: remaining,
+                                secondsPerMinute: secondsPerMinute)
+    }
+
+    func startGuidedBreak() {
+        guard case .guided(let routine) = breakOption else { return }
+        beginBreak(activeRoutineID: routine.id)
+    }
+
     func startBreak() {
+        beginBreak(activeRoutineID: nil)
+    }
+
+    private func beginBreak(activeRoutineID: UUID?) {
         guard state.phase == .waitingForAConfirm else { return }
-        startPhase(.runningB, durationSeconds: runLength(of: .runningB), cycleID: state.cycleID ?? UUID(), namedRoutineID: state.namedRoutineID)
+        startPhase(.runningB, durationSeconds: runLength(of: .runningB), cycleID: state.cycleID ?? UUID(),
+                   namedRoutineID: state.namedRoutineID, activeRoutineID: activeRoutineID)
         notifications.removeDeliveredCompletion(for: .runningA)
     }
 
@@ -435,7 +485,8 @@ final class TimerStore: ObservableObject {
         if state.paused {
             guard let remaining = state.remainingSeconds, remaining > 0 else { return }
             let now = clock.now
-            let deadline = now.addingTimeInterval(TimeInterval(remaining))
+            let deadline = now.addingTimeInterval(TimeInterval(remaining) - (state.pausedRounding ?? 0))
+            state.pausedRounding = nil
             state.endTimestamp = deadline
             state.remainingSeconds = nil
             state.paused = false
@@ -445,7 +496,15 @@ final class TimerStore: ObservableObject {
             // At or after expiry the phase completes instead of pausing.
             reconcileWithCurrentTime()
             guard canPause, !state.paused, let deadline = state.endTimestamp else { return }
-            let remaining = max(1, wholeSecondsUntil(deadline))
+            let exact = deadline.timeIntervalSince(clock.now)
+            guard exact > 0 else {
+                handlePhaseCompletion()
+                return
+            }
+            let remaining = Int(ceil(exact))
+            if state.activeRoutineID != nil {
+                state.pausedRounding = Double(remaining) - exact
+            }
             state.endTimestamp = nil
             state.remainingSeconds = remaining
             state.paused = true
@@ -472,12 +531,13 @@ final class TimerStore: ObservableObject {
 
     // MARK: Routines
 
-    /// Adds a routine with no steps at the end of the list and saves it. Returns its ID, or nil when routines
-    /// cannot change now or the name is empty or too long.
+    /// Validates the whole draft before adding it to the end of the list and saving it. Returns its ID on success.
     @discardableResult
-    func createRoutine(named name: String) -> UUID? {
+    func createRoutine(named name: String, steps: [RoutineStep] = [], repeats: Bool = false) -> UUID? {
         guard canEditRoutines, let name = Routine.validatedName(name) else { return nil }
-        let routine = Routine(id: UUID(), name: name, steps: [])
+        let validatedSteps = steps.compactMap { Self.savable($0) }
+        guard validatedSteps.count == steps.count else { return nil }
+        let routine = Routine(id: UUID(), name: name, steps: validatedSteps, repeats: repeats && !steps.isEmpty)
         routines.append(.readable(routine))
         persistRoutines()
         return routine.id
@@ -507,6 +567,14 @@ final class TimerStore: ObservableObject {
             persistConfiguration()
         }
         persistRoutines()
+    }
+
+    func setRepeats(_ repeats: Bool, forRoutine id: UUID) {
+        changeRoutine(id: id) { routine in
+            guard !routine.steps.isEmpty else { return false }
+            routine.repeats = repeats
+            return true
+        }
     }
 
     // MARK: Steps (I56)
@@ -556,11 +624,12 @@ final class TimerStore: ObservableObject {
         }
     }
 
-    /// Removes steps, without asking (I56), and saves the rest. A routine may be left with no steps.
+    /// Removes steps, without asking (I56), and saves the rest. A routine may be left with no steps, which turns Repeat off.
     func deleteSteps(at offsets: IndexSet, inRoutine id: UUID) {
         changeRoutine(id: id) { routine in
             guard !offsets.isEmpty, offsets.allSatisfy(routine.steps.indices.contains) else { return false }
             routine.steps.remove(atOffsets: offsets)
+            if routine.steps.isEmpty { routine.repeats = false }
             return true
         }
     }
@@ -596,6 +665,31 @@ final class TimerStore: ObservableObject {
         notifications.removeAllDeliveredCompletions()
         persistState()
         updateDisplayedTime()
+    }
+
+    /// Register at launch, including launches for background notification actions.
+    func observeClockChanges(in center: NotificationCenter) -> NSObjectProtocol {
+        center.addObserver(forName: .NSSystemClockDidChange, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.systemClockDidChange() }
+        }
+    }
+
+    /// The notification carries no delta. Continuous time includes sleep but ignores wall-clock edits.
+    func systemClockDidChange() {
+        let now = clock.now
+        let instant = ContinuousClock.now
+        let elapsed = clockSample.continuous.duration(to: instant).components
+        let adjustment = now.timeIntervalSince(clockSample.wall)
+            - Double(elapsed.seconds) - Double(elapsed.attoseconds) / 1e18
+        clockSample = (now, instant)
+        guard state.phase != .idle, Self.cancelsForClockChange(adjustment) else { return }
+        resetToIdle()
+        noticeMessage = Self.clockChangeNotice
+    }
+
+    static func cancelsForClockChange(_ adjustment: TimeInterval,
+                                      tolerance: TimeInterval = clockChangeToleranceSeconds) -> Bool {
+        tolerance <= 0 || abs(adjustment) > tolerance
     }
 
     /// Runs when the app becomes active: catches up with the current time, then removes delivered
@@ -652,12 +746,12 @@ final class TimerStore: ObservableObject {
         configuration.runLength(of: phase, secondsPerMinute: secondsPerMinute) ?? 0
     }
 
-    private func startPhase(_ phase: Phase, durationSeconds: Int, cycleID: UUID, namedRoutineID: UUID?) {
+    private func startPhase(_ phase: Phase, durationSeconds: Int, cycleID: UUID, namedRoutineID: UUID?, activeRoutineID: UUID? = nil) {
         let now = clock.now
         let deadline = now.addingTimeInterval(TimeInterval(durationSeconds))
         state = TimerState(
             phase: phase, endTimestamp: deadline, paused: false, remainingSeconds: nil,
-            cycleID: cycleID, namedRoutineID: namedRoutineID
+            cycleID: cycleID, namedRoutineID: namedRoutineID, activeRoutineID: activeRoutineID
         )
         noticeMessage = nil
         persistState()

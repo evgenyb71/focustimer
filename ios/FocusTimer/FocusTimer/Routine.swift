@@ -8,6 +8,7 @@ nonisolated struct Routine: Codable, Equatable, Identifiable {
     var id: UUID
     var name: String
     var steps: [RoutineStep]
+    var repeats = false
 
     /// A name as it will be saved: trimmed, or nil when empty or longer than `nameLimit`.
     static func validatedName(_ text: String) -> String? {
@@ -136,5 +137,15 @@ nonisolated enum BreakOption: Equatable {
     /// True when the choice can start as chosen: Plain Break, or a routine that can run.
     var canStartAsChosen: Bool {
         if case .unavailable = self { false } else { true }
+    }
+}
+
+extension Routine {
+    nonisolated init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        id = try fields.decode(UUID.self, forKey: .id)
+        name = try fields.decode(String.self, forKey: .name)
+        steps = try fields.decode([RoutineStep].self, forKey: .steps)
+        repeats = try fields.decodeIfPresent(Bool.self, forKey: .repeats) ?? false
     }
 }

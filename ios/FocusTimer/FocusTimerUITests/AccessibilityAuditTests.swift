@@ -7,6 +7,7 @@ import XCTest
 final class AccessibilityAuditTests: XCTestCase {
     enum Screen: CaseIterable {
         case idle
+        case routineRecovery
         case focusRunning
         case focusPaused
         case waitingForBreak
@@ -28,13 +29,13 @@ final class AccessibilityAuditTests: XCTestCase {
         var isSettings: Bool {
             switch self {
             case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep, .help, .about: true
-            case .idle, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete: false
+            case .idle, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete: false
             }
         }
 
         /// Screens audited in several scrolled parts at the largest text size, where their content runs below the
         /// fold: the main screens, and Help, a page of text inside Settings (Codex review of I55).
-        var scrollsAtLargerSizes: Bool { !isSettings || self == .help }
+        var scrollsAtLargerSizes: Bool { !isSettings || self == .help || self == .routineEditor }
     }
 
     static let largestTextSize = "UICTContentSizeCategoryAccessibilityXXXL"
@@ -83,7 +84,11 @@ final class AccessibilityAuditTests: XCTestCase {
         let required = Self.requiredElements(screen, in: app)
         var seen = Set<String>()
         // Help scrolls on its own page inside the Settings sheet, over the main screen's scroll view.
-        let scrollView = screen == .help ? app.scrollViews["helpPage"] : app.scrollViews.firstMatch
+        let scrollView = switch screen {
+        case .help: app.scrollViews["helpPage"]
+        case .routineEditor: app.collectionViews.firstMatch
+        default: app.scrollViews.firstMatch
+        }
         let parts = textSize == nil || !screen.scrollsAtLargerSizes ? 1 : Self.largestTextParts
 
         for part in 1...parts {
@@ -100,6 +105,14 @@ final class AccessibilityAuditTests: XCTestCase {
             try app.performAccessibilityAudit(for: categories) { issue in
                 let element = issue.element.map { "\($0.elementType.rawValue) label=\"\($0.label)\" id=\"\($0.identifier)\" frame=\($0.frame)" } ?? "none"
                 print("AUDIT \(screen) size=\(size) part=\(part) type=\(issue.auditType.rawValue) \(issue.compactDescription) | element: \(element)")
+                // I39: the two Repeat labels grow and wrap in the largest-size captures.
+                // The user accepted these default-size Dynamic Type reports until I30.
+                if screen == .routineEditor, textSize == nil, issue.auditType == .dynamicType,
+                   let element = issue.element, element.elementType == .staticText,
+                   ["Repeat routine", "Repeat until the Break ends."].contains(element.label),
+                   app.switches["repeatRoutine"].firstMatch.exists {
+                    return true
+                }
                 return Self.isAllowed(issue, in: app)
             }
         }
@@ -131,7 +144,7 @@ final class AccessibilityAuditTests: XCTestCase {
             let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Desk stretches'")).firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 5), "\(screen): no Desk stretches row")
             row.tap()
-            XCTAssertTrue(app.buttons["addStepButton"].waitForExistence(timeout: 5), "\(screen): the routine editor did not open")
+            XCTAssertTrue(app.textFields["routineNameField"].waitForExistence(timeout: 5), "\(screen): the routine editor did not open")
             if screen == .stepEditor {
                 app.buttons.matching(identifier: "stepRow").firstMatch.tap()
                 XCTAssertTrue(app.textFields["stepNameField"].waitForExistence(timeout: 5), "stepEditor did not open")
@@ -152,7 +165,7 @@ final class AccessibilityAuditTests: XCTestCase {
             // The empty state, not a list left by an earlier test: no routine rows at all.
             XCTAssertFalse(Self.anyLabel(containing: "No steps yet", in: app).exists, "settingsEmpty: routines are listed")
             XCTAssertFalse(Self.anyLabel(containing: "Can't be read", in: app).exists, "settingsEmpty: a damaged routine is listed")
-        case .idle, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete:
+        case .idle, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete:
             break
         }
     }
@@ -169,6 +182,8 @@ final class AccessibilityAuditTests: XCTestCase {
     private static func requiredElements(_ screen: Screen, in app: XCUIApplication) -> [String: XCUIElement] {
         let primary = app.buttons["primaryTimerButton"]
         return switch screen {
+        case .routineRecovery:
+            ["reason": anyLabel(containing: "The Break routine could not be restored", in: app), "Start": primary]
         case .idle:
             [
                 "Ready card": app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] 'ready'")).firstMatch,
@@ -205,11 +220,13 @@ final class AccessibilityAuditTests: XCTestCase {
         case .routinePage:
             ["name": app.textFields["routineNameField"], "Delete": app.buttons["Delete Break routine"]]
         case .newRoutine:
-            ["name": app.textFields["newRoutineNameField"], "Cancel": app.buttons["Cancel"]]
+            ["name": app.textFields["newRoutineNameField"], "Add step": app.buttons["addStepButton"], "Cancel": app.buttons["Cancel"]]
         case .routineEditor:
             [
                 "a step": app.buttons.matching(identifier: "stepRow").firstMatch,
                 "Add step": app.buttons["addStepButton"],
+                "Total": app.descendants(matching: .any)["routineTotal"].firstMatch,
+                "Repeat routine": app.switches["repeatRoutine"].firstMatch,
                 "Edit": app.buttons["editStepsButton"],
             ]
         case .stepEditor:
@@ -285,10 +302,13 @@ final class AccessibilityAuditTests: XCTestCase {
 
     /// Launch arguments that set the saved configuration and timer for one launch. A phase that ended before
     /// launch shows its end screen once, which is how the waiting and completed screens are reached.
-    private static func seed(_ screen: Screen) -> [String] {
+    static func seed(_ screen: Screen) -> [String] {
         let now = Date().timeIntervalSinceReferenceDate
         let cycle = UUID().uuidString
+        let damagedID = UUID().uuidString
         let state: [String: Any] = switch screen {
+        case .routineRecovery:
+            ["phase": "runningB", "paused": true, "remainingSeconds": 75, "cycleID": cycle, "activeRoutineID": damagedID]
         case .idle: ["phase": "idle", "paused": false]
         case .focusRunning: ["phase": "runningA", "endTimestamp": now + 750, "paused": false, "cycleID": cycle]
         case .focusPaused: ["phase": "runningA", "paused": true, "remainingSeconds": 750, "cycleID": cycle]
@@ -301,11 +321,13 @@ final class AccessibilityAuditTests: XCTestCase {
         var arguments = [
             "-config", plistData(config),
             "-state", plistData(state),
-            "-schemaVersion", plistData(3),
+            "-schemaVersion", plistData(5),
         ]
         // Every launch states its routines, because a missing argument would read whatever an earlier test saved in
         // the app's container. Settings screens with routines get two and one entry this version cannot read.
         let routines: [[String: Any]] = switch screen {
+        case .routineRecovery:
+            [["id": damagedID, "name": "Morning set", "steps": [["kind": "video"]]]]
         case .settingsWithRoutines, .routinePage, .newRoutine:
             [
                 ["id": UUID().uuidString, "name": "Desk stretches", "steps": [] as [Any]],

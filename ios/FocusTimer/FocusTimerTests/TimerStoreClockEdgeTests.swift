@@ -289,4 +289,59 @@ struct TimerStoreClockEdgeTests {
         #expect(timer.state.phase == .runningB)
         #expect(notifications.scheduledCycleIDs.count == 2)
     }
+
+    @Test(arguments: ClockJumpPhase.allCases, [false, true])
+    func clockEventAroundExpiryCancelsInEitherOrder(_ phase: ClockJumpPhase, _ activateFirst: Bool) {
+        let timer = makeRunning(phase)
+        let cycle = timer.state.cycleID
+        let configuration = timer.configuration
+        clock.advance(by: Double(duration(phase)))
+        if activateFirst { timer.activate() }
+        timer.systemClockDidChange()
+        #expect(notifications.calls.suffix(2) == [.cancelAll, .removeAllDelivered])
+        timer.activate()
+        timer.startBreakFromNotification(cycleID: cycle)
+        timer.restartFromNotification(cycleID: cycle)
+        timer.doneFromNotification(cycleID: cycle)
+        notifications.failureHandlers.last?()
+        #expect(timer.state == TimerStore.TimerState())
+        #expect(savedState() == timer.state)
+        #expect(timer.configuration == configuration)
+        #expect(timer.statusMessage == String(localized: .timerNoticeClockChange))
+        #expect(notifications.pendingPhases.isEmpty)
+    }
+
+    @Test(arguments: ClockJumpPhase.allCases)
+    func clockEventCancelsPausedTimers(_ phase: ClockJumpPhase) {
+        let timer = makeRunning(phase)
+        timer.pauseOrResume()
+        timer.systemClockDidChange()
+        #expect(timer.state == TimerStore.TimerState())
+        #expect(timer.displayedSeconds == nil)
+    }
+
+    @Test func onlyClockAdjustmentsCancel() {
+        let center = NotificationCenter()
+        let timer = makeRunning(.focus)
+        let observer = timer.observeClockChanges(in: center)
+        defer { center.removeObserver(observer) }
+        center.post(name: .NSCalendarDayChanged, object: nil)
+        center.post(name: .NSSystemTimeZoneDidChange, object: nil)
+        #expect(timer.state.phase == .runningA)
+        center.post(name: .NSSystemClockDidChange, object: nil)
+        #expect(timer.state.phase == .idle)
+    }
+
+    @Test func idleIgnoresClockEventsAndToleranceIsInclusive() {
+        let timer = makeTimer()
+        let calls = notifications.calls
+        timer.systemClockDidChange()
+        #expect(notifications.calls == calls)
+        #expect(timer.noticeMessage == nil)
+        #expect(TimerStore.cancelsForClockChange(0))
+        #expect(TimerStore.cancelsForClockChange(-0.0001))
+        #expect(!TimerStore.cancelsForClockChange(1, tolerance: 1))
+        #expect(!TimerStore.cancelsForClockChange(-1, tolerance: 1))
+        #expect(TimerStore.cancelsForClockChange(-1.01, tolerance: 1))
+    }
 }

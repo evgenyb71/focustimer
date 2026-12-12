@@ -77,6 +77,44 @@ struct TimerStoreRoutineEditingTests {
         #expect(savedRoutines() == timer.routines)
     }
 
+    @Test func createSavesTheWholeDraftTogether() throws {
+        let timer = makeTimer()
+        let step = RoutineStep(name: " Stretch ", durationSeconds: 30, repeatCount: 1, waitSeconds: 0)
+
+        let mark = store.writtenKeys.count
+        let id = try #require(timer.createRoutine(named: " Desk stretches ", steps: [step], repeats: true))
+
+        let savedStep = RoutineStep(name: "Stretch", durationSeconds: 30, repeatCount: 1, waitSeconds: 0)
+        #expect(savedRoutines() == [.readable(Routine(id: id, name: "Desk stretches", steps: [savedStep], repeats: true))])
+        #expect(store.writtenKeys.dropFirst(mark).filter { $0 == "routines" }.count == 1)
+    }
+
+    @Test func deletingTheLastStepTurnsRepeatOff() throws {
+        let timer = makeTimer()
+        let step = RoutineStep(name: "", durationSeconds: 30, repeatCount: 1, waitSeconds: 0)
+        let id = try #require(timer.createRoutine(named: "Desk stretches", steps: [step, step], repeats: true))
+
+        timer.deleteSteps(at: IndexSet(integer: 0), inRoutine: id)
+        #expect(savedRoutines() == [.readable(Routine(id: id, name: "Desk stretches", steps: [step], repeats: true))])
+
+        timer.deleteSteps(at: IndexSet(integer: 0), inRoutine: id)
+        #expect(savedRoutines() == [.readable(Routine(id: id, name: "Desk stretches", steps: []))])
+
+        #expect(timer.addStep(step, toRoutine: id))
+        #expect(timer.routines == [.readable(Routine(id: id, name: "Desk stretches", steps: [step]))])
+    }
+
+    @Test func oneInvalidStepRefusesTheWholeDraft() {
+        let timer = makeTimer()
+        let valid = RoutineStep(name: "", durationSeconds: 30, repeatCount: 1, waitSeconds: 0)
+        let invalid = RoutineStep(name: "", durationSeconds: 0, repeatCount: 1, waitSeconds: 0)
+        let mark = store.writtenKeys.count
+
+        #expect(timer.createRoutine(named: "Desk stretches", steps: [valid, invalid], repeats: true) == nil)
+        #expect(timer.routines.isEmpty)
+        #expect(!store.writtenKeys.dropFirst(mark).contains("routines"))
+    }
+
     @Test func routinesSurviveRelaunchInOrder() {
         let timer = makeTimer()
         timer.createRoutine(named: "Desk stretches")

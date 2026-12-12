@@ -30,7 +30,7 @@ struct SavedRecords {
     }
 
     /// Version of the saved records' format. Records saved before versioning are version 0.
-    nonisolated static let currentSchemaVersion = 4
+    nonisolated static let currentSchemaVersion = 5
 
     static let configurationKey = "config"
     static let stateKey = "state"
@@ -58,6 +58,9 @@ struct SavedRecords {
         // 3 → 4: adds the `routines` record and the optional routine IDs in `config` and `state`; a missing ID
         // is Plain Break and a missing record means no routines, so no record changes. The new version keeps
         // older builds from saving over a routine choice they would drop.
+        { _ in },
+        // 4 → 5: missing repeats means off. Existing Breaks have no active routine.
+        // Decode defaults in place so even damaged entries retain their original bytes.
         { _ in },
     ]
 
