@@ -1,6 +1,6 @@
 # Built app screens
 
-Screenshots of the app as it is today, for comparing with the [mockups](README.md#screen-catalogue). The creation form, editor, reorder and routine recovery captures are from [I39](../phases/I39-guided-break-execution.md), 2026-12-12. The remaining screens show the app after [I60](../phases/I60-translation-ready.md), captured 2026-12-07 and, for Settings, the editors, Help, and About, 2026-12-09 (I60 recaptured Settings and the editors for its new step-time wording) on the iPhone 17 Pro simulator, iOS 26.5, with Focus 25 min and Break 5 min. Status: **Built**.
+Screenshots of the app as it is today, for comparing with the [mockups](README.md#screen-catalogue). The creation form, editor, reorder, routine recovery and Help captures are from [I39](../phases/I39-guided-break-execution.md), 2026-12-12. The remaining screens show the app after [I60](../phases/I60-translation-ready.md), captured 2026-12-07 and, for Settings, the editors, Help, and About, 2026-12-09 (I60 recaptured Settings and the editors for its new step-time wording) on the iPhone 17 Pro simulator, iOS 26.5, with Focus 25 min and Break 5 min. Status: **Built**.
 
 Each screen was reached by seeding saved data through launch arguments, as the accessibility audit does; the times on running screens are whatever had elapsed at capture. The original captures use 9:41. The I39 captures show simulator time. A screenshot shows only the top of the screen, so at the largest text size the status card and buttons are below the fold.
 

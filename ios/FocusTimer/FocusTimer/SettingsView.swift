@@ -367,7 +367,7 @@ private struct RoutineSummarySection: View {
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        ForEach(routine.steps.isEmpty ? [] : [routine.id], id: \.self) { _ in
+        if !routine.steps.isEmpty {
             Section {
                 HStack {
                     Text(.routineTotal)
@@ -457,8 +457,7 @@ private struct NewRoutineView: View {
                 RoutineStepsSection(steps: draft.steps) { sheet in
                     stepSheet = sheet
                 } delete: { offsets in
-                    draft.steps.remove(atOffsets: offsets)
-                    if draft.steps.isEmpty { draft.repeats = false }
+                    removeSteps(at: offsets)
                 }
                 RoutineSummarySection(routine: draft, repeats: $draft.repeats)
             }
@@ -510,13 +509,18 @@ private struct NewRoutineView: View {
                         draft.steps[index] = step
                         draft.steps.insert(step, at: index + 1)
                     } delete: {
-                        draft.steps.remove(at: index)
-                        if draft.steps.isEmpty { draft.repeats = false }
+                        removeSteps(at: IndexSet(integer: index))
                     }
                 }
             }
         }
         .tint(Palette.focus.color)
+    }
+
+    /// Like `TimerStore.deleteSteps`: a draft left with no steps turns Repeat off.
+    private func removeSteps(at offsets: IndexSet) {
+        draft.steps.remove(atOffsets: offsets)
+        if draft.steps.isEmpty { draft.repeats = false }
     }
 }
 

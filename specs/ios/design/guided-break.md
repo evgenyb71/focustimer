@@ -798,7 +798,7 @@ Edit on screen 4 shows a delete control and a reorder handle on each step, and D
 
 **ID** `guided-break/28-help` · **Status** Built in [I55](../phases/I55-help-about.md) · **Decided in** [I55](../phases/I55-help-about.md) · **Builds it** I55 · **Superseded by** none
 
-Help, opened from Settings: one scrolling page of short headed sections about what the app does today, namely the Focus → Break cycle, alerts, and designing Break routines. It does not describe choosing or following a routine, which arrives with I40. The final wording, checked against Apple's guidance, is I58.
+Help, opened from Settings: one scrolling page of short headed sections about what the app does today, namely the Focus → Break cycle, alerts, and designing Break routines, including Repeat routine ([I39](../phases/I39-guided-break-execution.md)). It does not describe choosing or following a routine, which arrives with I40. The final wording, checked against Apple's guidance, is I58.
 
 <details><summary>Text wireframe</summary>
 

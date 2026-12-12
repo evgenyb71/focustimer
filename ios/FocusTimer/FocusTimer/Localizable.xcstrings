@@ -152,7 +152,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Here in Settings you can design Break routines: named lists of short timed steps, such as stretches. A step can repeat, with a wait after each repetition."
+            "value": "Here in Settings you can design Break routines: named lists of short timed steps, such as stretches. A step can repeat, with a wait after each repetition. Turn on Repeat routine to run the whole routine again until the Break ends."
           }
         }
       }

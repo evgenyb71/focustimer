@@ -270,6 +270,7 @@ final class SettingsFlowTests: XCTestCase {
             app.buttons["helpRow"].tap()
             XCTAssertTrue(app.staticTexts["Focus and Break"].waitForExistence(timeout: 5), "Help did not open")
             XCTAssertTrue(app.staticTexts["Break routines"].exists)
+            XCTAssertTrue(Self.label(containing: "Turn on Repeat routine", in: app).exists, "Help does not explain Repeat routine")
             app.navigationBars.buttons.element(boundBy: 0).tap()
             XCTAssertTrue(app.buttons["aboutRow"].waitForExistence(timeout: 5), "Back did not return to Settings")
 

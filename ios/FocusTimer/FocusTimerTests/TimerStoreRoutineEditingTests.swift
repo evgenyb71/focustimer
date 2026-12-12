@@ -89,6 +89,21 @@ struct TimerStoreRoutineEditingTests {
         #expect(store.writtenKeys.dropFirst(mark).filter { $0 == "routines" }.count == 1)
     }
 
+    @Test func deletingTheLastStepTurnsRepeatOff() throws {
+        let timer = makeTimer()
+        let step = RoutineStep(name: "", durationSeconds: 30, repeatCount: 1, waitSeconds: 0)
+        let id = try #require(timer.createRoutine(named: "Desk stretches", steps: [step, step], repeats: true))
+
+        timer.deleteSteps(at: IndexSet(integer: 0), inRoutine: id)
+        #expect(savedRoutines() == [.readable(Routine(id: id, name: "Desk stretches", steps: [step], repeats: true))])
+
+        timer.deleteSteps(at: IndexSet(integer: 0), inRoutine: id)
+        #expect(savedRoutines() == [.readable(Routine(id: id, name: "Desk stretches", steps: []))])
+
+        #expect(timer.addStep(step, toRoutine: id))
+        #expect(timer.routines == [.readable(Routine(id: id, name: "Desk stretches", steps: [step]))])
+    }
+
     @Test func oneInvalidStepRefusesTheWholeDraft() {
         let timer = makeTimer()
         let valid = RoutineStep(name: "", durationSeconds: 30, repeatCount: 1, waitSeconds: 0)

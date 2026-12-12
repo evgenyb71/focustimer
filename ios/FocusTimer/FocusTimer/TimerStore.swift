@@ -142,6 +142,8 @@ final class TimerStore: ObservableObject {
     // Every text a user sees or hears comes from Localizable.xcstrings by key (I60); none is written here.
     static var repairNotice: String { String(localized: .timerNoticeRepair) }
     static var schedulingFailureNotice: String { String(localized: .timerNoticeSchedulingFailure) }
+    static var clockChangeNotice: String { String(localized: .timerNoticeClockChange) }
+    static var routineRecoveryNotice: String { String(localized: .timerNoticeRoutineRecovery) }
     static var alertsDeniedHint: String { String(localized: .timerHintAlertsDenied) }
 
     /// Version of the saved `config` and `state` format; `SavedRecords` owns it and the migrations.
@@ -232,7 +234,7 @@ final class TimerStore: ObservableObject {
             }
             if state.activeRoutineID != nil && activeRoutine == nil {
                 resetToIdle()
-                noticeMessage = String(localized: .timerNoticeRoutineRecovery)
+                noticeMessage = Self.routineRecoveryNotice
             }
             // An end screen the user already had when the app closed does not come back. Going by the saved
             // phase, before reconciling, lets a phase that expired while closed still show its end screen once.
@@ -266,15 +268,16 @@ final class TimerStore: ObservableObject {
     }
 
     /// What the current routine choice gives in a Break of the configured length.
-    var breakOption: BreakOption {
-        BreakOption(configuration.routineChoice, routines: routines, breakSeconds: configuration.normalized.durationBSeconds)
+    var breakOption: BreakOption { option(for: configuration.routineChoice) }
+
+    /// The routine the running guided Break follows, or nil when it can no longer run.
+    private var activeRoutine: Routine? {
+        guard let id = state.activeRoutineID, case .guided(let routine) = option(for: .routine(id)) else { return nil }
+        return routine
     }
 
-    private var activeRoutine: Routine? {
-        guard let id = state.activeRoutineID,
-              case .guided(let routine) = BreakOption(.routine(id), routines: routines,
-                                                       breakSeconds: configuration.durationBSeconds) else { return nil }
-        return routine
+    private func option(for choice: RoutineChoice) -> BreakOption {
+        BreakOption(choice, routines: routines, breakSeconds: configuration.normalized.durationBSeconds)
     }
 
     /// Whether the Focus alert's OK may start Break: the choice it named is still the current choice, and that
@@ -423,7 +426,7 @@ final class TimerStore: ObservableObject {
         } else {
             return nil
         }
-        return routine.progress(breakSeconds: configuration.durationBSeconds, remaining: remaining,
+        return routine.progress(breakSeconds: configuration.normalized.durationBSeconds, remaining: remaining,
                                 secondsPerMinute: secondsPerMinute)
     }
 
@@ -621,11 +624,12 @@ final class TimerStore: ObservableObject {
         }
     }
 
-    /// Removes steps, without asking (I56), and saves the rest. A routine may be left with no steps.
+    /// Removes steps, without asking (I56), and saves the rest. A routine may be left with no steps, which turns Repeat off.
     func deleteSteps(at offsets: IndexSet, inRoutine id: UUID) {
         changeRoutine(id: id) { routine in
             guard !offsets.isEmpty, offsets.allSatisfy(routine.steps.indices.contains) else { return false }
             routine.steps.remove(atOffsets: offsets)
+            if routine.steps.isEmpty { routine.repeats = false }
             return true
         }
     }
@@ -680,7 +684,7 @@ final class TimerStore: ObservableObject {
         clockSample = (now, instant)
         guard state.phase != .idle, Self.cancelsForClockChange(adjustment) else { return }
         resetToIdle()
-        noticeMessage = String(localized: .timerNoticeClockChange)
+        noticeMessage = Self.clockChangeNotice
     }
 
     static func cancelsForClockChange(_ adjustment: TimeInterval,

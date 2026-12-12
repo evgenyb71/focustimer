@@ -104,3 +104,16 @@ During manual verification the user requested Add step on the first visit to New
 - Agent-run on iPhone 17, iOS 26.5. `scripts/test.sh 'iPhone 17' 26.5` ran 389 tests with 389 passed. `scripts/test.sh --ui 'iPhone 17' 26.5` ran 8 tests with 7 passed and the existing expected 60-minute wheel failure. The new flow verifies Add step before naming, Total after the first step, draft cancellation, and the saved step and Repeat setting after relaunch.
 - Focused audits for the empty creation form passed at default and largest text sizes in a temporary project copy on iPhone 17 Pro, iOS 26.5. The existing rules accept the findings for the system toolbar controls and disabled Save. The accessibility layout was checked again after moving the wrapping title below the toolbar. The full `--allui` suite was not run.
 - [Updated creation form captures](../design/built-app.md#new-break-routine-i39) show Add step on entry in both appearances and at the largest text size. A capture run added a 62-character step and scrolled to Total and Repeat.
+
+### PR review fixes
+
+Claude Code reviewed the draft PR on 2026-12-12 and found no blocking correctness issues. The user asked for all four findings to be fixed:
+
+- [x] Deleting a saved routine's last step now turns Repeat off, matching the new-routine form, so the switch never returns already on. The form's two delete paths share one helper. New unit test: `deletingTheLastStepTurnsRepeatOff`.
+- [x] The active routine and the current choice share one Break option lookup, both using the normalized Break length.
+- [x] The Total and Repeat section is shown with a plain `if` instead of a one-element `ForEach`.
+- [x] The clock-change and routine recovery notices are named like the other notices (`TimerStore.clockChangeNotice`, `TimerStore.routineRecoveryNotice`).
+
+Agent-run after the fixes on iPhone 17, iOS 26.5: `scripts/test.sh 'iPhone 17' 26.5` ran 390 tests with 390 passed. `scripts/test.sh --ui 'iPhone 17' 26.5` ran 8 tests with 7 passed and the existing expected 60-minute wheel failure. The screens look the same, so the screenshots were not recaptured. The focused accessibility audits were not rerun; the `if` change could affect the two allowed Dynamic Type reports, which the full `--allui` run will show.
+
+On 2026-12-12 the user also asked to explain Repeat routine in Help (screen 28). The Break routines section now ends with “Turn on Repeat routine to run the whole routine again until the Break ends.”, in the existing `help.routines.body` entry. `testHelpAndAboutOpenFromSettings` checks the new sentence. The [Help capture](../design/built-app.md#settings-the-routine-editor-help-and-about-i38-i56-i55) was retaken on iPhone 17 Pro, iOS 26.5, with a temporary UI test in a project copy. Agent-run afterwards on iPhone 17, iOS 26.5: `scripts/test.sh` ran 390 tests with 390 passed, and `scripts/test.sh --ui` ran 8 with 7 passed and the existing expected 60-minute wheel failure.
