@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings, authoring only: the routine list (screens 17 and 18), a page to name a new routine (19), and the routine
+/// Settings, authoring only: the routine list (screens 17 and 18), a form to draft a new routine (19), and the routine
 /// editor (4, 21, 23, 27, from I56), whose steps open in `StepEditorView`. A damaged routine can only be removed (22).
 /// Help and About (28, 29, from I55) follow the routines. Choosing a routine arrives with I40. Every change goes through `TimerStore`, which refuses
 /// it outside idle and completed.
@@ -191,44 +191,18 @@ private struct RoutinePage: View {
                 SectionHeader(.routineName)
             }
             .listRowBackground(Palette.card.color)
-            Section {
-                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                    stepRow(step, at: index)
-                }
-                .onMove { offsets, destination in
-                    timer.moveSteps(inRoutine: id, from: offsets, to: destination)
-                }
-                .onDelete { offsets in
-                    timer.deleteSteps(at: offsets, inRoutine: id)
-                }
-                if !editMode.isEditing {
-                    Button {
-                        stepSheet = .new
-                    } label: {
-                        Text(.routineAddStepRow)
-                            .fontWeight(.semibold)
-                    }
-                    .foregroundStyle(Palette.focus.color)
-                    .accessibilityLabel(Text(.routineAddStep))
-                    .accessibilityIdentifier("addStepButton")
-                }
-            } header: {
-                SectionHeader(.routineSteps)
+            RoutineStepsSection(steps: steps, isEditing: editMode.isEditing) { sheet in
+                stepSheet = sheet
+            } move: { offsets, destination in
+                timer.moveSteps(inRoutine: id, from: offsets, to: destination)
+            } delete: { offsets in
+                timer.deleteSteps(at: offsets, inRoutine: id)
             }
-            .listRowBackground(Palette.card.color)
-            if !steps.isEmpty {
-                Section {
-                    HStack {
-                        Text(.routineTotal)
-                        Spacer()
-                        Text(routine?.totalSeconds.map(RoutineStep.shortDuration) ?? String(localized: .routineNoValue))
-                    }
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Palette.primaryText.color)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("routineTotal")
-                }
-                .listRowBackground(Palette.card.color)
+            if let routine {
+                RoutineSummarySection(routine: routine, repeats: Binding(
+                    get: { self.routine?.repeats ?? false },
+                    set: { timer.setRepeats($0, forRoutine: id) }
+                ))
             }
             Section {
                 Button(role: .destructive) {
@@ -278,9 +252,21 @@ private struct RoutinePage: View {
         .sheet(item: $stepSheet) { sheet in
             switch sheet {
             case .new:
-                StepEditorView(routineID: id, index: nil, original: nil)
+                StepEditorView { step in
+                    timer.addStep(step, toRoutine: id)
+                }
             case .edit(let index):
-                StepEditorView(routineID: id, index: index, original: steps.indices.contains(index) ? steps[index] : nil)
+                if steps.indices.contains(index) {
+                    StepEditorView(original: steps[index]) { step in
+                        timer.updateStep(at: index, inRoutine: id, to: step)
+                    } duplicate: { step in
+                        if timer.updateStep(at: index, inRoutine: id, to: step) {
+                            timer.duplicateStep(at: index, inRoutine: id)
+                        }
+                    } delete: {
+                        timer.deleteSteps(at: IndexSet(integer: index), inRoutine: id)
+                    }
+                }
             }
         }
         .confirmationDialog(
@@ -300,26 +286,65 @@ private struct RoutinePage: View {
             Text(.routineDeleteMessage)
         }
     }
+}
+
+private struct RoutineStepsSection: View {
+    let steps: [RoutineStep]
+    var isEditing = false
+    let open: (StepSheet) -> Void
+    var move: ((IndexSet, Int) -> Void)?
+    let delete: (IndexSet) -> Void
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        Section {
+            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                stepRow(step, at: index)
+            }
+            .onMove(perform: move)
+            .onDelete(perform: delete)
+            if !isEditing {
+                Button {
+                    open(.new)
+                } label: {
+                    Text(.routineAddStepRow)
+                        .fontWeight(.semibold)
+                }
+                .foregroundStyle(Palette.focus.color)
+                .accessibilityLabel(Text(.routineAddStep))
+                .accessibilityIdentifier("addStepButton")
+            }
+        } header: {
+            SectionHeader(.routineSteps)
+        }
+        .listRowBackground(Palette.card.color)
+    }
 
     /// A step's name, then its timing when it has a name, and its length. A step saved out of range shows why it
     /// can't run instead of a length.
     private func stepRow(_ step: RoutineStep, at index: Int) -> some View {
         Button {
-            stepSheet = .edit(index)
+            open(.edit(index))
         } label: {
-            HStack(alignment: .firstTextBaseline) {
+            let layout = textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+            layout {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(step.title)
                         .fontWeight(.semibold)
                         .foregroundStyle(Palette.primaryText.color)
                         .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                     if step.title != step.timeSummary {
                         Text(step.timeSummary)
                             .font(.footnote)
                             .foregroundStyle(Palette.secondaryText.color)
                     }
                 }
-                Spacer(minLength: 12)
+                if !textSize.isAccessibilitySize {
+                    Spacer(minLength: 12)
+                }
                 if let length = step.lengthSeconds {
                     Text(RoutineStep.shortDuration(length))
                         .font(.subheadline)
@@ -333,6 +358,54 @@ private struct RoutinePage: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("stepRow")
+    }
+}
+
+private struct RoutineSummarySection: View {
+    let routine: Routine
+    @Binding var repeats: Bool
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        ForEach(routine.steps.isEmpty ? [] : [routine.id], id: \.self) { _ in
+            Section {
+                HStack {
+                    Text(.routineTotal)
+                    Spacer()
+                    Text(routine.totalSeconds.map(RoutineStep.shortDuration) ?? String(localized: .routineNoValue))
+                }
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.primaryText.color)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("routineTotal")
+                Group {
+                    if textSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: 8) {
+                            repeatLabel.accessibilityHidden(true)
+                            Toggle(isOn: $repeats) { Text(.routineRepeatLabel) }
+                                .labelsHidden()
+                                .accessibilityHint(Text(.routineRepeatHint))
+                        }
+                    } else {
+                        Toggle(isOn: $repeats) { repeatLabel }
+                    }
+                }
+                .tint(Palette.focus.color)
+                .accessibilityIdentifier("repeatRoutine")
+            }
+            .listRowBackground(Palette.card.color)
+        }
+    }
+
+    private var repeatLabel: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(.routineRepeatLabel)
+                .foregroundStyle(Palette.primaryText.color)
+            Text(.routineRepeatHint)
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondaryText.color)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -355,37 +428,55 @@ private enum StepSheet: Identifiable {
     }
 }
 
-/// Naming a new routine (screen 19). Save stays unavailable until the name has text other than spaces.
+/// A new routine stays in this draft until Save (screen 19).
 private struct NewRoutineView: View {
     @EnvironmentObject private var timer: TimerStore
     @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-    @FocusState private var nameFocused: Bool
+    @Environment(\.dynamicTypeSize) private var textSize
+    @State private var draft = Routine(id: UUID(), name: "", steps: [])
+    @State private var stepSheet: StepSheet?
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    TextField(text: $name, prompt: Text(.routineNamePlaceholder).foregroundStyle(Palette.secondaryText.color)) {
+                    TextField(text: $draft.name, prompt: Text(.routineNamePlaceholder).foregroundStyle(Palette.secondaryText.color)) {
                         Text(.routineName)
                     }
                         .foregroundStyle(Palette.primaryText.color)
-                        .focused($nameFocused)
                         .accessibilityIdentifier("newRoutineNameField")
-                        .onChange(of: name) { _, new in
+                        .onChange(of: draft.name) { _, new in
                             if new.count > Routine.nameLimit {
-                                name = String(new.prefix(Routine.nameLimit))
+                                draft.name = String(new.prefix(Routine.nameLimit))
                             }
                         }
                 } header: {
                     SectionHeader(.routineName)
                 }
                 .listRowBackground(Palette.card.color)
+                RoutineStepsSection(steps: draft.steps) { sheet in
+                    stepSheet = sheet
+                } delete: { offsets in
+                    draft.steps.remove(atOffsets: offsets)
+                    if draft.steps.isEmpty { draft.repeats = false }
+                }
+                RoutineSummarySection(routine: draft, repeats: $draft.repeats)
             }
             .scrollContentBackground(.hidden)
             .background(Palette.backgroundTop.color)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if textSize.isAccessibilitySize {
+                    Text(.routineNewTitle)
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(Palette.primaryText.color)
+                        .accessibilityAddTraits(.isHeader)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 24)
+                        .background(Palette.backgroundTop.color)
+                }
+            }
             .contentMargins(.top, 24, for: .scrollContent)
-            .navigationTitle(Text(.routineNewTitle))
+            .navigationTitle(textSize.isAccessibilitySize ? Text(verbatim: "") : Text(.routineNewTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -397,16 +488,32 @@ private struct NewRoutineView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        timer.createRoutine(named: name)
-                        dismiss()
+                        if timer.createRoutine(named: draft.name, steps: draft.steps, repeats: draft.repeats) != nil {
+                            dismiss()
+                        }
                     } label: {
                         Text(.commonSave)
                     }
-                    .disabled(Routine.validatedName(name) == nil)
+                    .disabled(Routine.validatedName(draft.name) == nil)
                 }
             }
-            .onAppear {
-                nameFocused = true
+            .sheet(item: $stepSheet) { sheet in
+                switch sheet {
+                case .new:
+                    StepEditorView { step in
+                        draft.steps.append(step)
+                    }
+                case .edit(let index):
+                    StepEditorView(original: draft.steps[index]) { step in
+                        draft.steps[index] = step
+                    } duplicate: { step in
+                        draft.steps[index] = step
+                        draft.steps.insert(step, at: index + 1)
+                    } delete: {
+                        draft.steps.remove(at: index)
+                        if draft.steps.isEmpty { draft.repeats = false }
+                    }
+                }
             }
         }
         .tint(Palette.focus.color)

@@ -9,14 +9,14 @@ final class SettingsFlowTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch(routines: [[String: Any]]) -> XCUIApplication {
+    private func launch(routines: [[String: Any]]?) -> XCUIApplication {
         let app = XCUIApplication()
         var arguments = [
             "-config", Self.plistData(["durationASeconds": 25 * 60, "durationBSeconds": 5 * 60]),
             "-state", Self.plistData(["phase": "idle", "paused": false]),
-            "-schemaVersion", Self.plistData(4),
+            "-schemaVersion", Self.plistData(5),
         ]
-        arguments += ["-routines", Self.plistData(routines)]
+        if let routines { arguments += ["-routines", Self.plistData(routines)] }
         app.launchArguments = arguments
         app.launch()
         let settings = app.buttons["settingsButton"]
@@ -30,6 +30,38 @@ final class SettingsFlowTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     }
 
+    func testRepeatPersistsAcrossRelaunchAndHidesWithNoSteps() {
+        let step: [String: Any] = ["name": "Stretch", "durationSeconds": 15, "repeatCount": 1, "waitSeconds": 0]
+        let app = launch(routines: [["id": UUID().uuidString, "name": "Stretching", "steps": [step]]])
+        row("Stretching", in: app).tap()
+        let toggle = app.switches["repeatRoutine"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "0")
+        // SwiftUI exposes the whole row as a switch. Tap the control at its trailing edge.
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertEqual(toggle.value as? String, "1")
+        app.terminate()
+
+        // Omit the routines override to read what the app actually saved.
+        let restored = launch(routines: nil)
+        row("Stretching", in: restored).tap()
+        let saved = restored.switches["repeatRoutine"].firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        XCTAssertEqual(saved.value as? String, "1")
+        restored.buttons["stepRow"].swipeLeft()
+        restored.buttons["Delete"].tap()
+        XCTAssertTrue(saved.waitForNonExistence(timeout: 5))
+    }
+
+    func testDamagedGuidedBreakReturnsToIdleWithReason() {
+        let app = XCUIApplication()
+        app.launchArguments = AccessibilityAuditTests.seed(.routineRecovery)
+        app.launch()
+        XCTAssertTrue(Self.label(containing: "The Break routine could not be restored. The timer has been cancelled.",
+                                 in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["settingsButton"].exists)
+    }
+
     func testCreateRenameAndDeleteARoutine() {
         let app = launch(routines: [])
 
@@ -37,6 +69,7 @@ final class SettingsFlowTests: XCTestCase {
         let field = app.textFields["newRoutineNameField"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Save"].isEnabled, "Save should wait for a name")
+        field.tap()
         field.typeText("Desk stretches")
         app.buttons["Save"].tap()
         XCTAssertTrue(row("Desk stretches", in: app).waitForExistence(timeout: 5))
@@ -61,6 +94,59 @@ final class SettingsFlowTests: XCTestCase {
         XCTAssertFalse(row("Desk stretches", in: app).exists)
     }
 
+    func testCreateRoutineWithStepsAndRepeatFromTheFirstForm() {
+        let app = launch(routines: [])
+        app.buttons["newRoutineButton"].tap()
+        let add = app.buttons["addStepButton"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertTrue(add.isHittable)
+        XCTAssertFalse(app.switches["repeatRoutine"].exists)
+
+        func addThirtySecondStep() {
+            add.tap()
+            let duration = app.buttons["durationField"]
+            XCTAssertTrue(duration.waitForExistence(timeout: 5))
+            duration.tap()
+            let seconds = app.pickerWheels.element(boundBy: 1)
+            XCTAssertTrue(seconds.waitForExistence(timeout: 5))
+            seconds.adjust(toPickerWheelValue: "30 sec")
+            app.navigationBars["New step"].buttons["Save"].tap()
+        }
+
+        addThirtySecondStep()
+        let step = app.buttons["stepRow"]
+        XCTAssertTrue(step.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["routineTotal"].exists)
+        XCTAssertFalse(app.navigationBars["New Break routine"].buttons["Save"].isEnabled)
+        let name = app.textFields["newRoutineNameField"]
+        name.tap()
+        name.typeText("Discard me")
+        app.navigationBars["New Break routine"].buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["newRoutineButton"].waitForExistence(timeout: 5))
+        XCTAssertFalse(row("Discard me", in: app).exists)
+
+        app.buttons["newRoutineButton"].tap()
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertFalse(step.exists)
+        addThirtySecondStep()
+
+        let toggle = app.switches["repeatRoutine"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "0")
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertEqual(toggle.value as? String, "1")
+        name.tap()
+        name.typeText("Desk stretches")
+        app.navigationBars["New Break routine"].buttons["Save"].tap()
+        XCTAssertTrue(row("Desk stretches", in: app).waitForExistence(timeout: 5))
+        app.terminate()
+
+        let restored = launch(routines: nil)
+        row("Desk stretches", in: restored).tap()
+        XCTAssertTrue(restored.buttons["stepRow"].waitForExistence(timeout: 5))
+        XCTAssertEqual(restored.switches["repeatRoutine"].firstMatch.value as? String, "1")
+    }
+
     func testRemoveADamagedRoutine() {
         let app = launch(routines: [
             ["id": UUID().uuidString, "name": "Eye rest", "steps": [] as [Any]],
@@ -83,6 +169,7 @@ final class SettingsFlowTests: XCTestCase {
         let add = app.buttons["addStepButton"]
         XCTAssertTrue(add.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["editStepsButton"].exists, "Edit should wait for a step")
+        XCTAssertFalse(app.switches["repeatRoutine"].exists)
         add.tap()
         XCTAssertTrue(app.textFields["stepNameField"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Save"].isEnabled, "Save should wait for a duration")
@@ -96,6 +183,8 @@ final class SettingsFlowTests: XCTestCase {
         XCTAssertTrue(steps.firstMatch.waitForExistence(timeout: 5), "the new step is not listed")
         XCTAssertEqual(steps.count, 1)
         XCTAssertTrue(app.descendants(matching: .any)["routineTotal"].exists, "no total once a step exists")
+
+        XCTAssertTrue(app.switches["repeatRoutine"].firstMatch.exists)
 
         // A change asks before it is discarded.
         steps.firstMatch.tap()

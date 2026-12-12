@@ -24,10 +24,13 @@ struct FocusTimerApp: App {
 // The delegate methods run on the main actor, so the system completion handlers that Swift calls when they
 // finish also run on the main thread; UIKit requires that after a notification response.
 final class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotificationCenterDelegate {
+    private var clockObserver: NSObjectProtocol?
+
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        clockObserver = TimerStore.shared.observeClockChanges(in: .default)
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         NotificationScheduler.configureCategories()

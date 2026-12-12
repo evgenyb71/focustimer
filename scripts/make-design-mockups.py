@@ -175,16 +175,26 @@ def duration_card(p, y=136, routine=("Desk stretches · 2 min 40 s", BREAK), bre
 # Screens
 
 
-def idle_main(p, routine, break_text="15 min"):
+def idle_main(p, routine, break_text="15 min", messages=("Set durations and press Start.",)):
     """The idle main screen as I52 proposes it: Settings in the header and no ×, since there is nothing to cancel."""
     header(p, buttons=("gear",))
     duration_card(p, routine=routine, break_text=break_text)
     y = 136 + (214 if routine else 160) + 16
-    p.card(y, 150)
+    height = 150 + 20 * (len(messages) - 1)
+    p.card(y, height)
     p.caps(PW / 2, y + 40, "Ready", anchor="middle")
     p.text(PW / 2, y + 94, "--:--", size=48, weight=600, family=ROUNDED, anchor="middle")
-    p.text(PW / 2, y + 128, "Set durations and press Start.", size=14, fill=MESSAGE, anchor="middle")
-    p.button(y + 170, "Start", FOCUS)
+    for i, line in enumerate(messages):
+        p.text(PW / 2, y + 128 + i * 20, line, size=14, fill=MESSAGE, anchor="middle")
+    p.button(y + height + 20, "Start", FOCUS)
+
+
+def clock_change(p):
+    idle_main(p, None, messages=("The device time changed.", "The timer has been cancelled."))
+
+
+def routine_recovery(p):
+    idle_main(p, None, messages=("The Break routine could not be restored.", "The timer has been cancelled."))
 
 
 def main_routine_chosen(p):
@@ -223,13 +233,16 @@ def routine_list(p, y, rows, editable):
         p.text(32, ny + 33, "+  New Break routine", size=16, weight=600, fill=FOCUS)
 
 
+REPEATING_DETAIL = "3 min 20 sec · Repeats until Break ends"
+
+
 def break_routine_picker(p):
     """I52: the choice only, the same list as Settings without the edit buttons."""
-    idle_main(p, ("Desk stretches · 3 min 20 s", BREAK))
+    idle_main(p, ("Desk stretches · 3 min 20 sec", BREAK))
     sheet(p, "Break routine", y=250)
     routine_list(p, 322, [
         (False, "None", "Plain Break, countdown only", False),
-        (True, "Desk stretches", "3 min 20 s · 11 min 40 s rest", False),
+        (True, "Desk stretches", REPEATING_DETAIL, False),
         (False, "Eye rest", "1 min · 14 min rest", False),
         (False, "Neck reset", "No steps yet", True),
     ], editable=False)
@@ -316,6 +329,9 @@ def routine_new(p):
     p.text(24, 100, "Cancel", size=17, fill=FOCUS)
     p.text(PW - 24, 100, "Save", size=17, weight=700, fill=PLACEHOLDER, anchor="end")
     name_field(p, 150, "Desk stretches", placeholder=True)
+    p.text(32, 251, "STEPS", size=11, weight=600, fill=SECONDARY)
+    p.group(264, 50)
+    p.text(32, 296, "+  Add step", size=16, weight=600, fill=FOCUS)
 
 
 def routine_page(p):
@@ -427,7 +443,7 @@ def confirmation(p, choice="guided", minutes=15):
     if minutes == 3:
         choice = "long"
     title, detail, action = {
-        "guided": ("Desk stretches", f"3 min 20 sec, then {minutes - 4} min 40 sec rest", "Start Guided Break"),
+        "guided": ("Desk stretches", REPEATING_DETAIL, "Start Guided Break"),
         "plain": ("Plain Break", "Countdown only", "Start Break"),
         "long": ("Desk stretches", TOO_LONG_REASON, "Start Plain Break"),
     }[choice]
@@ -441,8 +457,7 @@ def confirmation(p, choice="guided", minutes=15):
 def picker_while_waiting(p, minutes=15):
     confirmation(p, minutes=minutes)
     sheet(p, "Break routine", y=302)
-    detail = (TOO_LONG_REASON if minutes == 3
-              else f"3 min 20 sec · {minutes - 4} min 40 sec rest")
+    detail = TOO_LONG_REASON if minutes == 3 else REPEATING_DETAIL
     routine_list(p, 374, [
         (False, "None", "Plain Break, countdown only", False),
         (True, "Desk stretches", detail, minutes == 3),
@@ -452,8 +467,9 @@ def picker_while_waiting(p, minutes=15):
 
 
 def guidance(p, *, step=1, lines=("Stretch your neck",), label="Repetition 3 of 10",
-             clock="0:05", remaining="14:46", upcoming="Shoulders up", paused=False):
-    header(p, "Guided Break", "Desk stretches", ("resume" if paused else "pause", "x"))
+             clock="0:05", remaining="14:46", upcoming="Shoulders up", paused=False, run=None):
+    subtitle = f"Desk stretches · Run {run}" if run else "Desk stretches"
+    header(p, "Guided Break", subtitle, ("resume" if paused else "pause", "x"))
     p.card(146, 392, tint=(BREAK, 0.07 if paused else 0.14), stroke=BREAK, width=1 if paused else 2)
     p.caps(36, 183, f"Step {step} of 4", BREAK)
     if paused:
@@ -467,7 +483,7 @@ def guidance(p, *, step=1, lines=("Stretch your neck",), label="Repetition 3 of 
     p.text(36, 503, "Break remaining", 16, fill=SECONDARY)
     p.text(324, 504, remaining, 21, 600, BREAK, "end", ROUNDED)
     if upcoming:
-        p.caps(36, 589, "Next step")
+        p.caps(36, 589, f"Next · Run {run + 1}" if run and step == 4 else "Next step")
         p.text(36, 617, upcoming, 18, 600, SECONDARY)
 
 
@@ -531,8 +547,12 @@ def add_step_menu(p):
                   f'stroke-linecap="round" stroke-linejoin="round"/>')
 
 
-EXAMPLE_STEPS = [("Stretch your neck", "10 × 5 s, wait 2 s", "1:10"), ("Shoulders up", "10 × 3 s", "30 s"),
-                 ("Left hand down", "10 × 5 s, wait 2 s", "1:10"), ("Relax", "30 s", "30 s")]
+EXAMPLE_STEPS = [
+    ("Stretch your neck", "10 × 5 sec, wait 2 sec", "1 min 10 sec"),
+    ("Shoulders up", "10 × 3 sec", "30 sec"),
+    ("Left hand down", "10 × 5 sec, wait 2 sec", "1 min 10 sec"),
+    ("Relax", "30 sec", "30 sec"),
+]
 
 
 def back_bar(p, title, right=None):
@@ -545,7 +565,7 @@ def back_bar(p, title, right=None):
         p.text(PW - 24, 100, right, size=17, weight=600, fill=FOCUS, anchor="end")
 
 
-def routine_editor_page(p, steps, editing=False):
+def routine_editor_page(p, steps, editing=False, repeats=False):
     """I56: the routine page grown into the editor. Steps show their I37 timing and length; the total has no
     Break check (I52). Edit shows delete controls and reorder handles; Done ends it."""
     back_bar(p, "Desk stretches", right=("Done" if editing else "Edit") if steps else None)
@@ -575,10 +595,18 @@ def routine_editor_page(p, steps, editing=False):
         p.text(32, y + 32, "+  Add step", size=16, weight=600, fill=FOCUS)
         y += 50
     if steps:
-        p.group(y + 20, 50)
+        p.group(y + 20, 116)
         p.text(32, y + 51, "Total", size=16, weight=600)
-        p.text(PW - 32, y + 51, "3:20", size=16, weight=600, anchor="end")
+        p.text(PW - 32, y + 51, "3 min 20 sec", size=16, weight=600, anchor="end")
         y += 70
+        p.divider(y, x=32, w=PW - 48)
+        p.text(32, y + 27, "Repeat routine", size=16, weight=600)
+        p.text(32, y + 47, "Repeat until the Break ends.", size=13, fill=SECONDARY)
+        track = FOCUS if repeats else CONTROL_OFF
+        thumb = 312.5 if repeats else 292.5
+        p.add(f'<rect x="277" y="{y + 17}" width="51" height="31" rx="15.5" fill="{track}"/>'
+              f'<circle cx="{thumb}" cy="{y + 32.5}" r="13.5" fill="#fff"/>')
+        y += 66
     p.group(y + 20, 54)
     p.text(32, y + 53, "Delete Break routine", size=16, weight=600, fill=DESTRUCTIVE)
 
@@ -592,7 +620,7 @@ def routine_editor_empty(p):
 
 
 def routine_editor_reorder(p):
-    routine_editor_page(p, EXAMPLE_STEPS, editing=True)
+    routine_editor_page(p, EXAMPLE_STEPS, editing=True, repeats=True)
 
 
 def wheel(p, y, minutes, seconds):
@@ -729,26 +757,25 @@ SCREENS = {
     "01-main-routine-chosen": ("1 · Main screen, routine chosen", main_routine_chosen,
                                ["Idle: Settings replaces ×. The routine line", "opens the Break routine picker (2)."]),
     "02-routine-picker": ("2 · Break routine picker", break_routine_picker,
-                          ["Choose only: the Settings list without", "edit buttons, checked against this Break.",
-                           "A routine that can't run is disabled:", "its name dims, its reason does not."]),
+                          ["Repeat replaces the rest estimate.", "One full run must still fit the Break.", "Unavailable reasons stay readable."]),
     "03-settings-routines": ("3 · Settings with routines", settings_general,
                              ["Tap a row to choose it (checkmark); ⓘ edits.", "None can be chosen, not edited.",
                               "No fit checks here: the main screen checks.", "Controls follow the current Apple HIG (I38)."]),
-    "04-routine-editor": ("4 · Routine editor (I56)", routine_editor,
-                          ["A row opens its step (12); Edit reorders (27).", "Total only: no Break check (I52).",
-                           "Share routine arrives in I51."]),
+    "04-routine-editor": ("4 · Routine editor (I39)", routine_editor,
+                          ["Total measures one run. Repeat defaults to off.", "Settings never checks the Break length."]),
     "05-step-editor": ("5 · Step editor", step_editor,
                        ["Fields illustrate the four capabilities;", "I37 decides the real ones."]),
     "06-focus-complete-guided": ("6 · Focus complete", confirmation,
                                  ["Change chooses. Start confirms."]),
-    "07-step-running": ("7 · A step running", guidance, ["14 seconds into a 15-minute Break."]),
+    "07-step-running": ("7 · Run 2", lambda p: guidance(p, run=2, remaining="11:26"),
+                        ["14 seconds into the second run."]),
     "08-rest": ("8 · Rest", rest, ["3:20 complete. The Break continues."]),
     "09-routine-too-long": ("9 · Unavailable routine", lambda p: confirmation(p, minutes=3),
                             ["The alert cannot start this choice."]),
     "10-settings-empty": ("10 · Settings, no routines yet", settings_no_routines,
                           ["Alternative state of screen 3. No Break routine", "row until a routine exists."]),
     "11-picker-while-waiting": ("11 · Picker while waiting", picker_while_waiting,
-                                ["Choose only: no Manage routines", "or Create a routine until the cycle ends."]),
+                                ["15 min allows four runs and 1:40 of run 5.", "Done closes the picker without starting."]),
     "12-step-editor-proposed": ("12 · Step editor (I56)", step_editor_repeat,
                                 ["A sheet over Settings. Tap a time to open", "its wheel (24). 10 × (5 s + 2 s wait) = 1:10.",
                                  "Duplicate saves and adds a copy below."]),
@@ -787,16 +814,27 @@ SCREENS = {
     "26-step-discard-confirm": ("26 · Discard changes", step_discard_confirm,
                                 ["Cancel after a change. Without changes it", "just closes; swiping down discards."]),
     "27-routine-editor-reorder": ("27 · Reordering steps", routine_editor_reorder,
-                                  ["Edit: drag ≡ to reorder, − to delete.", "Swipe left on a step also deletes.",
-                                   "Changes save as they happen."]),
+                                  ["Edit: drag ≡ to reorder, − to delete.", "Repeat is on in this example.",
+                                   "Editing keeps the saved switch value."]),
     "28-help": ("28 · Help (I55)", help_page,
                 ["One page of short sections about what works", "today. Final wording waits for I58."]),
     "29-about": ("29 · About (I55)", about_page,
                  ["The minimum until I58. The version comes", "from the app itself."]),
+    "30-clock-change": ("30 · Clock change", clock_change,
+                        ["The notice replaces the idle hint.", "Starting a new cycle clears it."]),
+    "31-routine-recovery": ("31 · Routine recovery", routine_recovery,
+                            ["This notice takes priority over the", "generic data repair message."]),
 }
 
 # Additional states of existing screens, rendered only on the review boards.
 VARIANTS = {
+    "single": ("7 · A step running", guidance, ["14 seconds into a 15-minute Break."]),
+    "next-run": ("7 · End of run 1", lambda p: guidance(p, run=1, step=4, lines=("Relax",), label="",
+                 clock="0:05", remaining="11:45", upcoming="Stretch your neck"),
+                 ["Preview the first step of run 2."]),
+    "last-run": ("7 · End of Break", lambda p: guidance(p, run=5, step=2, lines=("Shoulders up",),
+                 label="Repetition 10 of 10", clock="0:03", remaining="0:03", upcoming=None),
+                 ["No further step fits before the deadline."]),
     "wait": ("7 · Wait", lambda p: guidance(p, label="Wait after repetition 2 of 10",
                                             clock="0:02", remaining="14:48"), ["12 seconds into the Break."]),
     "paused": ("7 · Paused", lambda p: guidance(p, paused=True), ["Both countdowns stay in place."]),
@@ -814,11 +852,14 @@ VARIANTS = {
     "dark": ("7 · Dark appearance", dark_guidance, ["Resume replaces Pause."]),
     "large": ("7 · Largest text layout", large_guidance, ["Stack the labels. Next step follows", "below the visible area."]),
     "plain": ("6 · Plain Break", lambda p: confirmation(p, "plain"), ["Change is available with saved routines."]),
-    "short": ("11 · Three-minute Break", lambda p: picker_while_waiting(p, 3), ["Chosen but unavailable."]),
-    "fits": ("11 · Five-minute Break", lambda p: picker_while_waiting(p, 5), ["A different cycle with a longer Break."]),
+    "short": ("11 · Three-minute Break", lambda p: picker_while_waiting(p, 3), ["One full run exceeds the Break by 20 sec."]),
+    "fits": ("11 · Five-minute Break", lambda p: picker_while_waiting(p, 5), ["One full run, then 1:40 of run 2."]),
 }
 
 BOARDS = {
+    "overview-repeat": ("Repeating a routine", ["next-run", "07-step-running", "last-run"]),
+    "overview-notices": ("Ready and cancellation notices", ["15-main-plain-break", "30-clock-change",
+                                                           "31-routine-recovery"]),
     "overview-authoring": ("Authoring routines (I38)", ["17-settings-authoring", "19-routine-new", "20-routine-page"]),
     "overview-authoring-states": ("I38 states", ["18-settings-authoring-empty", "21-routine-delete-confirm",
                                                  "22-damaged-remove-confirm"]),
@@ -826,15 +867,15 @@ BOARDS = {
     "overview-choose": ("Choosing a routine", ["02-routine-picker", "06-focus-complete-guided", "11-picker-while-waiting"]),
     "overview-manage": ("Managing routines", ["03-settings-routines", "10-settings-empty", "04-routine-editor",
                                               "05-step-editor"]),
-    "overview-follow": ("Following a routine", ["wait", "07-step-running", "paused"]),
+    "overview-follow": ("Following a routine", ["wait", "single", "paused"]),
     "overview-rest": ("From the last wait to rest", ["last-wait", "once", "08-rest"]),
     "overview-return": ("Reading the current step", ["return", "unnamed", "long"]),
-    "overview-access": ("Guidance at a glance", ["07-step-running", "dark", "large"]),
+    "overview-access": ("Guidance at a glance", ["single", "dark", "large"]),
     "overview-confirm": ("Confirming Break", ["plain", "06-focus-complete-guided", "09-routine-too-long"]),
     "overview-fit": ("Choosing while waiting", ["short", "fits", "11-picker-while-waiting"]),
     "overview-steps": ("Step editor (I56)", ["12-step-editor-proposed", "13-new-timed-step-proposed",
                                                       "14-add-step-menu-proposed"]),
-    "overview-editor": ("Routine editor (I56)", ["04-routine-editor", "23-routine-editor-empty",
+    "overview-editor": ("Routine editor", ["04-routine-editor", "23-routine-editor-empty",
                                                           "27-routine-editor-reorder"]),
     "overview-help": ("Help and About (I55)", ["18-settings-authoring-empty", "28-help", "29-about"]),
     "overview-step-states": ("Step editor states (I56)", ["24-step-duration-wheel", "25-step-invalid",

@@ -553,6 +553,30 @@
         }
       }
     },
+    "routine.repeatLabel": {
+      "comment": "Switch below the total in a nonempty Break routine.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat routine"
+          }
+        }
+      }
+    },
+    "routine.repeatHint": {
+      "comment": "Explanation of the routine switch, distinct from step repetitions.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat until the Break ends."
+          }
+        }
+      }
+    },
     "routine.total": {
       "comment": "Label of a routine's total time.",
       "extractionState": "manual",
@@ -1369,6 +1393,18 @@
         }
       }
     },
+    "timer.notice.clockChange": {
+      "comment": "Idle status after a system clock adjustment cancels a cycle.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device time changed. The timer has been cancelled."
+          }
+        }
+      }
+    },
     "timer.notice.repair": {
       "comment": "Notice shown when saved data had to be repaired at launch.",
       "extractionState": "manual",
@@ -1377,6 +1413,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saved timer data was corrected."
+          }
+        }
+      }
+    },
+    "timer.notice.routineRecovery": {
+      "comment": "Idle status when a saved guided Break cannot resume.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Break routine could not be restored. The timer has been cancelled."
           }
         }
       }

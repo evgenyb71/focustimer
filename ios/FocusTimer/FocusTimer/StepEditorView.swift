@@ -68,13 +68,11 @@ nonisolated struct StepDraft: Equatable {
 
 /// Adding or editing one step, in a sheet over Settings with Cancel and Save (screens 12, 13, 24 to 26). Save is
 /// unavailable while the step breaks a rule. Cancel asks before discarding changes; swiping down discards them. Duplicate saves the step and adds a copy after it; Delete removes it
-/// without asking. Every change goes through `TimerStore`, which refuses it once a cycle has started; Settings
-/// then closes and the draft is discarded.
+/// without asking. The presenting editor applies each action to its draft or the saved routine.
 struct StepEditorView: View {
-    let routineID: UUID
-    /// The step's position, or nil for a new step.
-    let index: Int?
-    @EnvironmentObject private var timer: TimerStore
+    private let save: (RoutineStep) -> Void
+    private let duplicate: ((RoutineStep) -> Void)?
+    private let delete: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var draft: StepDraft
     @State private var openWheel: TimeField?
@@ -86,9 +84,11 @@ struct StepEditorView: View {
         case wait
     }
 
-    init(routineID: UUID, index: Int?, original: RoutineStep?) {
-        self.routineID = routineID
-        self.index = original == nil ? nil : index
+    init(original: RoutineStep? = nil, save: @escaping (RoutineStep) -> Void,
+         duplicate: ((RoutineStep) -> Void)? = nil, delete: (() -> Void)? = nil) {
+        self.save = save
+        self.duplicate = duplicate
+        self.delete = delete
         _draft = State(initialValue: original.map(StepDraft.init(editing:)) ?? StepDraft())
     }
 
@@ -179,12 +179,10 @@ struct StepEditorView: View {
                     }
                 }
                 .listRowBackground(Palette.card.color)
-                if let index {
+                if let duplicate, let delete {
                     Section {
                         Button {
-                            if timer.updateStep(at: index, inRoutine: routineID, to: draft.step) {
-                                timer.duplicateStep(at: index, inRoutine: routineID)
-                            }
+                            duplicate(draft.step)
                             dismiss()
                         } label: {
                             Text(.stepDuplicate)
@@ -193,7 +191,7 @@ struct StepEditorView: View {
                         .foregroundStyle(draft.canSave ? Palette.focus.color : Palette.secondaryText.color)
                         .disabled(!draft.canSave)
                         Button(role: .destructive) {
-                            timer.deleteSteps(at: IndexSet(integer: index), inRoutine: routineID)
+                            delete()
                             dismiss()
                         } label: {
                             Text(.stepDelete)
@@ -207,7 +205,7 @@ struct StepEditorView: View {
             .scrollContentBackground(.hidden)
             .background(Palette.backgroundTop.color)
             .contentMargins(.top, 24, for: .scrollContent)
-            .navigationTitle(Text(index == nil ? .stepNewTitle : .stepEditTitle))
+            .navigationTitle(Text(draft.isNew ? .stepNewTitle : .stepEditTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -237,11 +235,7 @@ struct StepEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        if let index {
-                            timer.updateStep(at: index, inRoutine: routineID, to: draft.step)
-                        } else {
-                            timer.addStep(draft.step, toRoutine: routineID)
-                        }
+                        save(draft.step)
                         dismiss()
                     } label: {
                         Text(.commonSave)
