@@ -115,7 +115,7 @@ Tick an item only when it is done.
 - [x] Review return to the app, unnamed steps and the long instruction example.
 - [x] Record the user's outcome per screen under the [design review rule](../design/README.md#design-review-before-building). Update the mockups, wireframes, flow, catalogue and overview boards together. Preserve historical drawings.
 - [x] Record the checks and remaining decisions for I39 and I40. Update the mission and roadmap, mark this phase verified and move it to Completed once approved.
-- [ ] Open the requested draft PR.
+- [x] Open the requested draft PR.
 - [ ] Address any correctness findings and repeat affected checks after fixes.
 
 ## Checks
