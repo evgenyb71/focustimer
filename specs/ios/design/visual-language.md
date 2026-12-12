@@ -27,7 +27,7 @@ Rules the code applies:
 - **Waiting for Break**, the duration card fades to 60% so the next action stands out; its text stays at full contrast.
 - **Meaning by colour** is always repeated in text or a symbol ("Running", "Paused", the phase name), never colour alone.
 
-Guided Break mockups reuse sage for the routine and the guidance screen, since a routine belongs to Break, and amber for "Focus complete" and its warnings. Whether a step needs its own accent is open for I40.
+Guided Break mockups reuse sage for the routine and the guidance screen, since a routine belongs to Break, and amber for "Focus complete" and its warnings. Screen 07 also uses bold amber for “Paused”.
 
 ## Type
 
@@ -44,11 +44,22 @@ System fonts with Dynamic Type, scaling to the largest accessibility size.
 | Status line | `subheadline`, `message` colour, centred |
 | Hints | `footnote`, secondary |
 
+### Long text and Dynamic Type
+
+Apply these rules to every new or revised iOS design and its implementation. Apple’s [Typography guidance](https://developer.apple.com/design/human-interface-guidelines/typography#Supporting-Dynamic-Type) recommends adapting the layout to the chosen text size, minimizing truncation and keeping primary information prominent. FocusTimer applies that guidance as follows.
+
+- **Text and controls.** Use scalable text styles. Wrap names, instructions, messages and action labels at the chosen size. Let rows grow and stack controls or secondary details when space is tight. Avoid shrinking prose or cutting it off with an ellipsis. Keep the complete text accessible visually and with VoiceOver.
+- **Overflow.** Allow vertical scrolling when wrapping and stacking are insufficient. Give primary information and actions priority over previews and setup details. Check that every line and control remains reachable.
+- **Countdown digits.** Keep each time on one line. Make room by rearranging surrounding content first. If digits still overflow, allow only the slight reduction needed to fit legibly. This exception applies to the digits alone.
+- **Guided Break.** Keep the current countdown in a stable position across steps. Wrap the full instruction and scroll its area only when needed, leaving the countdown visible. Wrap the next-step preview below the current information. It can sit below the fold.
+
+**Review and verification.** Show how the screen handles long content in the design review. Check the built layout at default and largest accessibility sizes on a narrow supported iPhone, including longer translations and maximum-length user text where applicable. Check for clipping, overlap, inaccessible controls and lost content. Record what was tested in the phase spec. Include VoiceOver and accessibility audit coverage in `--allui`. A mockup alone cannot verify the built layout.
+
 ## Layout and components
 
 - **Screen:** a gradient background and one scrolling column of cards with 20-point padding and spacing. Portrait iPhone only.
 - **Card:** 16-point corner radius, `card` fill, 1-point `cardBorder` outline.
-- **Header:** title and subtitle at the leading edge; filled capsule icon buttons at the trailing edge, in the Focus teal: pause or resume while a timer runs, and × (Cancel) in every state but Cycle complete, idle included. At accessibility sizes the buttons move above the title.
+- **Header:** title and subtitle at the leading edge; filled capsule icon buttons at the trailing edge, in the Focus teal: Settings in idle and Cycle complete, × (Cancel) while running, paused or waiting for Break. Running and paused timers also show Pause or Resume. At accessibility sizes the buttons move above the title.
 - **Duration rows:** an uppercase label, the value, and a stepper; at accessibility sizes the stepper moves under the label. The active row gets a tinted background and a 4-point accent bar at its leading edge.
 - **Status card:** the phase name with its symbol, "Running" or "Paused", and the countdown, in the phase colour; at an end, a large symbol, the headline, and the status line.
 - **Buttons:** large filled capsules (`borderedProminent`) that fit their label, centred under the cards, with a regular-weight label. The primary action is labelled Start, Start Break, or Restart and takes the current accent; it stays visible but disabled while a timer runs. Done, under Restart, takes the neutral secondary colour.
@@ -62,4 +73,4 @@ System fonts with Dynamic Type, scaling to the largest accessibility size.
 
 ## Mockup conventions
 
-Mockup SVGs are drawn by [make-design-mockups.py](../../../scripts/make-design-mockups.py) with the light values above, on a 360 × 760 point screen. The mockup-only colours (sheet background, control fills, destructive red) are approximations of system styles, not palette tokens. Mockups do not show dark mode or the largest text size; the phase that builds a screen checks both.
+Mockup SVGs are drawn by [make-design-mockups.py](../../../scripts/make-design-mockups.py) with the light values above, on a 360 × 760 point screen. The mockup-only colours (sheet background, control fills, destructive red) are approximations of system styles, not palette tokens. The [I61 guidance board](mockups/guided-break/overview-access.svg) also illustrates dark mode and the largest text layout. I40 checks both in the app.

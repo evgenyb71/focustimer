@@ -62,7 +62,7 @@ The user's answers so far, as the starting point for design. The phase that desi
 - **Routines:** several from the first version, each with a name.
 - **Step names:** written by the user; the user marked this as important. Since I37 a name is optional: the user names a step when it makes sense.
 - **Step capabilities:** the four below were the starting point. [I37](phases/I37-step-timing-design.md) replaced them with one step form; see [Agreed step timing](#agreed-step-timing-i37). The table is kept for the record.
-- **Advance:** every step is timed and the next one starts by itself. The user can pause, skip, and go back. On 2026-12-01 the user said Back and Skip are probably not needed; I39 decides.
+- **Advance:** every step is timed and the next one starts by itself. I61 settles the controls as Pause or Resume and Cancel only.
 - **Length:** Break keeps its fixed duration. Spare time after the routine is rest. A routine longer than the Break cannot be started.
 - **Guidance:** on screen with the screen kept awake, sounds and vibration, spoken instructions, and guidance while the phone is locked or another app is open. All four are wanted. Their controls, cue behavior, and technical approach are left for design; locked/background guidance also needs feasibility evidence.
 - **Device:** no iPhone for testing now, maybe later, so on-screen work comes first.
@@ -87,7 +87,7 @@ Agreed with the user on 2026-12-01 as the overall experience; later phases refin
 - **Starting:** "Focus complete" names the next Break, and one explicit action starts it: Start Guided Break or Start Break in the app, or the Focus alert's OK. OK starts Break only if the current choice is the one the alert named and it can run; otherwise it starts nothing and opens "Focus complete" with the reason. The [I36 behavior table](phases/I36-guided-break-design.md#behavior-table-for-starting-break) lists the cases.
 - **When a routine cannot run** (none, no steps, deleted, damaged, or longer than the Break): the main screen and its picker show why (Settings does not check, since I52), a deleted choice returns to Plain Break, and the only start offered is Start Plain Break.
 - **Relaunch:** the launch reset stays as it is. A Focus that expired while the app was closed shows "Focus complete" once, with the routine's reason if it cannot run; a state already waiting when the app closed resets to idle, and a later OK changes nothing.
-- **Guidance and rest:** the guidance screen shows the current step and the Break's time left, with Pause, and keeps the screen awake; after the routine, the Break continues as rest, shown simply, close to today's countdown. Completion is unchanged. The I36 step and rest screens were judged too complicated and are redesigned in I39 and I40.
+- **Guidance and rest:** the guidance screen shows the current step and the Break's time left, with Pause, and keeps the screen awake; after the routine, the Break continues as rest, shown simply, close to today's countdown. Completion is unchanged. The [I61 design review](phases/I61-guided-break-design-review.md) settled the step and rest layouts. I39 settles execution and I40 builds the flow.
 - **Extras:** an exercise library of short Break exercises, example or demo routines (offered as help, not a main action), user-picked images, and sharing routines as files, as later phases (I49, I53, I50, I51); video later still.
 
 ### Agreed step timing (I37)
@@ -110,17 +110,25 @@ Agreed with the user on 2026-12-04; I38 builds Settings and the header, I56 the 
 - **No checks in Settings:** Settings is for designing routines. It shows each routine's steps and length but never checks it against the Break, so a routine can be designed first and the Break length set afterwards.
 - **Main screen:** no routine line in Plain mode. With a routine chosen, the Break row shows its name and length, and opens a choose-only copy of the Settings list that disables a routine that cannot run in this Break. A chosen routine that cannot run shows its reason in amber on the main screen; only a plain Break can start.
 
+### Agreed Guided Break screens (I61)
+
+The user approved [I61](phases/I61-guided-break-design-review.md) on 2026-12-12. The designs are planned for I40.
+
+- Focus complete uses one layout for plain, guided and unavailable choices. It hides duration controls. Change only selects. One explicit start action confirms the displayed outcome. The I36 notification rules still apply.
+- The current instruction wraps at the chosen text size. Scroll the instruction when needed while keeping the segment countdown stationary and visible. Show Break remaining separately. Pause freezes both times and displays “Paused” in bold amber. On return show the current segment without replaying missed steps.
+- Wait follows each repetition when configured, including the last. Rest uses the remaining Break time after the routine. An exact fit goes straight to Cycle complete.
+
 ### Design still to do
 
-The [design topics by phase](roadmap.md#design-topics-by-phase) cover editing, skip/back, recovery, cues, and locked/background behavior; the overall flow was settled in I36, step fields and timing in I37, and Settings and the main screen in I52 ([above](#agreed-step-timing-i37)). **User direction** above is where design starts; every other topic is open unless the current invariants govern it. Earlier agent suggestions are options to consider, not approved requirements.
+The [design topics by phase](roadmap.md#design-topics-by-phase) cover editing, pause, recovery, cues, and locked/background behavior; the overall flow was settled in I36, step fields and timing in I37, and Settings and the main screen in I52 ([above](#agreed-step-timing-i37)). **User direction** above is where design starts; every other topic is open unless the current invariants govern it. Earlier agent suggestions are options to consider, not approved requirements.
 
-Still open: whether Back and Skip exist and what they do to the remaining time (I39), whether a routine can repeat to fill the Break, and the redesigns marked Revisit in the design folder. It also does not select APIs for sounds, speech, or locked/background guidance.
+I39 still needs to settle resume and recovery rules and whether a routine can repeat to fill the Break. Later phases choose mechanisms for sounds, speech and locked/background guidance.
 
 ### Boundaries for the design
 
 Preserve one active phase, explicit Break confirmation on every cycle, `TimerStore` as the only state owner, wall-clock deadlines, local-only data, and correctness without continuous background execution. A guided routine belongs to the active Break, with one authoritative Break deadline; it does not start an independent timer or, under the current direction, extend the fixed Break duration.
 
-Design how to save enough information to recover an active routine, including the effects of Skip and Back, and how invalid routine data is handled without breaking the timer. Keep the existing accessibility standard and usability when alerts are denied. These need acceptance checks in the relevant phase specs, not a new implementation model in this mission.
+Design how to save enough information to recover an active routine, including paused progress, and how invalid routine data is handled without breaking the timer. Keep the existing accessibility standard and usability when alerts are denied. These need acceptance checks in the relevant phase specs, not a new implementation model in this mission.
 
 On-screen guidance comes first because no test iPhone is available. Locked/background guidance remains a requested outcome, not a delivery guarantee: its phase must establish what is supported and verify it on a real device. Any limitation or proposed reduction in scope comes back to the user.
 
