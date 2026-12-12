@@ -48,7 +48,7 @@ The editor above shows Repeat off. Edit keeps the switch available. The recovery
 
 ### Largest text size (I39)
 
-These captures show the scrolled content. The editor places the switch below the explanation. The full cancellation reason stays visible above Start.
+These captures show the scrolled content. The editor places the duration below Total and the switch below its explanation. The full cancellation reason stays visible above Start.
 
 | Repeat routine | Routine recovery |
 | --- | --- |
@@ -56,7 +56,7 @@ These captures show the scrolled content. The editor places the switch below the
 
 ### New Break routine (I39)
 
-Add step is visible when the form opens. At the largest text size the title wraps below the toolbar and step lengths appear below their descriptions. The last capture shows Total and Repeat after scrolling.
+Add step is visible when the form opens. At the largest text size the title wraps below the toolbar and step lengths appear below their descriptions. The last capture shows the stacked Total and Repeat rows after scrolling.
 
 | Dark | Largest text on entry | Largest text after scrolling |
 | --- | --- | --- |

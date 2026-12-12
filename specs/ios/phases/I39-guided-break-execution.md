@@ -117,3 +117,10 @@ Claude Code reviewed the draft PR on 2026-12-12 and found no blocking correctnes
 Agent-run after the fixes on iPhone 17, iOS 26.5: `scripts/test.sh 'iPhone 17' 26.5` ran 390 tests with 390 passed. `scripts/test.sh --ui 'iPhone 17' 26.5` ran 8 tests with 7 passed and the existing expected 60-minute wheel failure. The screens look the same, so the screenshots were not recaptured. The focused accessibility audits were not rerun; the `if` change could affect the two allowed Dynamic Type reports, which the full `--allui` run will show.
 
 On 2026-12-12 the user also asked to explain Repeat routine in Help (screen 28). The Break routines section now ends with “Turn on Repeat routine to run the whole routine again until the Break ends.”, in the existing `help.routines.body` entry. `testHelpAndAboutOpenFromSettings` checks the new sentence. The [Help capture](../design/built-app.md#settings-the-routine-editor-help-and-about-i38-i56-i55) was retaken on iPhone 17 Pro, iOS 26.5, with a temporary UI test in a project copy. Agent-run afterwards on iPhone 17, iOS 26.5: `scripts/test.sh` ran 390 tests with 390 passed, and `scripts/test.sh --ui` ran 8 with 7 passed and the existing expected 60-minute wheel failure.
+
+
+### Codex review follow-up
+
+The largest-text routine editor audit on iPhone 17 Pro, iOS 26.5 reported clipping and unsupported Dynamic Type while the Total row was visible. XCTest did not identify an element. The shared summary now places the duration below Total at accessibility text sizes. The editor audit also checks that Total is reached while scrolling. Both focused routine editor audits passed on the same simulator with the existing allowances, and neither unidentified report returned. The Help mockup and catalogue now include the I39 copy change. The archived I56 editor entry points to its own mockup.
+
+Agent-run on iPhone 17, iOS 26.5: all 390 unit tests passed. The UI suite ran 8 tests with 7 passed and the existing expected 60-minute wheel failure. [Updated largest-text captures](../design/built-app.md#largest-text-size-i39) show the two summaries after scrolling. The full `--allui` suite was not run.

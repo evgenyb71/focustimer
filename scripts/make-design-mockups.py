@@ -726,12 +726,15 @@ def step_discard_confirm(p):
 HELP_SECTIONS = [
     ("Focus and Break", ["Set how long Focus and Break last, then", "tap Start. When Focus ends, the timer", "waits: Break starts only when you tap", "Start Break, or OK on the Focus alert.", "When Break ends, Restart begins another", "cycle and Done finishes."]),
     ("Alerts", ["FocusTimer alerts you when Focus or", "Break ends, even when the app is closed.", "If alerts are off, turn them on in", "Settings > Notifications > FocusTimer."]),
-    ("Break routines", ["Here in Settings you can design Break", "routines: named lists of short timed", "steps, such as stretches. A step can", "repeat, with a wait after each repetition."]),
+    ("Break routines", ["Here in Settings you can design Break", "routines: named lists of short timed",
+                        "steps, such as stretches. A step can", "repeat, with a wait after each repetition.",
+                        "Turn on Repeat routine to run the", "whole routine again until the Break",
+                        "ends."]),
 ]
 
 
 def help_page(p):
-    """I55: Help, one scrolling page of short headed sections about what the app does today."""
+    """Help covers the timer cycle, alerts, and routine authoring, including Repeat."""
     back_bar(p, "Help")
     y = 140
     for title, lines in HELP_SECTIONS:
@@ -816,8 +819,8 @@ SCREENS = {
     "27-routine-editor-reorder": ("27 · Reordering steps", routine_editor_reorder,
                                   ["Edit: drag ≡ to reorder, − to delete.", "Repeat is on in this example.",
                                    "Editing keeps the saved switch value."]),
-    "28-help": ("28 · Help (I55)", help_page,
-                ["One page of short sections about what works", "today. Final wording waits for I58."]),
+    "28-help": ("28 · Help (I39)", help_page,
+                ["Break routines explains Repeat routine.", "Final wording waits for I58."]),
     "29-about": ("29 · About (I55)", about_page,
                  ["The minimum until I58. The version comes", "from the app itself."]),
     "30-clock-change": ("30 · Clock change", clock_change,
@@ -877,7 +880,7 @@ BOARDS = {
                                                       "14-add-step-menu-proposed"]),
     "overview-editor": ("Routine editor", ["04-routine-editor", "23-routine-editor-empty",
                                                           "27-routine-editor-reorder"]),
-    "overview-help": ("Help and About (I55)", ["18-settings-authoring-empty", "28-help", "29-about"]),
+    "overview-help": ("Help and About", ["18-settings-authoring-empty", "28-help", "29-about"]),
     "overview-step-states": ("Step editor states (I56)", ["24-step-duration-wheel", "25-step-invalid",
                                                                    "26-step-discard-confirm"]),
 }

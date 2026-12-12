@@ -369,10 +369,16 @@ private struct RoutineSummarySection: View {
     var body: some View {
         if !routine.steps.isEmpty {
             Section {
-                HStack {
+                let totalLayout = textSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                    : AnyLayout(HStackLayout())
+                totalLayout {
                     Text(.routineTotal)
-                    Spacer()
+                    if !textSize.isAccessibilitySize {
+                        Spacer()
+                    }
                     Text(routine.totalSeconds.map(RoutineStep.shortDuration) ?? String(localized: .routineNoValue))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .fontWeight(.semibold)
                 .foregroundStyle(Palette.primaryText.color)

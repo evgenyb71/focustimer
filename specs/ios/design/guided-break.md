@@ -4,7 +4,7 @@ The [catalogue](README.md#screen-catalogue) tracks each screen. For built screen
 
 Desk stretches has four steps. In a 15-minute Break the [I37 example](../phases/I37-step-timing-design.md#topic-3-the-example-routine-as-timelines) takes 3:20 and leaves 11:40 for rest. Earlier I36 drawings use 2:40 and are preserved [below](#earlier-versions).
 
-Overview boards: [main screen](mockups/guided-break/overview-main.svg), [authoring routines (I38)](mockups/guided-break/overview-authoring.svg), [I38 states](mockups/guided-break/overview-authoring-states.svg), [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg), [step editor](mockups/guided-break/overview-steps.svg), [routine editor](mockups/guided-break/overview-editor.svg), [step editor states (I56)](mockups/guided-break/overview-step-states.svg), [Help and About (I55)](mockups/guided-break/overview-help.svg).
+Overview boards: [main screen](mockups/guided-break/overview-main.svg), [authoring routines (I38)](mockups/guided-break/overview-authoring.svg), [I38 states](mockups/guided-break/overview-authoring-states.svg), [choosing a routine](mockups/guided-break/overview-choose.svg), [managing routines](mockups/guided-break/overview-manage.svg), [following a routine](mockups/guided-break/overview-follow.svg), [step editor](mockups/guided-break/overview-steps.svg), [routine editor](mockups/guided-break/overview-editor.svg), [step editor states (I56)](mockups/guided-break/overview-step-states.svg), [Help and About](mockups/guided-break/overview-help.svg).
 
 I39 variants: [repeating a routine](mockups/guided-break/overview-repeat.svg), [Ready and cancellation notices](mockups/guided-break/overview-notices.svg).
 
@@ -122,7 +122,7 @@ I52 design, approved (the user's layout): one general Settings list, opened from
 
 **ID** `guided-break/04-routine-editor` · **Status** Built (I39) · **Decided in** [I56](../phases/I56-routine-editor.md), [I39](../phases/I39-guided-break-execution.md) · **Builds it** I39 · **Superseded by** none
 
-The [built I56 editor](#4-i56-version) gains one switch below Total in the same group. Total measures one run. Repeat routine starts off for new and existing routines. Its explanation wraps at the selected text size. Stack the switch below its label when space is tight. The full list scrolls so Delete stays reachable. Settings never checks whether the routine fits a Break.
+The [built I56 editor](#4-i56-version) gains one switch below Total in the same group. Total measures one run. Repeat routine starts off for new and existing routines. Its explanation wraps at the selected text size. At accessibility sizes the duration sits below Total, and the switch sits below its label and hint. The full list scrolls so Delete stays reachable. Settings never checks whether the routine fits a Break.
 
 Tap a row to edit a step or Add step to create one (13). Edit reorders and deletes steps (27). With no steps (23), hide both Total and Repeat routine. An unnamed step keeps its timing as its title.
 
@@ -565,7 +565,7 @@ The interim version of screen 10: New Break routine, then Help and About (I55). 
 
 **ID** `guided-break/19-routine-new` · **Status** Built and updated in [I39](../phases/I39-guided-break-execution.md) · **Decided in** I38, I39 · **Builds it** I38, I39 · **Superseded by** none
 
-The creation sheet opens with Name and Add step visible. Tap Name to bring up the keyboard. Add step opens the step editor and returns the step to the draft. Total and Repeat routine appear below the steps after the first one is added. At accessibility text sizes the sheet title is a wrapping heading below the toolbar. Step lengths sit below their descriptions, the switch sits below its label and hint, and the form scrolls. Save becomes available once the name contains text other than spaces. It adds the routine at the end of the list with its steps and Repeat setting. Cancel discards the draft. See the [original I38 mockup](mockups/guided-break/19-routine-new.I38.svg).
+The creation sheet opens with Name and Add step visible. Tap Name to bring up the keyboard. Add step opens the step editor and returns the step to the draft. Total and Repeat routine appear below the steps after the first one is added. At accessibility text sizes the sheet title is a wrapping heading below the toolbar. Step lengths sit below their descriptions. The duration sits below Total, the switch sits below its label and hint, and the form scrolls. Save becomes available once the name contains text other than spaces. It adds the routine at the end of the list with its steps and Repeat setting. Cancel discards the draft. See the [original I38 mockup](mockups/guided-break/19-routine-new.I38.svg).
 
 <details><summary>Text wireframe</summary>
 
@@ -796,7 +796,7 @@ Edit on screen 4 shows a delete control and a reorder handle on each step, and D
 
 ### 28. Help
 
-**ID** `guided-break/28-help` · **Status** Built in [I55](../phases/I55-help-about.md) · **Decided in** [I55](../phases/I55-help-about.md) · **Builds it** I55 · **Superseded by** none
+**ID** `guided-break/28-help` · **Status** Built in [I55](../phases/I55-help-about.md), updated in [I39](../phases/I39-guided-break-execution.md) · **Decided in** I55, I39 · **Builds it** I55, I39 · **Superseded by** none
 
 Help, opened from Settings: one scrolling page of short headed sections about what the app does today, namely the Focus → Break cycle, alerts, and designing Break routines, including Repeat routine ([I39](../phases/I39-guided-break-execution.md)). It does not describe choosing or following a routine, which arrives with I40. The final wording, checked against Apple's guidance, is I58.
 
@@ -813,6 +813,8 @@ Help, opened from Settings: one scrolling page of short headed sections about wh
 │ FocusTimer alerts you when Focus …  │
 │ Break routines                      │  heading
 │ Here in Settings you can design …   │
+│ Turn on Repeat routine to run the   │
+│ whole routine until the Break ends. │
 └─────────────────────────────────────┘
 ```
 
@@ -948,7 +950,7 @@ Always-visible drag handles, I36 step lengths, a fits-the-Break line, and Share 
 
 **ID** `guided-break/04-routine-editor.I56` · **Status** Built (I56) · **Decided in** [I56](../phases/I56-routine-editor.md)
 
-The editor before Repeat routine. [Built screenshot](screens/built/light-routine-editor.jpg).
+The I56 mockup shows the editor before Repeat routine.
 
 ![Screen 4, I56 version](mockups/guided-break/04-routine-editor.I56.svg)
 

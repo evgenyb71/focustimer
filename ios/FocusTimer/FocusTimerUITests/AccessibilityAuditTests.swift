@@ -225,6 +225,7 @@ final class AccessibilityAuditTests: XCTestCase {
             [
                 "a step": app.buttons.matching(identifier: "stepRow").firstMatch,
                 "Add step": app.buttons["addStepButton"],
+                "Total": app.descendants(matching: .any)["routineTotal"].firstMatch,
                 "Repeat routine": app.switches["repeatRoutine"].firstMatch,
                 "Edit": app.buttons["editStepsButton"],
             ]
