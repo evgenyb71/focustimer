@@ -37,11 +37,12 @@ All app code is in [`ios/FocusTimer/FocusTimer/`](../../ios/FocusTimer/FocusTime
 | File | What it owns |
 | --- | --- |
 | [`FocusTimerApp.swift`](../../ios/FocusTimer/FocusTimer/FocusTimerApp.swift) | The `@main` app, the window, the scene-phase hook (`activate()`), and `AppDelegate`: notification categories, the permission request, and routing notification actions to the store |
-| [`TimerStore.swift`](../../ios/FocusTimer/FocusTimer/TimerStore.swift) | The single owner of timer state and routines: phases, transitions, deadlines, reconcile, the ticker, notification scheduling, persistence calls, and the display text the main screen reads |
+| [`TimerStore.swift`](../../ios/FocusTimer/FocusTimer/TimerStore.swift) | The single owner of timer state and routines: phases, transitions, deadlines, reconcile, the ticker, notification scheduling, persistence calls, and the typed notice; thin forwarders to the main screen's presentation |
 | [`SavedRecords.swift`](../../ios/FocusTimer/FocusTimer/SavedRecords.swift) | The saved records' keys, schema version, migrations, decoding, and saving; per-routine decoding that keeps damaged entries |
 | [`KeyValueStore.swift`](../../ios/FocusTimer/FocusTimer/KeyValueStore.swift) | The storage boundary (`data(forKey:)`, `setData(_:forKey:)`), implemented by `UserDefaults` |
 | [`Clock.swift`](../../ios/FocusTimer/FocusTimer/Clock.swift) | The time boundary (`now`), implemented by `SystemClock` |
 | [`NotificationScheduler.swift`](../../ios/FocusTimer/FocusTimer/NotificationScheduler.swift) | Notification identifiers, categories, actions, and content (`NotificationScheduler`); the scheduling boundary (`NotificationScheduling`) and its system implementation (`SystemNotificationScheduler`) |
+| [`TimerPresentation.swift`](../../ios/FocusTimer/FocusTimer/TimerPresentation.swift) | What the main screen shows and VoiceOver reads for a state (I48): titles, messages, the button label, end and active states, notice text, the alerts hint, spoken labels, and the duration formatters |
 | [`RoutineProgress.swift`](../../ios/FocusTimer/FocusTimer/RoutineProgress.swift) | Run, segment, next step and rest derived from the Break time left |
 | [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift) | `Routine`, `SavedRoutine` (readable or damaged), `RoutineChoice`, and `BreakOption` (what Break would run) |
 | [`RoutineStep.swift`](../../ios/FocusTimer/FocusTimer/RoutineStep.swift) | `RoutineStep`, the one owner of a step's rules: bounds, validity, the Once rule, length, segments, and an unnamed step's title |
@@ -123,7 +124,7 @@ sequenceDiagram
 | `configuration: Configuration` | `durationASeconds` (Focus), `durationBSeconds` (Break), and `breakRoutineID` (nil is Plain Break). Saved as `config`. |
 | `state: TimerState` | `phase`, `endTimestamp` (running), `paused` and `remainingSeconds` (paused), `cycleID`, `namedRoutineID`, plus `activeRoutineID` for a guided Break and optional `pausedRounding` for precise resume. Saved as `state`. |
 | `displayedSeconds` | The countdown on screen, derived from the state and the clock |
-| `noticeMessage` | One notice line: a repair notice or a scheduling failure |
+| `notice` | At most one typed `Notice`: repair, scheduling failure, clock change, or routine recovery. Not saved; `TimerPresentation` words it |
 | `routines: [SavedRoutine]` | The saved routines, in order. Saved as `routines`. |
 | `routineChoiceFellBack` | Launch found the chosen routine gone and fell back to Plain Break (for I40's notice) |
 | `alertsDenied` | Alerts are off; not saved, reread on launch and activation |
@@ -183,7 +184,7 @@ Each Focus → Break cycle has a `UUID` saved in `state.cycleID`, and every sche
 
 ### What the main screen reads
 
-`TimerStore` also exposes presentation values: `statusTitle`, `statusMessage`, `primaryButtonTitle`, `endHeadline`, `endState`, `activeTimer`, and the VoiceOver labels built with `spokenDuration(_:)`; their wording comes from the catalog (see [Presentation, text, and accessibility](#presentation-text-and-accessibility)). They live beside the state today. Separating presentation from state is a planned cleanup (I48), so check the roadmap before adding more text here.
+The main screen's text comes from [`TimerPresentation`](../../ios/FocusTimer/FocusTimer/TimerPresentation.swift) (I48), a value the store builds from the phase, paused flag, time left, notice, and alert permission. It owns `statusTitle`, `statusMessage`, `primaryButtonTitle`, `endHeadline`, `endState`, `activeTimer`, `alertsHint`, the VoiceOver labels, and the duration formatters; its wording comes from the catalog (see [Presentation, text, and accessibility](#presentation-text-and-accessibility)). `TimerStore.presentation` builds it, and the store's properties of the same names forward to it, so `ContentView` reads them from the store. Add new main-screen text to `TimerPresentation`, not to the store, and test it in `TimerPresentationTests` without a store.
 
 The `can…` properties are `canStart`, `canPause`, `canFinish`, `canCancel`, `canEditDurations`, and `canEditRoutines`; the last two are both "idle or completed". The views use all of them to show, hide, or disable controls. The store itself checks `canPause`, `canFinish`, and `canEditRoutines` inside its methods, and the start methods check the phase directly. `canCancel` and `canEditDurations` are only view restrictions.
 
@@ -314,7 +315,7 @@ The model is in [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift)
 - **Dynamic Type:** text scales to the largest accessibility size. The main screen moves its header buttons above the title and the steppers under their labels at accessibility sizes, and the step editor moves the Repeat count under its label. The [visual language](design/visual-language.md) lists the components and rules.
 - **VoiceOver:** the status card and duration rows have composed labels (`activeTimerAccessibilityLabel`, `durationAccessibilityValue`), and editor rows combine their parts into one element.
 - **Text (I60): none is written in code.** Every text a user sees or hears is an entry in [`Localizable.xcstrings`](../../ios/FocusTimer/FocusTimer/Localizable.xcstrings), keyed by area (for example `timer.status.ready` or `step.timingRepeatWait`), with its English value and a comment for translators. Xcode generates a Swift name for each entry (`STRING_CATALOG_GENERATE_SYMBOLS`, on by default), so code uses `Text(.timerStatusReady)` or `String(localized: .timerStatusReady)`; entries with placeholders become functions such as `.settingsStepCount(4)`, and a mistyped key fails to build. Counts use the catalog's plural forms; sentences are single entries with placeholders, never joined from pieces. User-written routine and step names are shown as typed. The Home Screen name is in [`InfoPlist.xcstrings`](../../ios/FocusTimer/FocusTimer/InfoPlist.xcstrings).
-- **Durations** come from Apple's formatters, which follow the user's language: `TimerStore.countdownText` ("12:30"), `minutesText` ("25 min"), and `spokenDuration` ("12 minutes, 30 seconds"), and `RoutineStep.shortDuration` ("45 sec", "1 min 10 sec"). Translating the app means adding languages to the two catalogs; no code changes. To check a change, launch with `-NSDoubleLocalizedStrings YES` (every catalog text appears twice) or the right-to-left arguments `-AppleTextDirection YES -NSForceRightToLeftWritingDirection YES`.
+- **Durations** come from Apple's formatters, which follow the user's language: `TimerPresentation.countdownText` ("12:30"), `minutesText` ("25 min"), and `spokenDuration` ("12 minutes, 30 seconds"), and `RoutineStep.shortDuration` ("45 sec", "1 min 10 sec"). Translating the app means adding languages to the two catalogs; no code changes. To check a change, launch with `-NSDoubleLocalizedStrings YES` (every catalog text appears twice) or the right-to-left arguments `-AppleTextDirection YES -NSForceRightToLeftWritingDirection YES`.
 
 ## Testing
 
@@ -328,7 +329,7 @@ Two test targets, both in synchronized folders, so a new file needs no project e
 | [`FocusTimerTests`](../../ios/FocusTimer/FocusTimerTests/) | Swift Testing (`import Testing`) | `scripts/test.sh`, or Cmd+U on the FocusTimer scheme |
 | [`FocusTimerUITests`](../../ios/FocusTimer/FocusTimerUITests/) | XCTest UI tests | `scripts/test.sh --ui` (flows only) or `--allui` (flows plus the accessibility audits), in the "FocusTimer UI Tests" scheme |
 
-**Unit tests** have one suite per file, named after the area: for example `TimerStoreTransitionTests`, `TimerStoreRecoveryTests`, `TimerStoreMigrationTests`, `TimerStoreNotificationRestartTests`, `TimerStoreRoutineEditingTests`, `TimerStoreStepEditingTests`, `RoutineStepTests`, `StepDraftTests`, and `PaletteContrastTests`. They build a store with the doubles from [`TestDoubles.swift`](../../ios/FocusTimer/FocusTimerTests/TestDoubles.swift):
+**Unit tests** have one suite per file, named after the area: for example `TimerPresentationTests` (main-screen text without a store), `TimerStoreTransitionTests`, `TimerStoreRecoveryTests`, `TimerStoreMigrationTests`, `TimerStoreNotificationRestartTests`, `TimerStoreRoutineEditingTests`, `TimerStoreStepEditingTests`, `RoutineStepTests`, `StepDraftTests`, and `PaletteContrastTests`. They build a store with the doubles from [`TestDoubles.swift`](../../ios/FocusTimer/FocusTimerTests/TestDoubles.swift):
 
 - `FakeClock`: a settable `now`, with `advance(by:)`.
 - `InMemoryStore`: a dictionary standing in for `UserDefaults`, which also records the keys written (`writtenKeys`), so tests can prove that nothing was saved.
@@ -372,7 +373,7 @@ The [mission](mission.md) states the product rules. This table shows where each 
 | Add or change a saved field | `Configuration`, `TimerState`, or `Routine` (Codable) | Next `schemaVersion`, a step in `SavedRecords.migrations`, `TimerStoreMigrationTests`; a manual check per `AGENTS.md` |
 | Change an alert's text or actions | `NotificationScheduler.content(for:cycleID:)` and `configureCategories()` | `AppDelegate` routing; `TimerStoreNotification…Tests` |
 | Change or add any text | The entry in `Localizable.xcstrings` (key, English value, comment); code refers to it by its generated name | Never write user-visible text in Swift; the design folder for screens; tests that check English |
-| Change main-screen layout | `ContentView`; the text properties in `TimerStore` | I48 plans to move presentation out of `TimerStore`; the design folder |
+| Change main-screen layout or text | `ContentView`; `TimerPresentation` for its wording | `TimerPresentationTests`; a forwarding property on `TimerStore` if the view needs it; the design folder |
 | Add a Settings page | `SettingsView` (a new `SettingsPage` case or a `navigationDestination`) | A design review first; `SettingsFlowTests` and the audit's `Screen` list |
 | Change a step rule or bound | `RoutineStep` (the validation authority) | The editor's copies of the limits: `TimeWheel`'s ranges, `StepDraft.seconds(minutes:seconds:)`, and the texts in `StepDraft.message`; `RoutineStepTests`, `StepDraftTests`, and the boundary UI test (`testSixtyMinutesKeepsTheSecondsWheelAtZero`); the I37 decisions |
 | Edit routines from new UI | Call the `TimerStore` routine and step methods | Never mutate `routines` elsewhere; respect `canEditRoutines` |

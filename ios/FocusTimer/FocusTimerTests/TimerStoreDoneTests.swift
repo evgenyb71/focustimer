@@ -69,11 +69,11 @@ struct TimerStoreDoneTests {
         }
         let timer = makeTimer()
         #expect(timer.state.phase == .completed)
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
 
         timer.done()
 
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
     }
 
     @Test func doneRemovesPendingAndDeliveredAlerts() {
@@ -204,7 +204,7 @@ struct TimerStoreDoneTests {
 
         #expect(relaunched.state == TimerStore.TimerState())
         #expect(relaunched.endState == nil)
-        #expect(relaunched.statusMessage != TimerStore.repairNotice)
+        #expect(relaunched.statusMessage != TimerStore.Notice.repair.text)
     }
 
     // MARK: The next cycle

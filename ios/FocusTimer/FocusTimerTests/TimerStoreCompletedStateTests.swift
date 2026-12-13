@@ -95,7 +95,7 @@ struct TimerStoreCompletedStateTests {
         let timer = makeTimer()
 
         #expect(timer.state.phase == .completed)
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     // MARK: Relaunch and repair
@@ -107,7 +107,7 @@ struct TimerStoreCompletedStateTests {
 
         #expect(relaunched.state == TimerStore.TimerState())
         #expect(relaunched.endState == nil)
-        #expect(relaunched.statusMessage != TimerStore.repairNotice)
+        #expect(relaunched.statusMessage != TimerStore.Notice.repair.text)
         #expect(savedState() == relaunched.state)
     }
 
@@ -118,7 +118,7 @@ struct TimerStoreCompletedStateTests {
 
         #expect(timer.state == TimerStore.TimerState())
         #expect(savedState() == timer.state)
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     @Test func completedWithoutACycleIDResetsWithNotice() {
@@ -128,7 +128,7 @@ struct TimerStoreCompletedStateTests {
 
         #expect(timer.state == TimerStore.TimerState())
         #expect(savedState() == timer.state)
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     // MARK: Schema version 3
@@ -144,7 +144,7 @@ struct TimerStoreCompletedStateTests {
         #expect(store.values["state"] == state)
         #expect(Array(store.writtenKeys.dropFirst(mark)) == ["schemaVersion"])
         #expect(store.values["schemaVersion"] == (try? JSONEncoder().encode(TimerStore.currentSchemaVersion)))
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
     }
 
     @Test func version2IdleStaysIdle() {

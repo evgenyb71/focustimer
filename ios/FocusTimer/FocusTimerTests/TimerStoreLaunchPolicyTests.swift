@@ -47,7 +47,7 @@ struct TimerStoreLaunchPolicyTests {
         #expect(savedState() == TimerStore.TimerState())
         #expect(relaunched.endState == nil)
         #expect(relaunched.displayedSeconds == nil)
-        #expect(relaunched.noticeMessage == nil)
+        #expect(relaunched.notice == nil)
         #expect(relaunched.primaryButtonTitle == "Start")
         #expect(notifications.calls.dropFirst(calls).contains(.cancelAll))
         #expect(notifications.calls.dropFirst(calls).contains(.removeAllDelivered))
@@ -62,7 +62,7 @@ struct TimerStoreLaunchPolicyTests {
         #expect(relaunched.state == TimerStore.TimerState())
         #expect(savedState() == TimerStore.TimerState())
         #expect(relaunched.endState == nil)
-        #expect(relaunched.noticeMessage == nil)
+        #expect(relaunched.notice == nil)
         #expect(!relaunched.canFinish)
         #expect(relaunched.primaryButtonTitle == "Start")
         #expect(notifications.calls.dropFirst(calls).contains(.cancelAll))
@@ -76,7 +76,7 @@ struct TimerStoreLaunchPolicyTests {
         let relaunched = makeTimer()
 
         #expect(relaunched.state == TimerStore.TimerState())
-        #expect(relaunched.noticeMessage == nil)
+        #expect(relaunched.notice == nil)
     }
 
     // MARK: Durations
@@ -123,7 +123,7 @@ struct TimerStoreLaunchPolicyTests {
 
         #expect(relaunched.state == state)
         #expect(relaunched.displayedSeconds == 40)
-        #expect(relaunched.noticeMessage == nil)
+        #expect(relaunched.notice == nil)
         #expect(!notifications.calls.dropFirst(calls).contains(.cancelAll))
         #expect(!notifications.calls.dropFirst(calls).contains(.removeAllDelivered))
     }
@@ -269,7 +269,7 @@ struct TimerStoreLaunchPolicyTests {
 
         #expect(launched.state == TimerStore.TimerState())
         #expect(savedState() == TimerStore.TimerState())
-        #expect(launched.statusMessage == TimerStore.repairNotice)
+        #expect(launched.statusMessage == TimerStore.Notice.repair.text)
     }
 
     // MARK: The next cycle

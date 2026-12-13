@@ -23,7 +23,7 @@ struct TimerStoreAlertPermissionTests {
         let timer = await makeTimer(status: .denied)
 
         #expect(timer.alertsDenied)
-        #expect(timer.alertsHint == TimerStore.alertsDeniedHint)
+        #expect(timer.alertsHint == TimerPresentation.alertsDeniedHint)
     }
 
     @Test(arguments: [UNAuthorizationStatus.notDetermined, .authorized, .provisional, .ephemeral])
@@ -51,7 +51,7 @@ struct TimerStoreAlertPermissionTests {
         timer.activate()
         await timer.alertPermissionCheck?.value
 
-        #expect(timer.alertsHint == TimerStore.alertsDeniedHint)
+        #expect(timer.alertsHint == TimerPresentation.alertsDeniedHint)
     }
 
     @Test func aRecheckAfterTheLaunchPromptShowsTheHint() async {
@@ -61,7 +61,7 @@ struct TimerStoreAlertPermissionTests {
         timer.checkAlertPermission()
         await timer.alertPermissionCheck?.value
 
-        #expect(timer.alertsHint == TimerStore.alertsDeniedHint)
+        #expect(timer.alertsHint == TimerPresentation.alertsDeniedHint)
     }
 
     @Test func anOlderReadFinishingLastDoesNotOverwriteANewerOne() async {
@@ -80,7 +80,7 @@ struct TimerStoreAlertPermissionTests {
         notifications.heldStatusReads[0].resume(returning: .authorized)
         await launchRead?.value
 
-        #expect(timer.alertsHint == TimerStore.alertsDeniedHint)
+        #expect(timer.alertsHint == TimerPresentation.alertsDeniedHint)
     }
 
     @Test func deniedAlertsDoNotBlockAFullCycle() async {
@@ -105,7 +105,7 @@ struct TimerStoreAlertPermissionTests {
         timer.reconcileWithCurrentTime()
         timer.done()
         #expect(timer.state == TimerStore.TimerState())
-        #expect(timer.alertsHint == TimerStore.alertsDeniedHint)
+        #expect(timer.alertsHint == TimerPresentation.alertsDeniedHint)
     }
 
     // MARK: Scheduling failure
@@ -118,8 +118,8 @@ struct TimerStoreAlertPermissionTests {
         let failure = try #require(notifications.failureHandlers.last)
         failure()
 
-        #expect(timer.noticeMessage == TimerStore.schedulingFailureNotice)
-        #expect(timer.statusMessage == TimerStore.schedulingFailureNotice)
+        #expect(timer.notice == .schedulingFailure)
+        #expect(timer.statusMessage == TimerStore.Notice.schedulingFailure.text)
         #expect(timer.state == state)
         #expect(timer.state.endTimestamp == clock.now.addingTimeInterval(60))
         clock.advance(by: 60)
@@ -137,7 +137,7 @@ struct TimerStoreAlertPermissionTests {
         let failure = try #require(notifications.failureHandlers.last)
         failure()
 
-        #expect(timer.noticeMessage == TimerStore.schedulingFailureNotice)
+        #expect(timer.notice == .schedulingFailure)
         #expect(timer.state.phase == .runningB)
     }
 
@@ -150,7 +150,7 @@ struct TimerStoreAlertPermissionTests {
         let failure = try #require(notifications.failureHandlers.last)
         failure()
 
-        #expect(timer.noticeMessage == TimerStore.schedulingFailureNotice)
+        #expect(timer.notice == .schedulingFailure)
     }
 
     @Test func lateFailureAfterTheNextPhaseShowsNothing() async throws {
@@ -163,7 +163,7 @@ struct TimerStoreAlertPermissionTests {
 
         focusFailure()
 
-        #expect(timer.noticeMessage == nil)
+        #expect(timer.notice == nil)
     }
 
     @Test func lateFailureFromAnEarlierCycleShowsNothing() async throws {
@@ -175,7 +175,7 @@ struct TimerStoreAlertPermissionTests {
 
         firstFailure()
 
-        #expect(timer.noticeMessage == nil)
+        #expect(timer.notice == nil)
     }
 
     @Test func lateFailureAfterPauseOrAnotherDeadlineShowsNothing() async throws {
@@ -185,12 +185,12 @@ struct TimerStoreAlertPermissionTests {
         timer.pauseOrResume()
 
         firstFailure()
-        #expect(timer.noticeMessage == nil)
+        #expect(timer.notice == nil)
 
         clock.advance(by: 10)
         timer.pauseOrResume()
         firstFailure()
-        #expect(timer.noticeMessage == nil)
+        #expect(timer.notice == nil)
     }
 
     @Test func lateFailureAfterCancelShowsNothing() async throws {
@@ -201,7 +201,7 @@ struct TimerStoreAlertPermissionTests {
 
         failure()
 
-        #expect(timer.noticeMessage == nil)
+        #expect(timer.notice == nil)
     }
 
     @Test func failureWhileDeniedShowsOnlyTheHint() async throws {
@@ -211,8 +211,8 @@ struct TimerStoreAlertPermissionTests {
         let failure = try #require(notifications.failureHandlers.last)
         failure()
 
-        #expect(timer.noticeMessage == nil)
-        #expect(timer.alertsHint == TimerStore.alertsDeniedHint)
+        #expect(timer.notice == nil)
+        #expect(timer.alertsHint == TimerPresentation.alertsDeniedHint)
     }
 
     @Test func theNoticeClearsWhenFocusEnds() async throws {
@@ -225,7 +225,7 @@ struct TimerStoreAlertPermissionTests {
         timer.reconcileWithCurrentTime()
 
         #expect(timer.state.phase == .waitingForAConfirm)
-        #expect(timer.noticeMessage == nil)
+        #expect(timer.notice == nil)
         #expect(timer.statusMessage == "Take a break when you're ready.")
     }
 
@@ -242,7 +242,7 @@ struct TimerStoreAlertPermissionTests {
         timer.reconcileWithCurrentTime()
 
         #expect(timer.state.phase == .completed)
-        #expect(timer.noticeMessage == nil)
+        #expect(timer.notice == nil)
     }
 
     @Test func aRepairNoticeStaysWhenAPhaseEndsAtLaunch() async {
@@ -258,7 +258,7 @@ struct TimerStoreAlertPermissionTests {
         let timer = await makeTimer()
 
         #expect(timer.state.phase == .waitingForAConfirm)
-        #expect(timer.noticeMessage == TimerStore.repairNotice)
+        #expect(timer.notice == .repair)
     }
 
     @Test func theNoticeClearsOnTheNextTransition() async throws {
@@ -269,6 +269,6 @@ struct TimerStoreAlertPermissionTests {
 
         timer.pauseOrResume()
 
-        #expect(timer.noticeMessage == nil)
+        #expect(timer.notice == nil)
     }
 }

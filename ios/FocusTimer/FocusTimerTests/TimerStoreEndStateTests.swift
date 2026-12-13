@@ -97,7 +97,7 @@ struct TimerStoreEndStateTests {
         let timer = makeTimer()
 
         #expect(timer.endState == nil)
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     // MARK: Leaving the Break end (completed since I13)

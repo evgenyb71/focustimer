@@ -137,7 +137,7 @@ struct GuidedBreakTests {
         #expect(timer.state == state)
         #expect(timer.configuration == config)
         #expect(timer.displayedSeconds == 37)
-        #expect(timer.noticeMessage == nil)
+        #expect(timer.notice == nil)
         clock.advance(by: 37)
         timer.activate()
         timer.startGuidedBreak()
@@ -165,7 +165,7 @@ struct GuidedBreakTests {
         #expect(paused.guidedProgress == nil)
         #expect(paused.routines == [.readable(routine)])
         #expect(paused.state == TimerStore.TimerState())
-        #expect(paused.statusMessage == TimerStore.clockChangeNotice)
+        #expect(paused.statusMessage == TimerStore.Notice.clockChange.text)
         #expect(alerts.calls.suffix(2) == [.cancelAll, .removeAllDelivered])
     }
 
@@ -204,11 +204,11 @@ struct GuidedBreakTests {
         let before = alerts.calls.count
         let restored = load()
         #expect(restored.state == TimerStore.TimerState())
-        #expect(restored.statusMessage == TimerStore.routineRecoveryNotice)
+        #expect(restored.statusMessage == TimerStore.Notice.routineRecovery.text)
         #expect(restored.configuration.durationBSeconds == timer.configuration.durationBSeconds)
         #expect(records.values["routines"] == data)
         #expect(alerts.pendingPhases.isEmpty)
         #expect(alerts.calls.dropFirst(before).contains(.removeAllDelivered))
-        #expect(load().noticeMessage == nil)
+        #expect(load().notice == nil)
     }
 }

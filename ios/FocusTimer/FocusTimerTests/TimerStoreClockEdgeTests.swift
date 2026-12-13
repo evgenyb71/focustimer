@@ -114,7 +114,7 @@ struct TimerStoreClockEdgeTests {
         #expect(timer.state.endTimestamp == capped)
         #expect(savedState()?.endTimestamp == capped)
         #expect(timer.displayedSeconds == duration(phase))
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
         #expect(Array(notifications.calls.dropFirst(mark)) == [
             .schedule(phase: phase == .focus ? .runningA : .runningB, deadline: capped, now: now),
         ])
@@ -147,7 +147,7 @@ struct TimerStoreClockEdgeTests {
         let capped = clock.now.addingTimeInterval(TimeInterval(focusSeconds))
         #expect(timer.state.endTimestamp == capped)
         #expect(savedState()?.endTimestamp == capped)
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
     }
 
     @Test func launchWithCorruptConfigurationCapsALongerRunningPhaseToTheDefault() {
@@ -187,7 +187,7 @@ struct TimerStoreClockEdgeTests {
         #expect(timer.state == TimerStore.TimerState(phase: storePhase(phase), endTimestamp: capped, cycleID: cycleID))
         #expect(savedState() == timer.state)
         #expect(timer.displayedSeconds == duration(phase))
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
         // The capped reschedule is the only pending-request call at launch.
         #expect(notifications.pendingCalls == [.schedule(phase: storePhase(phase), deadline: capped, now: clock.now)])
         #expect(notifications.scheduledCycleIDs == [cycleID])
@@ -226,7 +226,7 @@ struct TimerStoreClockEdgeTests {
 
         #expect(timer.state.remainingSeconds == duration(phase))
         #expect(savedState()?.remainingSeconds == duration(phase))
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     @Test func launchKeepsAPausedTimeOfExactlyTheDuration() {
@@ -235,7 +235,7 @@ struct TimerStoreClockEdgeTests {
         let timer = relaunch()
 
         #expect(timer.state.remainingSeconds == focusSeconds)
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
     }
 
     // MARK: Forward clock jump
@@ -337,7 +337,7 @@ struct TimerStoreClockEdgeTests {
         let calls = notifications.calls
         timer.systemClockDidChange()
         #expect(notifications.calls == calls)
-        #expect(timer.noticeMessage == nil)
+        #expect(timer.notice == nil)
         #expect(TimerStore.cancelsForClockChange(0))
         #expect(TimerStore.cancelsForClockChange(-0.0001))
         #expect(!TimerStore.cancelsForClockChange(1, tolerance: 1))

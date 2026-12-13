@@ -101,7 +101,7 @@ struct TimerStoreShortMinuteTests {
         let launched = makeTimer()
 
         #expect(launched.state.endTimestamp == clock.now.addingTimeInterval(10))
-        #expect(launched.noticeMessage == nil)
+        #expect(launched.notice == nil)
         #expect(Array(notifications.calls.dropFirst(calls)).contains(
             .schedule(phase: .runningA, deadline: clock.now.addingTimeInterval(10), now: clock.now)
         ))
@@ -113,7 +113,7 @@ struct TimerStoreShortMinuteTests {
         let launched = makeTimer()
 
         #expect(launched.state.remainingSeconds == 10)
-        #expect(launched.statusMessage == TimerStore.repairNotice)
+        #expect(launched.statusMessage == TimerStore.Notice.repair.text)
     }
 
     // MARK: Accepted values

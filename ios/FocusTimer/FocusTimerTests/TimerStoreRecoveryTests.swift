@@ -50,7 +50,7 @@ struct TimerStoreRecoveryTests {
         let (timer, writes) = load()
 
         #expect(timer.state == TimerStore.TimerState())
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
         #expect(writes.isEmpty)
         #expect(store.values == savedValues)
     }
@@ -66,7 +66,7 @@ struct TimerStoreRecoveryTests {
         let (reloaded, writes) = load()
         #expect(reloaded.state.phase == .runningA)
         #expect(reloaded.configuration == TimerStore.Configuration())
-        #expect(reloaded.statusMessage != TimerStore.repairNotice)
+        #expect(reloaded.statusMessage != TimerStore.Notice.repair.text)
         #expect(writes.isEmpty)
     }
 
@@ -93,7 +93,7 @@ struct TimerStoreRecoveryTests {
 
         #expect(timer.configuration == savedConfiguration)
         #expect(timer.state == TimerStore.TimerState())
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
         #expect(writes == ["state"])
         #expect(store.values["state"].flatMap { try? JSONDecoder().decode(TimerStore.TimerState.self, from: $0) } == TimerStore.TimerState())
         #expect(notifications.pendingCalls == [.cancelAll])
@@ -107,7 +107,7 @@ struct TimerStoreRecoveryTests {
 
         #expect(timer.configuration == TimerStore.Configuration())
         #expect(timer.state == running)
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
         #expect(writes == ["config"])
         #expect(notifications.pendingCalls.isEmpty)
     }
@@ -118,13 +118,13 @@ struct TimerStoreRecoveryTests {
         let (timer, _) = load()
         #expect(timer.configuration == TimerStore.Configuration())
         #expect(timer.state == TimerStore.TimerState())
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
 
         timer.startOrConfirmBreak()
         #expect(timer.state.phase == .runningA)
         let (reloaded, writes) = load()
         #expect(reloaded.state.phase == .runningA)
-        #expect(reloaded.statusMessage != TimerStore.repairNotice)
+        #expect(reloaded.statusMessage != TimerStore.Notice.repair.text)
         #expect(writes.isEmpty)
     }
 
@@ -137,7 +137,7 @@ struct TimerStoreRecoveryTests {
 
         #expect(timer.configuration == savedConfiguration)
         #expect(timer.state == TimerStore.TimerState())
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     @Test func wrongTypedDurationsFallBackWholeRecordAndKeepState() {
@@ -148,7 +148,7 @@ struct TimerStoreRecoveryTests {
 
         #expect(timer.configuration == TimerStore.Configuration())
         #expect(timer.state == paused)
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     // MARK: Regressions
@@ -158,7 +158,7 @@ struct TimerStoreRecoveryTests {
 
         let (timer, writes) = load()
 
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
         #expect(writes.isEmpty)
     }
 }

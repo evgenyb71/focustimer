@@ -171,7 +171,7 @@ struct ContentView: View {
         title: LocalizedStringResource,
         seconds: Binding<Int>,
         range: ClosedRange<Int>,
-        kind: TimerStore.ActiveTimer.Kind
+        kind: TimerPresentation.ActiveTimer.Kind
     ) -> some View {
         let active = timer.activeTimer?.kind == kind ? timer.activeTimer : nil
         let label = VStack(alignment: .leading, spacing: 3) {
@@ -179,13 +179,13 @@ struct ContentView: View {
                 .textCase(.uppercase)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(active.map { $0.kind.accent.color } ?? Palette.secondaryText.color)
-            Text(TimerStore.minutesText(seconds.wrappedValue))
+            Text(TimerPresentation.minutesText(seconds.wrappedValue))
                 .font(.headline)
         }
         let stepper = Stepper(value: seconds, in: range, step: 60) { label }
             .disabled(!timer.canEditDurations)
             .accessibilityLabel(title)
-            .accessibilityValue(TimerStore.durationAccessibilityValue(seconds: seconds.wrappedValue, active: active != nil))
+            .accessibilityValue(TimerPresentation.durationAccessibilityValue(seconds: seconds.wrappedValue, active: active != nil))
 
         return Group {
             // At accessibility sizes the stepper sits under its label instead of beside it.
@@ -316,11 +316,11 @@ struct ContentView: View {
 
     private var formattedTime: String {
         guard let total = timer.displayedSeconds else { return String(localized: .mainCountdownPlaceholder) }
-        return TimerStore.countdownText(total)
+        return TimerPresentation.countdownText(total)
     }
 }
 
-private extension TimerStore.EndState {
+private extension TimerPresentation.EndState {
     var symbolName: String {
         switch self {
         case .focusComplete: "cup.and.saucer.fill"
@@ -337,7 +337,7 @@ private extension TimerStore.EndState {
     }
 }
 
-private extension TimerStore.ActiveTimer.Kind {
+private extension TimerPresentation.ActiveTimer.Kind {
     var symbolName: String {
         switch self {
         case .focus: "brain.head.profile"

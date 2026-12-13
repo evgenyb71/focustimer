@@ -56,7 +56,7 @@ struct TimerStoreInvariantTests {
         let repaired = TimerStore.Configuration(durationASeconds: expected, durationBSeconds: 60)
         #expect(timer.configuration == repaired)
         #expect(savedConfiguration() == repaired)
-        #expect((timer.statusMessage == TimerStore.repairNotice) == (saved != expected))
+        #expect((timer.statusMessage == TimerStore.Notice.repair.text) == (saved != expected))
     }
 
     @Test(arguments: [
@@ -70,7 +70,7 @@ struct TimerStoreInvariantTests {
         let repaired = TimerStore.Configuration(durationASeconds: 60, durationBSeconds: expected)
         #expect(timer.configuration == repaired)
         #expect(savedConfiguration() == repaired)
-        #expect((timer.statusMessage == TimerStore.repairNotice) == (saved != expected))
+        #expect((timer.statusMessage == TimerStore.Notice.repair.text) == (saved != expected))
     }
 
     @Test func repairingOneDurationKeepsTheOther() {
@@ -110,7 +110,7 @@ struct TimerStoreInvariantTests {
         #expect(timer.configuration == configuration)
         #expect(savedState() == TimerStore.TimerState())
         #expect(notifications.pendingCalls == [.cancelAll])
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     @Test(arguments: TimedPhase.allCases, [nil, 0, -5] as [Int?])
@@ -130,7 +130,7 @@ struct TimerStoreInvariantTests {
         #expect(timer.state.ignoringCycle == expected)
         #expect(savedState()?.ignoringCycle == expected)
         #expect(notifications.pendingCalls == [.cancelAll])
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     // MARK: Stray fields
@@ -148,7 +148,7 @@ struct TimerStoreInvariantTests {
         #expect(timer.state == TimerStore.TimerState())
         #expect(savedState() == TimerStore.TimerState())
         #expect(notifications.pendingCalls.isEmpty)
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     @Test func aWaitingStateWithStrayTimingFieldsResetsWithNotice() {
@@ -163,7 +163,7 @@ struct TimerStoreInvariantTests {
 
         #expect(timer.state == TimerStore.TimerState())
         #expect(savedState() == TimerStore.TimerState())
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     @Test(arguments: TimedPhase.allCases)
@@ -228,7 +228,7 @@ struct TimerStoreInvariantTests {
         #expect(timer.state == state)
         #expect(store.values == savedValues)
         #expect(notifications.pendingCalls.isEmpty)
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
     }
 
     @Test(arguments: NoticeClearingAction.allCases)
@@ -245,7 +245,7 @@ struct TimerStoreInvariantTests {
             seed(state: TimerStore.TimerState(phase: .runningA, endTimestamp: deadline, paused: true, remainingSeconds: 10))
         }
         let timer = load()
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
 
         switch action {
         case .start, .startBreak:
@@ -256,6 +256,6 @@ struct TimerStoreInvariantTests {
             timer.cancel()
         }
 
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
     }
 }
