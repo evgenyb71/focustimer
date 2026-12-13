@@ -126,31 +126,6 @@ struct TimerStoreActiveTimerTests {
         #expect(timer.activeTimerAccessibilityLabel == "Focus, running, 45 seconds remaining")
     }
 
-    @Test(arguments: [
-        (0, "0 seconds"),
-        (1, "1 second"),
-        (59, "59 seconds"),
-        (60, "1 minute"),
-        (61, "1 minute, 1 second"),
-        (750, "12 minutes, 30 seconds"),
-        (240 * 60, "240 minutes"),
-        (-5, "0 seconds"),
-    ])
-    func spokenDuration(seconds: Int, expected: String) {
-        #expect(TimerStore.spokenDuration(seconds) == expected)
-    }
-
-    /// I60: the countdown and the duration rows come from Apple's formatters, with the same English as before.
-    @Test(arguments: [(0, "00:00"), (5, "00:05"), (750, "12:30"), (3600, "60:00"), (240 * 60, "240:00"), (-3, "00:00")])
-    func countdownText(seconds: Int, expected: String) {
-        #expect(TimerStore.countdownText(seconds) == expected)
-    }
-
-    @Test(arguments: [(60, "1 min"), (25 * 60, "25 min"), (240 * 60, "240 min")])
-    func minutesText(seconds: Int, expected: String) {
-        #expect(TimerStore.minutesText(seconds) == expected)
-    }
-
     // MARK: Other spoken labels
 
     @Test func idleTimeIsSpokenAsNoTimerRunning() {
@@ -163,10 +138,5 @@ struct TimerStoreActiveTimerTests {
         let timer = makeWaiting()
 
         #expect(timer.statusTimeAccessibilityLabel == "0 seconds")
-    }
-
-    @Test func durationRowsSpeakMinutesAndActive() {
-        #expect(TimerStore.durationAccessibilityValue(seconds: 25 * 60, active: false) == "25 minutes")
-        #expect(TimerStore.durationAccessibilityValue(seconds: 60, active: true) == "1 minute, active")
     }
 }

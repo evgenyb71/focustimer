@@ -115,36 +115,18 @@ final class TimerStore: ObservableObject {
         }
     }
 
-    /// How the status card presents the end of a phase.
-    enum EndState: Equatable {
-        case focusComplete
-        case breakComplete
+    /// A notice the status card shows in place of its usual message, until the user acts or, for a scheduling
+    /// failure, the phase ends. Not saved. `TimerPresentation` words it.
+    enum Notice: Equatable {
+        /// Saved data was corrected, or came from an unsupported version.
+        case repair
+        /// The completion alert could not be scheduled.
+        case schedulingFailure
+        /// A reported system clock change cancelled the cycle (I39).
+        case clockChange
+        /// The active Break routine could not be restored, so the cycle was cancelled (I39).
+        case routineRecovery
     }
-
-    /// The timer that is running or paused, for the active presentation.
-    struct ActiveTimer: Equatable {
-        enum Kind: Equatable {
-            case focus
-            case breakTime
-        }
-
-        var kind: Kind
-        var paused: Bool
-
-        var name: String {
-            switch kind {
-            case .focus: String(localized: .timerFocus)
-            case .breakTime: String(localized: .timerBreak)
-            }
-        }
-    }
-
-    // Every text a user sees or hears comes from Localizable.xcstrings by key (I60); none is written here.
-    static var repairNotice: String { String(localized: .timerNoticeRepair) }
-    static var schedulingFailureNotice: String { String(localized: .timerNoticeSchedulingFailure) }
-    static var clockChangeNotice: String { String(localized: .timerNoticeClockChange) }
-    static var routineRecoveryNotice: String { String(localized: .timerNoticeRoutineRecovery) }
-    static var alertsDeniedHint: String { String(localized: .timerHintAlertsDenied) }
 
     /// Version of the saved `config` and `state` format; `SavedRecords` owns it and the migrations.
     nonisolated static let currentSchemaVersion = SavedRecords.currentSchemaVersion
@@ -165,7 +147,7 @@ final class TimerStore: ObservableObject {
     @Published var configuration: Configuration
     @Published private(set) var state: TimerState
     @Published private(set) var displayedSeconds: Int?
-    @Published private(set) var noticeMessage: String?
+    @Published private(set) var notice: Notice?
     /// The saved routines, in order. Settings changes them (I38, I56), only in idle and completed.
     @Published private(set) var routines: [SavedRoutine] = []
     /// True when launch found that the chosen routine no longer exists and chose Plain Break instead, for the
@@ -230,11 +212,11 @@ final class TimerStore: ObservableObject {
                 }
             }
             if configuration != savedConfiguration || state != savedState || configurationUnreadable || stateUnreadable {
-                noticeMessage = Self.repairNotice
+                notice = .repair
             }
             if state.activeRoutineID != nil && activeRoutine == nil {
                 resetToIdle()
-                noticeMessage = Self.routineRecoveryNotice
+                notice = .routineRecovery
             }
             // An end screen the user already had when the app closed does not come back. Going by the saved
             // phase, before reconciling, lets a phase that expired while closed still show its end screen once.
@@ -249,7 +231,7 @@ final class TimerStore: ObservableObject {
             // launch. The first save replaces them and writes the current version.
             configuration = Configuration()
             state = TimerState()
-            noticeMessage = Self.repairNotice
+            notice = .repair
         }
         // Reconcile before anything reads the countdown: it caps or completes a saved deadline that is out
         // of range, and it updates the display itself.
@@ -296,106 +278,26 @@ final class TimerStore: ObservableObject {
     /// A finished cycle ends with Done, so Cancel is not offered in completed.
     var canCancel: Bool { state.phase != .completed }
 
-    var endState: EndState? {
-        switch state.phase {
-        case .waitingForAConfirm: .focusComplete
-        case .completed: .breakComplete
-        case .idle, .runningA, .runningB: nil
-        }
+    // MARK: Presentation (I48)
+
+    /// What the main screen shows and VoiceOver reads for the current state. The properties below forward to it.
+    var presentation: TimerPresentation {
+        TimerPresentation(phase: state.phase, paused: state.paused, displayedSeconds: displayedSeconds,
+                          notice: notice, alertsDenied: alertsDenied)
     }
 
-    /// The headline shown instead of the time at the end of a phase.
-    var endHeadline: String? {
-        switch endState {
-        case .focusComplete: String(localized: .timerHeadlineFocusComplete)
-        case .breakComplete: String(localized: .timerHeadlineCycleComplete)
-        case nil: nil
-        }
-    }
-
-    /// Focus or Break while it runs or is paused; nil in idle and at either end.
-    var activeTimer: ActiveTimer? {
-        switch state.phase {
-        case .runningA: ActiveTimer(kind: .focus, paused: state.paused)
-        case .runningB: ActiveTimer(kind: .breakTime, paused: state.paused)
-        case .idle, .waitingForAConfirm, .completed: nil
-        }
-    }
-
-    /// The small label on the status card. While a timer is active it sits under the phase name.
-    var statusTitle: String {
-        switch state.phase {
-        case .idle: String(localized: .timerStatusReady)
-        case .completed: String(localized: .timerStatusCycleComplete)
-        case .runningA, .runningB: String(localized: state.paused ? .timerStatusPaused : .timerStatusRunning)
-        case .waitingForAConfirm: String(localized: .timerStatusFocusTimerComplete)
-        }
-    }
-
-    /// What VoiceOver reads for an active timer, for example "Focus, running, 12 minutes, 30 seconds
-    /// remaining"; nil when no timer is active. One catalog entry per phase and state, so no sentence is built
-    /// from pieces.
-    var activeTimerAccessibilityLabel: String? {
-        guard let activeTimer else { return nil }
-        let remaining = Self.spokenDuration(displayedSeconds ?? 0)
-        return switch (activeTimer.kind, activeTimer.paused) {
-        case (.focus, false): String(localized: .timerAccessibilityFocusRunning(remaining))
-        case (.focus, true): String(localized: .timerAccessibilityFocusPaused(remaining))
-        case (.breakTime, false): String(localized: .timerAccessibilityBreakRunning(remaining))
-        case (.breakTime, true): String(localized: .timerAccessibilityBreakPaused(remaining))
-        }
-    }
-
-    /// What VoiceOver reads for the time on the status card outside an active timer: the time in words, or
-    /// "No timer running" in idle, where the card shows dashes.
-    var statusTimeAccessibilityLabel: String {
-        displayedSeconds.map { Self.spokenDuration($0) } ?? String(localized: .timerAccessibilityNoTimer)
-    }
-
-    /// What VoiceOver reads as a duration row's value, for example "25 minutes" or "25 minutes, active".
-    nonisolated static func durationAccessibilityValue(seconds: Int, active: Bool) -> String {
-        let duration = spokenDuration(seconds)
-        return active ? String(localized: .mainDurationActive(duration)) : duration
-    }
-
-    /// Whole minutes and seconds in words, leaving out a zero part, from Apple's duration formatting in the
-    /// user's language: "12 minutes, 30 seconds", "1 minute", "5 seconds" in English (I60).
-    nonisolated static func spokenDuration(_ seconds: Int) -> String {
-        Duration.seconds(max(0, seconds)).formatted(.units(allowed: [.minutes, .seconds], width: .wide, zeroValueUnits: .hide))
-    }
-
-    /// The countdown on the status card, minutes and seconds with minutes padded to two digits: "12:30", "00:05",
-    /// "240:00".
-    nonisolated static func countdownText(_ seconds: Int) -> String {
-        Duration.seconds(max(0, seconds)).formatted(.time(pattern: .minuteSecond(padMinuteToLength: 2)))
-    }
-
-    /// A configured duration in whole minutes, abbreviated: "25 min".
-    nonisolated static func minutesText(_ seconds: Int) -> String {
-        Duration.seconds(max(0, seconds) / 60 * 60).formatted(.units(allowed: [.minutes], width: .abbreviated))
-    }
-
-    var statusMessage: String {
-        if let noticeMessage { return noticeMessage }
-        return switch state.phase {
-        case .idle: String(localized: .timerMessageIdle)
-        case .completed: String(localized: .timerMessageCompleted)
-        case .runningA: String(localized: state.paused ? .timerMessageFocusPaused : .timerMessageFocusRunning)
-        case .waitingForAConfirm: String(localized: .timerMessageWaiting)
-        case .runningB: String(localized: state.paused ? .timerMessageBreakPaused : .timerMessageBreakRunning)
-        }
-    }
-
-    var primaryButtonTitle: String {
-        switch endState {
-        case .focusComplete: String(localized: .timerButtonStartBreak)
-        case .breakComplete: String(localized: .timerButtonRestart)
-        case nil: String(localized: .timerButtonStart)
-        }
-    }
+    var endState: TimerPresentation.EndState? { presentation.endState }
+    var endHeadline: String? { presentation.endHeadline }
+    var activeTimer: TimerPresentation.ActiveTimer? { presentation.activeTimer }
+    var statusTitle: String { presentation.statusTitle }
+    var statusMessage: String { presentation.statusMessage }
+    var primaryButtonTitle: String { presentation.primaryButtonTitle }
+    var alertsHint: String? { presentation.alertsHint }
+    var activeTimerAccessibilityLabel: String? { presentation.activeTimerAccessibilityLabel }
+    var statusTimeAccessibilityLabel: String { presentation.statusTimeAccessibilityLabel }
 
     func startOrConfirmBreak() {
-        noticeMessage = nil
+        notice = nil
         if state.phase == .waitingForAConfirm {
             startBreak()
             return
@@ -480,7 +382,7 @@ final class TimerStore: ObservableObject {
 
     func pauseOrResume() {
         guard canPause else { return }
-        noticeMessage = nil
+        notice = nil
 
         if state.paused {
             guard let remaining = state.remainingSeconds, remaining > 0 else { return }
@@ -660,7 +562,7 @@ final class TimerStore: ObservableObject {
     /// the state (see `startFocus()`).
     private func resetToIdle() {
         state = TimerState()
-        noticeMessage = nil
+        notice = nil
         notifications.cancelAllPendingCompletions()
         notifications.removeAllDeliveredCompletions()
         persistState()
@@ -684,7 +586,7 @@ final class TimerStore: ObservableObject {
         clockSample = (now, instant)
         guard state.phase != .idle, Self.cancelsForClockChange(adjustment) else { return }
         resetToIdle()
-        noticeMessage = Self.clockChangeNotice
+        notice = .clockChange
     }
 
     static func cancelsForClockChange(_ adjustment: TimeInterval,
@@ -699,9 +601,6 @@ final class TimerStore: ObservableObject {
         removeObsoleteDeliveredCompletions()
         checkAlertPermission()
     }
-
-    /// The hint shown while alerts are off, or nil.
-    var alertsHint: String? { alertsDenied ? Self.alertsDeniedHint : nil }
 
     /// Reads the permission to alert and updates the denied hint. Timer flow never waits for it.
     /// Reads can overlap (launch, the prompt's answer, activation); one that finishes after a newer read
@@ -753,7 +652,7 @@ final class TimerStore: ObservableObject {
             phase: phase, endTimestamp: deadline, paused: false, remainingSeconds: nil,
             cycleID: cycleID, namedRoutineID: namedRoutineID, activeRoutineID: activeRoutineID
         )
-        noticeMessage = nil
+        notice = nil
         persistState()
         updateDisplayedTime()
         scheduleCompletion(for: phase, at: deadline, now: now, cycleID: cycleID)
@@ -769,14 +668,14 @@ final class TimerStore: ObservableObject {
                   self.state.cycleID == cycleID,
                   !self.state.paused,
                   self.state.endTimestamp == deadline else { return }
-            self.noticeMessage = Self.schedulingFailureNotice
+            self.notice = .schedulingFailure
         }
     }
 
     private func handlePhaseCompletion() {
         // The run the failure was about has ended. A repair notice stays until the user acts, as before.
-        if noticeMessage == Self.schedulingFailureNotice {
-            noticeMessage = nil
+        if notice == .schedulingFailure {
+            notice = nil
         }
         switch state.phase {
         case .runningA:

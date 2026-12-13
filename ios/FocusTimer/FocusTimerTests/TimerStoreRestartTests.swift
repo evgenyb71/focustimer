@@ -60,11 +60,11 @@ struct TimerStoreRestartTests {
         }
         let timer = makeTimer()
         #expect(timer.state.phase == .completed)
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
 
         timer.startOrConfirmBreak()
 
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
     }
 
     // MARK: Durations

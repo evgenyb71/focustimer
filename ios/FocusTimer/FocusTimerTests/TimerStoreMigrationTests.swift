@@ -66,7 +66,7 @@ struct TimerStoreMigrationTests {
         #expect(timer.configuration == savedConfiguration)
         #expect(store.values["config"] == savedConfig)
         #expect(savedVersion() == TimerStore.currentSchemaVersion)
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
     }
 
     @Test(arguments: [UnversionedState.idle, .runningFocus, .runningBreak, .pausedFocus, .pausedBreak])
@@ -91,7 +91,7 @@ struct TimerStoreMigrationTests {
         #expect(savedVersion() == TimerStore.currentSchemaVersion)
         #expect(writes == (active ? ["state", "schemaVersion"] : ["schemaVersion"]))
         #expect(notifications.pendingCalls.isEmpty)
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
     }
 
     @Test(arguments: TimedPhase.allCases)
@@ -121,7 +121,7 @@ struct TimerStoreMigrationTests {
 
         #expect(timer.configuration == TimerStore.Configuration(durationASeconds: 60, durationBSeconds: 60))
         #expect(savedVersion() == TimerStore.currentSchemaVersion)
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     // MARK: Fresh install and current version

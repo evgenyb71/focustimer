@@ -54,7 +54,7 @@ struct TimerStoreRoutineChoiceTests {
         #expect(timer.routines == [.readable(routine)])
         #expect(timer.breakOption == .guided(routine))
         #expect(Array(store.writtenKeys.dropFirst(mark)).isEmpty)
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
     }
 
     @Test(arguments: [false, true])
@@ -70,7 +70,7 @@ struct TimerStoreRoutineChoiceTests {
         #expect(timer.breakOption == .plain)
         #expect(savedConfiguration()?.routineChoice == .plain)
         #expect(savedConfiguration()?.durationBSeconds == 5 * 60)
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
         // The routines record is never rewritten at launch.
         #expect(store.values["routines"] == savedRoutines)
     }

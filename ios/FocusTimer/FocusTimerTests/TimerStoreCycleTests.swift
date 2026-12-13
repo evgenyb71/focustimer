@@ -98,7 +98,7 @@ struct TimerStoreCycleTests {
         let relaunched = makeTimer()
 
         #expect(relaunched.state.cycleID == cycleID)
-        #expect(relaunched.statusMessage != TimerStore.repairNotice)
+        #expect(relaunched.statusMessage != TimerStore.Notice.repair.text)
     }
 
     // MARK: Notification action provenance
@@ -235,7 +235,7 @@ struct TimerStoreCycleTests {
         #expect(timer.state == TimerStore.TimerState())
         #expect(savedState() == timer.state)
         #expect(store.values["schemaVersion"] == (try? JSONEncoder().encode(TimerStore.currentSchemaVersion)))
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
     }
 
     @Test(arguments: [UnversionedState.runningFocus, .runningBreak, .pausedFocus, .pausedBreak])
@@ -257,7 +257,7 @@ struct TimerStoreCycleTests {
         #expect(timer.state.cycleID != nil)
         #expect(savedState() == timer.state)
         #expect(store.values["schemaVersion"] == (try? JSONEncoder().encode(TimerStore.currentSchemaVersion)))
-        #expect(timer.statusMessage != TimerStore.repairNotice)
+        #expect(timer.statusMessage != TimerStore.Notice.repair.text)
         #expect(notifications.pendingCalls.isEmpty)
     }
 
@@ -283,7 +283,7 @@ struct TimerStoreCycleTests {
         #expect(timer.state.ignoringCycle == running)
         #expect(timer.state.cycleID != nil)
         #expect(savedState() == timer.state)
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
         #expect(notifications.pendingCalls.isEmpty)
     }
 
@@ -294,7 +294,7 @@ struct TimerStoreCycleTests {
 
         #expect(timer.state == TimerStore.TimerState())
         #expect(savedState() == TimerStore.TimerState())
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 
     @Test func unreadableCycleIDMakesTheStateUnreadable() {
@@ -303,6 +303,6 @@ struct TimerStoreCycleTests {
         let timer = makeTimer()
 
         #expect(timer.state == TimerStore.TimerState())
-        #expect(timer.statusMessage == TimerStore.repairNotice)
+        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
     }
 }
