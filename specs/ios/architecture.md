@@ -28,7 +28,7 @@ FocusTimer runs one cycle at a time: a **Focus** countdown, then a **Break** cou
 
 Since Stage 2, Settings also lets the user design **Break routines**: named lists of short timed steps. Routines are saved, and the timer state already records which routine a cycle's Focus alert named. The store can run a guided Break. Selection and guidance arrive in I40, so the current app still starts plain Breaks.
 
-The code is small (about 2,700 lines of Swift in 13 files) and uses only Apple frameworks: SwiftUI, Foundation, UserNotifications, and a little UIKit for the app delegate. It targets iPhone, portrait, iOS 26.0 and later, with Swift 6 strict concurrency.
+The code is small and uses only Apple frameworks: SwiftUI, Foundation, UserNotifications, and a little UIKit for the app delegate. It targets iPhone, portrait, iOS 26.0 and later, with Swift 6 strict concurrency.
 
 ## Map of the code
 
@@ -67,6 +67,8 @@ flowchart LR
     Store --> Sched[NotificationScheduling<br/>SystemNotificationScheduler]
     Sched --> NS
     Sched --> UN[(UNUserNotificationCenter)]
+    Store -->|builds| Presentation[TimerPresentation<br/>main-screen text]
+    Views -->|duration formatters| Presentation
     Store --> Model[Routine, RoutineStep<br/>SavedRoutine, BreakOption]
     Views --> Model
 ```

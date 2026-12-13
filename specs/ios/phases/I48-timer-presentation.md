@@ -42,11 +42,11 @@ Tick an item only when it is done.
 - [x] User: run Cmd+U and record it in Results as user-reported.
 - [x] Update the [architecture guide](../architecture.md) (what the main screen reads, the change map and invariants) and the [tech stack](../tech-stack.md) source map. The mission is unchanged unless behavior changes.
 - [x] Set `Status: verified` and move the roadmap row to Completed.
-- [ ] When requested, open the PR, address correctness findings and repeat the affected checks.
+- [x] When requested, open the PR, address correctness findings and repeat the affected checks.
 
 ## Checks
 
-**Agent-run.** `scripts/test.sh` for the presentation tests and the unchanged store tests, including the scheduling-failure notice being cleared when its phase ends. `scripts/test.sh --ui` confirms the main-screen flows still find the same labels.
+**Agent-run.** `scripts/test.sh` is the evidence for the wording: the presentation tests check the text of every phase, paused state and notice, and the store tests check notice lifetimes, including the scheduling-failure notice being cleared when its phase ends. `scripts/test.sh --ui` mainly drives the Settings flows. On the main screen it checks the routine recovery notice, so it confirms the app still builds and runs those flows, not each main-screen label.
 
 **User-reported in Xcode.** Cmd+U passes.
 
@@ -73,3 +73,12 @@ Tick an item only when it is done.
 ### Remaining limitations
 
 - At the user's choice, neither `--allui` nor a VoiceOver pass was run. The text the views read is covered by unit tests with the same English values, but an audit run and a spoken check remain open.
+
+### Review
+
+Codex review of [PR #31](https://github.com/evgenyb71/focustimer/pull/31), 2026-12-13: no blocking findings. Codex independently ran `scripts/test.sh` (395 passed) and `scripts/test.sh --ui` (7 passed and the existing expected 60-minute wheel failure). It also checked 152 relative links and `git diff --check`. Both non-blocking documentation notes were addressed:
+
+- The architecture overview diagram now shows `TimerStore` building `TimerPresentation` and the views using its duration formatters. The stale line and file count was removed.
+- The Checks above now credit the unit suite with the wording evidence and describe the narrower scope of `--ui`.
+
+Documentation only, so no tests were rerun. Relative links and `git diff --check` were rechecked.
