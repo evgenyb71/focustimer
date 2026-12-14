@@ -54,7 +54,7 @@ Tick an item only when it is done.
 - [x] Update design entries and screenshots, including plain Focus complete. Mark 17/18 superseded by 03/10 and keep the originals. Update mission, architecture, tech stack and the roadmap split.
 - [x] Record the user’s Xcode walkthrough. When it passes, mark verified and move only I40 to Completed, leaving I62 next.
 - [x] Commit, push and open [I40 PR #32](https://github.com/evgenyb71/focustimer/pull/32) with screenshots.
-- [ ] Review feedback, address correctness findings, rerun affected checks and record results.
+- [x] Review feedback, address correctness findings, rerun affected checks and record results.
 
 ## Checks
 
@@ -65,6 +65,18 @@ Tick an item only when it is done.
 **Deferred to [I21](../roadmap.md#stage-3-locked-iphone-and-everyday-use).** Before App Store submission, run the full accessibility audits and the manual VoiceOver and largest-text walkthrough. These are excluded from the I40 user checks, including the additional checks proposed in the review below.
 
 The original Xcode walkthrough above is the only manual check for I40. Live iOS notification delivery and OK handling remain unverified until the I62 simulator walkthrough. Physical-device checks remain with I29.
+
+### PR review fixes, 2026-12-14
+
+[Claude Code's review](https://github.com/evgenyb71/focustimer/pull/32#issuecomment-7705627491) found no blocking correctness or security issues. The user asked for all five suggestions to be fixed:
+
+- Focus complete reads `TimerPresentation.confirmationNote` and `breakLength` instead of choosing between the correction, the detail and the notice in the view. New tests: `confirmationNotePutsTheCorrectionFirst`, `breakLengthUsesWholeMinutes`.
+- Both layouts of the main-screen routine line share one helper for the symbol, text, repeat mark and chevron.
+- A selected damaged routine in Settings uses the shared `SelectionMark`, so its text lines up with the other rows, and it has the selected trait for VoiceOver.
+- The [roadmap's I62 row](../roadmap.md#stage-2-guided-break) now lists rewording the Focus alert body, which says OK starts Break although it starts nothing for a routine choice.
+- The user-reported check above now names the plain start action correctly. With None selected it reads Start Break.
+
+Agent-run on iPhone 17, iOS 26.5: `scripts/test.sh` ran 405 tests with 405 passed. `scripts/test.sh --ui` ran 11 with 10 passed and the existing expected 60-minute wheel failure. The first UI run could not launch the test runner because the simulator was busy, and the immediate rerun passed. The only visible change is that a damaged row in Settings now reserves the checkmark column like the other rows. No screenshot was recaptured for it.
 
 ## Review of the plan
 
@@ -113,7 +125,7 @@ The user approved the plain-only alert guard, the specific correction notice and
 - The newly selected routine stayed checked after relaunch.
 - With a 1-minute Break, the 2-minute routine stayed checked and disabled in the picker. The warning explained both durations.
 - With a 2-minute Break, Focus complete showed the selected routine, its duration, Change and a disabled Start Guided Break button.
-- Choosing None at Focus complete enabled Start Plain Break without starting the countdown.
-- Tapping Start Plain Break started the 2-minute countdown, which finished on Cycle complete.
+- Choosing None at Focus complete enabled the plain start action, labelled Start Break, without starting the countdown.
+- Tapping Start Break started the 2-minute countdown, which finished on Cycle complete.
 
 All six [Xcode checks](#checks) passed. Start Guided Break stays inactive until I62. Focus alert OK is covered by handler tests only. Live delivery and the notification wording for guided choices still need review in I62.

@@ -293,7 +293,8 @@ final class TimerStore: ObservableObject {
     var presentation: TimerPresentation {
         TimerPresentation(phase: state.phase, paused: state.paused, displayedSeconds: displayedSeconds,
                           notice: notice, alertsDenied: alertsDenied, correctedChoice: routineChoiceFellBack,
-                          confirmation: state.phase == .waitingForAConfirm ? breakOption : .plain)
+                          confirmation: state.phase == .waitingForAConfirm ? breakOption : .plain,
+                          breakSeconds: configuration.normalized.durationBSeconds)
     }
 
     var endState: TimerPresentation.EndState? { presentation.endState }

@@ -11,11 +11,29 @@ struct TimerPresentation: Equatable {
     var alertsDenied: Bool
     var correctedChoice = false
     var confirmation: BreakOption = .plain
+    /// The configured Break length, for the line at the bottom of Focus complete.
+    var breakSeconds = 0
 
     var correction: String? {
         guard correctedChoice, notice != .routineRecovery, notice != .clockChange else { return nil }
         return String(localized: .choiceCorrection)
     }
+
+    /// What Focus complete shows below the choice.
+    enum ConfirmationNote: Equatable {
+        /// The missing-choice correction, in place of the choice's detail and any notice.
+        case correction(String)
+        /// The choice's detail, then the current notice if there is one.
+        case detail(notice: String?)
+    }
+
+    var confirmationNote: ConfirmationNote {
+        if let correction { return .correction(correction) }
+        return .detail(notice: notice?.text)
+    }
+
+    /// The Break length line on Focus complete, for example "Break · 5 min".
+    var breakLength: String { String(localized: .choiceDuration(Self.minutesText(breakSeconds))) }
 
     /// The picker and confirmation share a summary. The compact row omits spare time.
     struct BreakSummary {

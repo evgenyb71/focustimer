@@ -145,4 +145,20 @@ struct TimerPresentationTests {
         #expect(summary().detail == "Needs 3 min 1 sec. Break is 3 min.")
         #expect(!summary().repeats)
     }
+
+    @Test func confirmationNotePutsTheCorrectionFirst() {
+        var shown = presentation(.waitingForAConfirm)
+        #expect(shown.confirmationNote == .detail(notice: nil))
+        shown.notice = .repair
+        #expect(shown.confirmationNote == .detail(notice: "Saved timer data was corrected."))
+        shown.correctedChoice = true
+        #expect(shown.confirmationNote == .correction(
+            "The selected routine is no longer available. Plain Break has been selected."))
+    }
+
+    @Test func breakLengthUsesWholeMinutes() {
+        var shown = presentation(.waitingForAConfirm)
+        shown.breakSeconds = 5 * 60
+        #expect(shown.breakLength == "Break · 5 min")
+    }
 }

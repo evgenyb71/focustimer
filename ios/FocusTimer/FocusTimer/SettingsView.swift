@@ -117,13 +117,13 @@ struct SettingsView: View {
             }
         case .damaged:
             // Never opened as a blank routine: tapping asks to remove it, and its data is kept until then.
+            // A damaged routine that is still the choice keeps its checkmark, aligned like the other rows.
+            let selected = entry.id != nil && entry.id == timer.configuration.breakRoutineID
             Button {
                 damagedToRemove = index
             } label: {
-                HStack {
-                    if let id = entry.id, timer.configuration.breakRoutineID == id {
-                        Image(systemName: "checkmark").foregroundStyle(Palette.focus.color)
-                    }
+                HStack(spacing: 10) {
+                    SelectionMark(selected: selected)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(entry.name ?? String(localized: .settingsDamagedFallbackName))
                             .fontWeight(.semibold)
@@ -140,6 +140,7 @@ struct SettingsView: View {
                 }
             }
             .accessibilityHint(Text(.settingsRemoveHint))
+            .accessibilityAddTraits(selected ? .isSelected : [])
         }
     }
 

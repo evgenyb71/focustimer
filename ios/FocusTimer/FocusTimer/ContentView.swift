@@ -183,28 +183,12 @@ struct ContentView: View {
         let color = summary.unavailable ? Palette.focusComplete.color : Palette.breakTime.color
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
-                routineSymbol(summary)
-                Text(summary.compact).fixedSize()
-                if summary.repeats {
-                    Image(systemName: "arrow.clockwise").accessibilityHidden(true)
-                }
-                Spacer(minLength: 0)
-                if timer.canSelectRoutine {
-                    Image(systemName: "chevron.right").accessibilityHidden(true)
-                }
+                routineLineParts(summary, text: Text(summary.compact).fixedSize())
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text(summary.title)
                 HStack {
-                    routineSymbol(summary)
-                    Text(summary.length ?? summary.detail)
-                    if summary.repeats {
-                        Image(systemName: "arrow.clockwise").accessibilityHidden(true)
-                    }
-                    Spacer(minLength: 0)
-                    if timer.canSelectRoutine {
-                        Image(systemName: "chevron.right").accessibilityHidden(true)
-                    }
+                    routineLineParts(summary, text: Text(summary.length ?? summary.detail))
                 }
                 .font(.footnote)
             }
@@ -221,13 +205,24 @@ struct ContentView: View {
         .accessibilityValue(summary.detail)
     }
 
-    private func routineSymbol(_ summary: TimerPresentation.BreakSummary) -> some View {
+    /// The symbol, text, repeat mark and chevron shared by both layouts of the routine line.
+    @ViewBuilder
+    private func routineLineParts(_ summary: TimerPresentation.BreakSummary, text: some View) -> some View {
         Image(systemName: summary.unavailable ? "exclamationmark.triangle" : "clock")
             .accessibilityHidden(true)
+        text
+        if summary.repeats {
+            Image(systemName: "arrow.clockwise").accessibilityHidden(true)
+        }
+        Spacer(minLength: 0)
+        if timer.canSelectRoutine {
+            Image(systemName: "chevron.right").accessibilityHidden(true)
+        }
     }
 
     private var confirmation: some View {
         let summary = timer.summary(for: timer.configuration.routineChoice)
+        let presentation = timer.presentation
         let layout = isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
@@ -247,16 +242,17 @@ struct ContentView: View {
                     .accessibilityIdentifier("changeRoutineButton")
                 }
             }
-            if let correction = timer.presentation.correction {
+            switch presentation.confirmationNote {
+            case .correction(let correction):
                 Text(correction)
                     .foregroundStyle(Palette.message.color)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-            } else {
+            case .detail(let notice):
                 RoutineDetail(text: summary.detail, unavailable: summary.unavailable, repeats: summary.repeats)
-                if let notice = timer.notice { Text(notice.text).foregroundStyle(Palette.message.color) }
+                if let notice { Text(notice).foregroundStyle(Palette.message.color) }
             }
-            Text(.choiceDuration(TimerPresentation.minutesText(timer.configuration.durationBSeconds)))
+            Text(presentation.breakLength)
                 .fontWeight(.semibold)
                 .foregroundStyle(Palette.focusComplete.color)
         }

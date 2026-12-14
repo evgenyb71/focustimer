@@ -52,10 +52,7 @@ struct RoutineChoiceRow: View {
             if let choice { timer.selectRoutine(choice) }
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: "checkmark")
-                    .foregroundStyle(Palette.focus.color)
-                    .opacity(selected ? 1 : 0)
-                    .accessibilityHidden(true)
+                SelectionMark(selected: selected)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                         .fontWeight(.semibold)
@@ -73,6 +70,18 @@ struct RoutineChoiceRow: View {
         .buttonStyle(ChoiceStyle())
         .disabled(unavailable)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// The checkmark column of a choice row. Its space is kept when unselected, so every row's text lines up.
+struct SelectionMark: View {
+    let selected: Bool
+
+    var body: some View {
+        Image(systemName: "checkmark")
+            .foregroundStyle(Palette.focus.color)
+            .opacity(selected ? 1 : 0)
+            .accessibilityHidden(true)
     }
 }
 
