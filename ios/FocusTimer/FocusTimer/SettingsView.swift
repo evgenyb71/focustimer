@@ -1,18 +1,16 @@
 import SwiftUI
 
-/// Settings, authoring only: the routine list (screens 17 and 18), a form to draft a new routine (19), and the routine
-/// editor (4, 21, 23, 27, from I56), whose steps open in `StepEditorView`. A damaged routine can only be removed (22).
-/// Help and About (28, 29, from I55) follow the routines. Choosing a routine arrives with I40. Every change goes through `TimerStore`, which refuses
-/// it outside idle and completed.
+/// Settings selects and edits independently. A damaged entry can only be removed.
 struct SettingsView: View {
     @EnvironmentObject private var timer: TimerStore
     @Environment(\.dismiss) private var dismiss
+    @State private var path = NavigationPath()
     @State private var creating = false
     /// The damaged entry the user asked to remove, by position, while its confirmation is shown.
     @State private var damagedToRemove: Int?
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 Section {
                     if timer.routines.isEmpty {
@@ -27,6 +25,7 @@ struct SettingsView: View {
                         .controlSize(.large)
                         .accessibilityIdentifier("newRoutineButton")
                     } else {
+                        RoutineChoiceRow(choice: .plain, title: String(localized: .choiceNone), detail: String(localized: .choiceNoneDetail))
                         ForEach(Array(timer.routines.enumerated()), id: \.offset) { index, entry in
                             row(entry, at: index)
                         }
@@ -103,22 +102,28 @@ struct SettingsView: View {
     private func row(_ entry: SavedRoutine, at index: Int) -> some View {
         switch entry {
         case .readable(let routine):
-            NavigationLink(value: routine.id) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(routine.name)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Palette.primaryText.color)
-                    Text(Self.summary(of: routine))
-                        .font(.footnote)
-                        .foregroundStyle(Palette.secondaryText.color)
+            HStack {
+                RoutineChoiceRow(choice: .routine(routine.id), title: routine.name, detail: Self.summary(of: routine))
+                Button {
+                    path.append(routine.id)
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.title3)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text(.choiceEdit(routine.name)))
             }
         case .damaged:
             // Never opened as a blank routine: tapping asks to remove it, and its data is kept until then.
+            // A damaged routine that is still the choice keeps its checkmark, aligned like the other rows.
+            let selected = entry.id != nil && entry.id == timer.configuration.breakRoutineID
             Button {
                 damagedToRemove = index
             } label: {
-                HStack {
+                HStack(spacing: 10) {
+                    SelectionMark(selected: selected)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(entry.name ?? String(localized: .settingsDamagedFallbackName))
                             .fontWeight(.semibold)
@@ -135,6 +140,7 @@ struct SettingsView: View {
                 }
             }
             .accessibilityHint(Text(.settingsRemoveHint))
+            .accessibilityAddTraits(selected ? .isSelected : [])
         }
     }
 

@@ -152,7 +152,7 @@ def header(p, title="Focus / Break Timer", sub="Run Focus, confirm, then run Bre
         p.add("</g>")
 
 
-def duration_card(p, y=136, routine=("Desk stretches · 2 min 40 s", BREAK), break_text="15 min"):
+def duration_card(p, y=136, routine=("Desk stretches · 2 min 40 s", BREAK), break_text="15 min", locked=False):
     """The idle duration card. With routine None (Plain Break) it has no routine line, as today."""
     p.card(y, 214 if routine else 160)
     p.caps(36, y + 32, "Focus Timer")
@@ -166,10 +166,16 @@ def duration_card(p, y=136, routine=("Desk stretches · 2 min 40 s", BREAK), bre
         return
     label, color = routine
     p.add(f'<rect x="28" y="{y + 152}" width="{PW - 56}" height="46" rx="12" fill="{color}" fill-opacity="0.10"/>')
-    p.add(f'<circle cx="48" cy="{y + 175}" r="9" fill="none" stroke="{color}" stroke-width="2"/>'
-          f'<path d="M48 {y + 169} L48 {y + 175} L52 {y + 178}" stroke="{color}" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    if color == AMBER:
+        p.add(f'<g transform="translate(48 {y + 175})" fill="none" stroke="{color}" stroke-width="2" '
+              f'stroke-linejoin="round" stroke-linecap="round"><path d="M0 -10 L10 8 H-10 Z M0 -3 V1"/>'
+              f'<circle cy="4.5" r="1" fill="{color}" stroke="none"/></g>')
+    else:
+        p.add(f'<circle cx="48" cy="{y + 175}" r="9" fill="none" stroke="{color}" stroke-width="2"/>'
+              f'<path d="M48 {y + 169} L48 {y + 175} L52 {y + 178}" stroke="{color}" stroke-width="2" fill="none" stroke-linecap="round"/>')
     p.text(66, y + 180, label, size=15, weight=600, fill=color)
-    p.chevron(PW - 46, y + 175, color)
+    if not locked:
+        p.chevron(PW - 46, y + 175, color)
 
 
 # Screens
@@ -197,8 +203,46 @@ def routine_recovery(p):
     idle_main(p, None, messages=("The Break routine could not be restored.", "The timer has been cancelled."))
 
 
+MISSING_CHOICE = ("The selected routine is no longer available.", "Plain Break has been selected.")
+
+
+def missing_choice(p):
+    idle_main(p, None, messages=MISSING_CHOICE)
+
+
 def main_routine_chosen(p):
-    idle_main(p, ("Desk stretches · 3 min 20 s", BREAK))
+    idle_main(p, ("Desk stretches · 3 min 20 s ↻", BREAK))
+
+
+def completed_choice(p):
+    header(p, buttons=("gear",))
+    duration_card(p, routine=("Desk stretches · 3 min 20 s ↻", BREAK))
+    green = "#286D40"
+    p.card(370, 190, tint=(green, 0.10), stroke="#91AC91", width=2)
+    p.add('<circle cx="180" cy="422" r="25" fill="#286D40"/>'
+          '<path d="M170 423 L178 432 L191 411" stroke="white" fill="none" stroke-width="4" '
+          'stroke-linecap="round" stroke-linejoin="round"/>')
+    p.text(180, 482, "Cycle complete", 25, 700, anchor="middle")
+    for i, line in enumerate(("Restart for another Focus, or press Done", "to finish.")):
+        p.text(180, 509 + 19 * i, line, 14, fill=MESSAGE, anchor="middle")
+    p.button(578, "Restart", green)
+    p.button(644, "Done", SECONDARY)
+
+
+def locked_choice(p):
+    header(p, buttons=("pause", "x"), sub="Run Focus, confirm, then")
+    p.text(20, 132, "run Break.", size=14, fill=SECONDARY)
+    duration_card(p, y=152, routine=("Desk stretches · 3 min 20 s ↻", BREAK), locked=True)
+    p.add('<rect x="28" y="163" width="304" height="55" rx="10" fill="#1F635E" opacity=".10"/>'
+          '<path d="M30 171 V211" stroke="#1F635E" stroke-width="4" stroke-linecap="round"/>')
+    p.card(386, 190, tint=(FOCUS, 0.12), stroke="#789891", width=2)
+    p.text(180, 434, "Focus", 26, 700, FOCUS, "middle")
+    p.caps(180, 457, "Running", anchor="middle")
+    p.text(180, 511, "12:27", 46, 600, FOCUS, "middle")
+    p.text(180, 550, "Break Timer will wait for confirmation.", 14, fill=MESSAGE, anchor="middle")
+    p.add('<g opacity="0.25">')
+    p.button(596, "Start", SECONDARY)
+    p.add("</g>")
 
 
 def main_plain_break(p):
@@ -224,6 +268,8 @@ def routine_list(p, y, rows, editable):
         p.add('<g opacity="0.45">' if dim else "<g>")
         p.text(60, ry + 27, name, size=16, weight=600)
         p.add("</g>")
+        if dim:
+            detail = "⚠︎ " + detail
         p.text(60, ry + 47, detail, size=13, fill=AMBER if dim else SECONDARY)
         if editable and i:
             p.info(PW - 46, ry + 31)
@@ -233,7 +279,7 @@ def routine_list(p, y, rows, editable):
         p.text(32, ny + 33, "+  New Break routine", size=16, weight=600, fill=FOCUS)
 
 
-REPEATING_DETAIL = "3 min 20 sec · Repeats until Break ends"
+REPEATING_DETAIL = "3 min 20 sec · ↻ Repeats until Break ends"
 
 
 def break_routine_picker(p):
@@ -436,7 +482,8 @@ TOO_LONG_REASON = "Needs 3 min 20 sec. Break is 3 min."
 
 def confirmation(p, choice="guided", minutes=15):
     header(p, buttons=("x",))
-    p.card(152, 304, tint=(AMBER, 0.12), stroke=AMBER, width=2)
+    corrected = choice == "corrected"
+    p.card(152, 330 if corrected else 304, tint=(AMBER, 0.12), stroke=AMBER, width=2)
     p.cup(156, 178)
     p.text(180, 267, "Focus complete", 28, 700, AMBER, "middle")
     p.divider(303)
@@ -444,14 +491,41 @@ def confirmation(p, choice="guided", minutes=15):
         choice = "long"
     title, detail, action = {
         "guided": ("Desk stretches", REPEATING_DETAIL, "Start Guided Break"),
+        "corrected": ("Plain Break", MISSING_CHOICE, "Start Break"),
         "plain": ("Plain Break", "Countdown only", "Start Break"),
-        "long": ("Desk stretches", TOO_LONG_REASON, "Start Plain Break"),
+        "long": ("Desk stretches", "⚠︎ " + TOO_LONG_REASON, "Start Plain Break"),
     }[choice]
     p.text(36, 347, title, 18, 600)
     p.text(324, 347, "Change", 16, 600, FOCUS, "end")
-    p.text(36, 381, detail, 14, fill=AMBER if choice == "long" else SECONDARY)
-    p.text(36, 422, f"Break · {minutes} min", 15, 600, AMBER)
-    p.button(486, action, AMBER)
+    if corrected:
+        for i, line in enumerate(detail):
+            p.text(180, 381 + i * 21, line, 14, fill=MESSAGE, anchor="middle")
+    else:
+        p.text(36, 381, detail, 14, fill=AMBER if choice == "long" else SECONDARY)
+    p.text(36, 444 if corrected else 422, f"Break · {minutes} min", 15, 600, AMBER)
+    if choice == "guided":
+        p.add('<g opacity="0.45">')
+    p.button(510 if corrected else 486, action, AMBER)
+    if choice == "guided":
+        p.add("</g>")
+
+
+def large_choice(p):
+    """The scrolled confirmation at the largest text size, with a 50-character routine name."""
+    p.add('<g transform="translate(0,-80)">')
+    p.card(68, 634, tint=(AMBER, 0.12), stroke=AMBER, width=2)
+    p.text(36, 138, "Focus complete", 31, 700, AMBER)
+    p.divider(148)
+    for i, line in enumerate(("Morning", "stretches for", "shoulders,", "neck and", "forearms")):
+        p.text(36, 198 + i * 45, line, 39, 600)
+    p.text(36, 439, "Change", 32, 600, FOCUS)
+    for i, line in enumerate(("3 min 20 sec", "↻ Repeats until", "Break ends")):
+        p.text(36, 498 + i * 41, line, 32, 400, SECONDARY)
+    p.text(36, 655, "Break · 15 min", 33, 600, AMBER)
+    p.add(f'<rect x="24" y="722" width="312" height="100" rx="42" fill="{AMBER}" opacity=".45"/>')
+    for i, line in enumerate(("Start Guided", "Break")):
+        p.text(180, 761 + i * 37, line, 32, 600, "#ffffff", "middle")
+    p.add("</g>")
 
 
 def picker_while_waiting(p, minutes=15):
@@ -758,7 +832,11 @@ def about_page(p):
 # below the phone, never app text. Numbers match the screen catalogue in specs/ios/design/ and are never reused.
 SCREENS = {
     "01-main-routine-chosen": ("1 · Main screen, routine chosen", main_routine_chosen,
-                               ["Idle: Settings replaces ×. The routine line", "opens the Break routine picker (2)."]),
+                               ["↻ appears only when Repeat routine is on.", "Tap the row to choose a routine (2)."]),
+    "01-cycle-complete": ("01 · Cycle complete", completed_choice,
+                          ["The selection applies to the next cycle."]),
+    "01-focus-running": ("01 · Focus running", locked_choice,
+                         ["Routine selection is locked until Focus ends."]),
     "02-routine-picker": ("2 · Break routine picker", break_routine_picker,
                           ["Repeat replaces the rest estimate.", "One full run must still fit the Break.", "Unavailable reasons stay readable."]),
     "03-settings-routines": ("3 · Settings with routines", settings_general,
@@ -769,7 +847,7 @@ SCREENS = {
     "05-step-editor": ("5 · Step editor", step_editor,
                        ["Fields illustrate the four capabilities;", "I37 decides the real ones."]),
     "06-focus-complete-guided": ("6 · Focus complete", confirmation,
-                                 ["Change chooses. Start confirms."]),
+                                 ["Guided start is disabled in I40."]),
     "07-step-running": ("7 · Run 2", lambda p: guidance(p, run=2, remaining="11:26"),
                         ["14 seconds into the second run."]),
     "08-rest": ("8 · Rest", rest, ["3:20 complete. The Break continues."]),
@@ -827,6 +905,12 @@ SCREENS = {
                         ["The notice replaces the idle hint.", "Starting a new cycle clears it."]),
     "31-routine-recovery": ("31 · Routine recovery", routine_recovery,
                             ["This notice takes priority over the", "generic data repair message."]),
+    "32-missing-choice": ("32 · Missing routine at launch", missing_choice,
+                          ["A new choice or timer start clears the notice."]),
+    "06-large-choice": ("06 · Largest text, scrolled view", large_choice,
+                        ["The full name wraps. Scroll to reach the button."]),
+    "06-focus-complete-corrected": ("6 · Corrected choice", lambda p: confirmation(p, "corrected"),
+                                    ["The user still confirms the Break."]),
 }
 
 # Additional states of existing screens, rendered only on the review boards.

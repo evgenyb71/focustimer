@@ -9,6 +9,79 @@ struct TimerPresentation: Equatable {
     var displayedSeconds: Int?
     var notice: TimerStore.Notice?
     var alertsDenied: Bool
+    var correctedChoice = false
+    var confirmation: BreakOption = .plain
+    /// The configured Break length, for the line at the bottom of Focus complete.
+    var breakSeconds = 0
+
+    var correction: String? {
+        guard correctedChoice, notice != .routineRecovery, notice != .clockChange else { return nil }
+        return String(localized: .choiceCorrection)
+    }
+
+    /// What Focus complete shows below the choice.
+    enum ConfirmationNote: Equatable {
+        /// The missing-choice correction, in place of the choice's detail and any notice.
+        case correction(String)
+        /// The choice's detail, then the current notice if there is one.
+        case detail(notice: String?)
+    }
+
+    var confirmationNote: ConfirmationNote {
+        if let correction { return .correction(correction) }
+        return .detail(notice: notice?.text)
+    }
+
+    /// The Break length line on Focus complete, for example "Break · 5 min".
+    var breakLength: String { String(localized: .choiceDuration(Self.minutesText(breakSeconds))) }
+
+    /// The picker and confirmation share a summary. The compact row omits spare time.
+    struct BreakSummary {
+        let title: String
+        let detail: String
+        let length: String?
+        let repeats: Bool
+        let unavailable: Bool
+
+        init(option: BreakOption, name: String?, seconds: Int) {
+            unavailable = !option.canStartAsChosen
+            switch option {
+            case .plain:
+                title = String(localized: .choicePlain)
+                detail = String(localized: .choiceCountdown)
+                length = nil
+                repeats = false
+            case .guided(let routine):
+                title = routine.name
+                let total = routine.totalSeconds ?? 0
+                let duration = RoutineStep.shortDuration(total)
+                length = duration
+                repeats = routine.repeats
+                if routine.repeats {
+                    detail = String(localized: .choiceRepeating(duration))
+                } else if total < seconds {
+                    detail = String(localized: .choiceRest(duration, RoutineStep.shortDuration(seconds - total)))
+                } else {
+                    detail = duration
+                }
+            case .unavailable(_, let reason):
+                title = name ?? String(localized: .settingsDamagedFallbackName)
+                length = nil
+                repeats = false
+                detail = switch reason {
+                case .damaged, .missing: String(localized: .settingsDamaged)
+                case .noSteps: String(localized: .settingsNoStepsYet)
+                case .invalidStep: String(localized: .choiceInvalidStep)
+                case .longerThanBreak(let extra):
+                    String(localized: .choiceTooLong(RoutineStep.shortDuration(seconds + extra), TimerPresentation.minutesText(seconds)))
+                }
+            }
+        }
+
+        var compact: String {
+            String(localized: .choiceCompact(title, length ?? detail))
+        }
+    }
 
     /// How the status card presents the end of a phase.
     enum EndState: Equatable {
@@ -72,6 +145,7 @@ struct TimerPresentation: Equatable {
 
     /// The sentence on the status card: the current notice if there is one, otherwise what the phase means.
     var statusMessage: String {
+        if let correction { return correction }
         if let notice { return notice.text }
         return switch phase {
         case .idle: String(localized: .timerMessageIdle)
@@ -84,7 +158,12 @@ struct TimerPresentation: Equatable {
 
     var primaryButtonTitle: String {
         switch endState {
-        case .focusComplete: String(localized: .timerButtonStartBreak)
+        case .focusComplete:
+            switch confirmation {
+            case .plain: String(localized: .timerButtonStartBreak)
+            case .guided: String(localized: .choiceStartGuided)
+            case .unavailable: String(localized: .choiceStartPlain)
+            }
         case .breakComplete: String(localized: .timerButtonRestart)
         case nil: String(localized: .timerButtonStart)
         }

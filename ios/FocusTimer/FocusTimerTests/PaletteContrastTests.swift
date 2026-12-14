@@ -49,13 +49,11 @@ struct PaletteContrastTests {
     }
 
     @Test(arguments: Theme.allCases)
-    func durationTextMeetsAAOnTheFadedWaitingCard(theme: Theme) {
-        // While waiting for Break the duration card fades over the gradient; its labels and durations do not.
-        for background in [Palette.backgroundTop, Palette.backgroundBottom] {
-            let faded = value(Palette.card, theme).over(value(background, theme), opacity: Palette.waitingCardOpacity)
-            for text in [Palette.primaryText, Palette.secondaryText] {
-                #expect(value(text, theme).contrast(with: faded) >= Self.smallText, "\(text) on \(faded)")
-            }
+    func routineLabelsMeetAAOnTintedRows(theme: Theme) {
+        for accent in [Palette.breakTime, Palette.focusComplete] {
+            let ink = value(accent, theme)
+            let row = ink.over(value(Palette.card, theme), opacity: 0.10)
+            #expect(ink.contrast(with: row) >= Self.smallText)
         }
     }
 

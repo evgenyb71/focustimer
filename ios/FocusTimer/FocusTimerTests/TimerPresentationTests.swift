@@ -129,4 +129,36 @@ struct TimerPresentationTests {
         #expect(TimerPresentation.durationAccessibilityValue(seconds: 25 * 60, active: false) == "25 minutes")
         #expect(TimerPresentation.durationAccessibilityValue(seconds: 60, active: true) == "1 minute, active")
     }
+
+    @Test func breakSummariesUseConfiguredTimeAndPreferUnavailableReasons() {
+        var routine = Routine(id: UUID(), name: "Stretch", steps: [RoutineStep(name: "", durationSeconds: 180)])
+        func summary() -> TimerPresentation.BreakSummary {
+            let option = BreakOption(.routine(routine.id), routines: [.readable(routine)], breakSeconds: 180)
+            return .init(option: option, name: routine.name, seconds: 180)
+        }
+        #expect(summary().detail == "3 min")
+        routine.steps[0].durationSeconds = 120
+        #expect(summary().detail == "2 min · 1 min rest")
+        routine.repeats = true
+        #expect(summary().detail == "2 min · Repeats until Break ends")
+        routine.steps[0].durationSeconds = 181
+        #expect(summary().detail == "Needs 3 min 1 sec. Break is 3 min.")
+        #expect(!summary().repeats)
+    }
+
+    @Test func confirmationNotePutsTheCorrectionFirst() {
+        var shown = presentation(.waitingForAConfirm)
+        #expect(shown.confirmationNote == .detail(notice: nil))
+        shown.notice = .repair
+        #expect(shown.confirmationNote == .detail(notice: "Saved timer data was corrected."))
+        shown.correctedChoice = true
+        #expect(shown.confirmationNote == .correction(
+            "The selected routine is no longer available. Plain Break has been selected."))
+    }
+
+    @Test func breakLengthUsesWholeMinutes() {
+        var shown = presentation(.waitingForAConfirm)
+        shown.breakSeconds = 5 * 60
+        #expect(shown.breakLength == "Break · 5 min")
+    }
 }

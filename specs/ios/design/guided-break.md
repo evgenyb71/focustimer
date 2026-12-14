@@ -1,6 +1,6 @@
 # Guided Break screens
 
-The [catalogue](README.md#screen-catalogue) tracks each screen. For built screens use the [app screenshots](built-app.md). The [I61](../phases/I61-guided-break-design-review.md) approved designs cover choosing, confirming and following a routine. I40 reviews them again against I39 before implementation.
+The [catalogue](README.md#screen-catalogue) tracks each screen. For built screens use the [app screenshots](built-app.md). The [I61](../phases/I61-guided-break-design-review.md) approved designs cover choosing, confirming and following a routine. I40 implements the approved selection and confirmation screens. I62 adds guidance and rest.
 
 Desk stretches has four steps. In a 15-minute Break the [I37 example](../phases/I37-step-timing-design.md#topic-3-the-example-routine-as-timelines) takes 3:20 and leaves 11:40 for rest. Earlier I36 drawings use 2:40 and are preserved [below](#earlier-versions).
 
@@ -15,9 +15,9 @@ I61 variants: [confirmation](mockups/guided-break/overview-confirm.svg), [three 
 1. **Set up, once.** Settings (gear in the header, in idle and completed) → New Break routine. Name it, add steps, see the total. With no routines, Settings offers only New Break routine, Help, and About.
 2. **Choose.** Settings lists None (Plain Break) and each routine; tapping a row moves the checkmark, and ⓘ edits a routine. With a routine chosen, the main screen's Break row shows it ("Desk stretches · 3 min 20 s"), and tapping it opens the same list to choose only, which disables a routine that cannot run in this Break; in Plain mode the row shows only the duration, as today. Settings makes no such checks. Agreed in I52.
 3. **Focus.** Unchanged: Start, the countdown, Pause and Cancel.
-4. **Confirm Break.** Focus complete shows the choice and Break length. Change opens the choose-only picker when alternatives exist. Confirm with Start Break, Start Guided Break or Start Plain Break. The [alert rules](../phases/I36-guided-break-design.md#behavior-table-for-starting-break) also apply when the user changes their selection.
-5. **Follow.** Read the instruction and segment countdown, with Break remaining below. Each timed wait belongs to its repetition. Pause freezes both times. The screen stays awake during guidance.
-6. **Rest or repeat.** With Repeat off, the 3:20 routine leaves 11:40 of rest. With Repeat on, run 2 starts immediately and the Break ends 1:40 into run 5. An exact fit goes directly to Cycle complete.
+4. **Confirm Break.** Focus complete shows the choice and Break length. Change opens the choose-only picker when alternatives exist. Confirm with Start Break or Start Plain Break. Start Guided Break stays disabled until I62. The [alert rules](../phases/I36-guided-break-design.md#behavior-table-for-starting-break) also apply when the user changes their selection.
+5. **Follow (I62).** Read the instruction and segment countdown, with Break remaining below. Each timed wait belongs to its repetition. Pause freezes both times. The screen stays awake during guidance.
+6. **Rest or repeat (I62).** With Repeat off, the 3:20 routine leaves 11:40 of rest. With Repeat on, run 2 starts immediately and the Break ends 1:40 into run 5. An exact fit goes directly to Cycle complete.
 7. **Finish.** Unchanged: "Cycle complete" with Restart and Done. Restart runs the same choice again.
 
 ## Screens
@@ -26,9 +26,9 @@ Each screen fixes only what it must offer. The mockup shows intent in the light 
 
 ### 1. Main screen, idle, routine chosen
 
-**ID** `guided-break/01-main-routine-chosen` · **Status** Agreed: redesigned in I52 · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38, I40 · **Superseded by** none
+**ID** `guided-break/01-main-routine-chosen` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I52](../phases/I52-settings-design.md), [I40](../phases/I40-routine-selection.md) · **Builds it** I38, I40 · **Superseded by** none
 
-I52 design, approved: in idle the header offers only Settings, since there is nothing to cancel. The Break row's routine line shows the chosen routine and its length, and opens the Break routine picker (screen 2). Plain mode is screen 15, and a chosen routine that cannot run is screen 16. The [I36 version](#1-i36-version) is kept below.
+In Ready and Cycle complete, tap the routine line to open the picker (screen 2). Show the name and length of one run. Add ↻ beside the duration only when Repeat routine is on. With Repeat off, keep the [I52 layout](mockups/guided-break/01-main-routine-chosen.I52.svg). Plain mode is screen 15, and a chosen routine that cannot run is screen 16. The [I36 version](#1-i36-version) is kept below.
 
 <details><summary>Text wireframe</summary>
 
@@ -42,7 +42,7 @@ I52 design, approved: in idle the header offers only Settings, since there is no
 │ ─────────────────────────────────── │
 │ BREAK TIMER                [−] [+]  │
 │ 15 min                              │
-│ ◷ Desk stretches · 3 min 20 s     › │
+│ ◷ Desk stretches · 3 min 20 s ↻   › │
 ├─────────────────────────────────────┤
 │                READY                │
 │                --:--                │
@@ -56,13 +56,21 @@ I52 design, approved: in idle the header offers only Settings, since there is no
 
 ![Screen 1 mockup](mockups/guided-break/01-main-routine-chosen.svg)
 
+Cycle complete uses the same selectable row. The choice applies to the next cycle. Restart starts Focus and Done returns to Ready.
+
+![Cycle complete with a selected routine](mockups/guided-break/01-cycle-complete.svg)
+
+During running and paused Focus, keep the routine readable with its repeat or warning symbol. Hide the chevron and make the row read-only until Focus ends.
+
+![Focus with a locked routine choice](mockups/guided-break/01-focus-running.svg)
+
 ### 2. Break routine picker
 
-**ID** `guided-break/02-routine-picker` · **Status** Agreed: updated in I39 · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md), [I39](../phases/I39-guided-break-execution.md) · **Builds it** I40 · **Superseded by** none
+**ID** `guided-break/02-routine-picker` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md), [I39](../phases/I39-guided-break-execution.md), [I40](../phases/I40-routine-selection.md) · **Builds it** I40 · **Superseded by** none
 
 The routine line on the idle screen opens this choose-only sheet. Tapping a row moves the checkmark immediately. Done closes the picker. Editing stays in Settings. The [I52 picker](#2-i52-version) shows the duration and remaining rest for a routine that runs once.
 
-For a repeating routine, show the duration of one run and “Repeats until Break ends”. Wrap the description when needed. One full run must fit. If a routine cannot run, dim its name and show the reason at full contrast in place of the summary.
+Show ↻ before the repeat description and ⚠ before an unavailable reason. See the [I39 version](mockups/guided-break/02-routine-picker.I39.svg) for the earlier layout. For a repeating routine, show the duration of one run and “Repeats until Break ends”. Wrap the description when needed. One full run must fit. If a routine cannot run, dim its name and show the reason at full contrast in place of the summary.
 
 <details><summary>Text wireframe</summary>
 
@@ -73,12 +81,12 @@ For a repeating routine, show the duration of one run and “Repeats until Break
 │   None                              │
 │   Plain Break, countdown only       │
 │ ✓ Desk stretches                    │
-│   3 min 20 sec · Repeats until      │
+│   3 min 20 sec · ↻ Repeats until    │
 │   Break ends                        │
 │   Eye rest                          │
 │   1 min · 14 min rest               │
 │   Neck reset                        │  name dimmed
-│   No steps yet                      │  reason at full contrast
+│   ⚠ No steps yet                    │  reason at full contrast
 └─────────────────────────────────────┘
 ```
 
@@ -88,9 +96,9 @@ For a repeating routine, show the duration of one run and “Repeats until Break
 
 ### 3. Settings with routines
 
-**ID** `guided-break/03-settings-routines` · **Status** Agreed: redesigned in I52 · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38; Help and About I55 · **Superseded by** none
+**ID** `guided-break/03-settings-routines` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38, I40; Help and About I55 · **Superseded by** none
 
-I52 design, approved (the user's layout): one general Settings list, opened from the gear in idle and completed, with two sections. **Routines** starts with None (Plain Break), which can be chosen but not edited, then lists each routine with its steps and length, and ends with New Break routine. Tapping a row chooses it and moves the checkmark; the info button (ⓘ) on a routine opens it for editing. Round 2: Settings is for designing routines, so it makes no checks against the Break. Any routine, even one with no steps or longer than the Break, can be chosen or edited here, and its row shows only facts such as its steps and length. A user can design a routine first and set the Break length afterwards. The checks happen on the main screen: the routine line (screens 1 and 16), its picker (screen 2), and starting Break. The second section holds Help and About, whose content I55 designs. The choose and edit controls follow the current Apple Human Interface Guidelines, checked at I38's design review; the mockup uses the Wi-Fi list pattern (checkmark on the left, ⓘ on the right). Guidance settings join later as their own section (I41, I42). Choosing may stay unavailable in I38 until guided Breaks exist ([rollout gate](../roadmap.md#stage-2-guided-break), I38's row). Screen 10 is the same sheet before any routine exists. The [I36 version](#3-i36-version) is kept below.
+I52 design, approved (the user's layout): one general Settings list, opened from the gear in idle and completed, with two sections. **Routines** starts with None (Plain Break), which can be chosen but not edited, then lists each routine with its steps and length, and ends with New Break routine. Tapping a row chooses it and moves the checkmark; the info button (ⓘ) on a routine opens it for editing. Round 2: Settings is for designing routines, so it makes no checks against the Break. Any routine, even one with no steps or longer than the Break, can be chosen or edited here, and its row shows only facts such as its steps and length. A user can design a routine first and set the Break length afterwards. The checks happen on the main screen: the routine line (screens 1 and 16), its picker (screen 2), and starting Break. The second section holds Help and About, whose content I55 designs. The choose and edit controls follow the current Apple Human Interface Guidelines, checked at I38's design review; the mockup uses the Wi-Fi list pattern (checkmark on the left, ⓘ on the right). Guidance settings join later as their own section (I41, I42). Screen 10 is the same sheet before any routine exists. The [I36 version](#3-i36-version) is kept below.
 
 <details><summary>Text wireframe</summary>
 
@@ -193,9 +201,9 @@ Annotation: the fields illustrate the four capabilities; I37 decides the real on
 
 ### 6. Focus complete, guided Break next
 
-**ID** `guided-break/06-focus-complete-guided` · **Status** Agreed: updated in I39 · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md) · **Builds it** I40 · **Superseded by** none
+**ID** `guided-break/06-focus-complete-guided` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md), [I40](../phases/I40-routine-selection.md) · **Builds it** I40 · **Superseded by** none
 
-Show the choice and total Break length in the amber card. When Repeat is on and a full run fits, show the length of one run and “Repeats until Break ends”, as in both pickers. Wrap the summary at larger text sizes. When Repeat is off, keep the [single-run summary](#6-i61-version) with any remaining rest. Durations remain locked. Change opens 11 without starting Break. With None selected, show “Plain Break”, “Countdown only” and Start Break. Omit Change when there are no alternatives. See the [three variants](mockups/guided-break/overview-confirm.svg).
+Show the choice and total Break length in the amber card. I40 adds ↻ to the [I39 design](mockups/guided-break/06-focus-complete-guided.I39.svg) when Repeat is on. Start Guided Break stays disabled until I62. When Repeat is on and a full run fits, show the length of one run and “Repeats until Break ends”, as in both pickers. Wrap the summary at larger text sizes. When Repeat is off, keep the [single-run summary](#6-i61-version) with any remaining rest. Durations remain locked. Change opens 11 without starting Break. With None selected, show “Plain Break”, “Countdown only” and Start Break. Omit Change when there are no alternatives. See the [three variants](mockups/guided-break/overview-confirm.svg).
 
 <details><summary>Text wireframe</summary>
 
@@ -208,7 +216,8 @@ Show the choice and total Break length in the amber card. When Repeat is on and 
 │           Focus complete                │
 ├─────────────────────────────────────────┤
 │ Desk stretches              Change      │
-│ 3 min 20 sec · Repeats until Break ends │
+│ 3 min 20 sec · ↻ Repeats until          │
+│ Break ends                              │
 │ Break · 15 min                          │
 ├─────────────────────────────────────────┤
 │         [ Start Guided Break ]          │
@@ -219,9 +228,17 @@ Show the choice and total Break length in the amber card. When Repeat is on and 
 
 ![Screen 6 mockup](mockups/guided-break/06-focus-complete-guided.svg)
 
+If launch corrects a missing choice to Plain Break and Focus has expired, replace “Countdown only” with the [same correction as Ready](#32-missing-routine-at-launch). Require an explicit Start Break. The old alert cannot start the corrected choice.
+
+![Screen 6 with a corrected choice](mockups/guided-break/06-focus-complete-corrected.svg)
+
+At the largest text size, wrap the entire 50-character name and put Change below it. Allow the description and button to wrap and the page to scroll.
+
+![Large-text confirmation](mockups/guided-break/06-large-choice.svg)
+
 ### 7. Guided Break, a step running
 
-**ID** `guided-break/07-step-running` · **Status** Agreed: updated in I39 · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md) · **Builds it** I40 · **Superseded by** none
+**ID** `guided-break/07-step-running` · **Status** Agreed: updated in I39 · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md) · **Builds it** I62 · **Superseded by** none
 
 At 0:12, show “Wait after repetition 2 of 10” with 0:02 left and 14:48 remaining. At 0:14 the third repetition starts. When paused, keep both values, show “Paused” in bold amber at the top right of the card and replace Pause with Resume. [Compare all three states](mockups/guided-break/overview-follow.svg).
 
@@ -258,7 +275,7 @@ At the [largest text size](mockups/guided-break/overview-access.svg), keep the c
 
 ### 8. Rest after the routine
 
-**ID** `guided-break/08-rest` · **Status** Agreed: redesigned in I61 · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md) · **Builds it** I40 · **Superseded by** none
+**ID** `guided-break/08-rest` · **Status** Agreed: redesigned in I61 · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md) · **Builds it** I62 · **Superseded by** none
 
 [The last wait, Once and rest](mockups/guided-break/overview-rest.svg) are distinct states. Step 1 includes a wait after repetition 10. The last step, Relax, runs once for 30 seconds. Rest shows the time remaining until the same Break deadline. Skip this screen on an exact fit. Cycle complete keeps Restart and Done.
 
@@ -281,9 +298,9 @@ At the [largest text size](mockups/guided-break/overview-access.svg), keep the c
 
 ### 9. Failure: the chosen routine is longer than the Break
 
-**ID** `guided-break/09-routine-too-long` · **Status** Agreed: updated in I61 · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md) · **Builds it** I40 · **Superseded by** none
+**ID** `guided-break/09-routine-too-long` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I40](../phases/I40-routine-selection.md) · **Builds it** I40 · **Superseded by** none
 
-This is the unavailable variant of 06. A selected routine that is too long, empty or damaged stays selected with a reason. Only an explicit Start Plain Break can start Break without changing the choice. A missing routine instead falls back to None with a correction notice. An older alert never starts a different choice. See the [I61 cases](../phases/I61-guided-break-design-review.md#confirmation-walkthrough).
+This is the unavailable variant of 06. Show ⚠ beside the reason in the [I61 layout](mockups/guided-break/09-routine-too-long.I61.svg). A selected routine that is too long, empty or damaged stays selected with a reason. Only an explicit Start Plain Break can start Break without changing the choice. A missing routine instead falls back to None with a correction notice. An older alert never starts a different choice. See the [I61 cases](../phases/I61-guided-break-design-review.md#confirmation-walkthrough).
 
 <details><summary>Text wireframe</summary>
 
@@ -296,7 +313,7 @@ This is the unavailable variant of 06. A selected routine that is too long, empt
 │           Focus complete                │
 ├─────────────────────────────────────────┤
 │ Desk stretches              Change      │
-│ Needs 3 min 20 sec. Break is 3 min.     │
+│ ⚠ Needs 3 min 20 sec. Break is 3 min.   │
 │ Break · 3 min                           │
 ├─────────────────────────────────────────┤
 │          [ Start Plain Break ]          │
@@ -309,7 +326,7 @@ This is the unavailable variant of 06. A selected routine that is too long, empt
 
 ### 10. Settings, no routines yet
 
-**ID** `guided-break/10-settings-empty` · **Status** Agreed: redesigned in I52 · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38; Help and About I55 · **Superseded by** none
+**ID** `guided-break/10-settings-empty` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38, I40; Help and About I55 · **Superseded by** none
 
 I52 design, approved, from the user's direction: a New Break routine button and the Help row, with no explanation, no extra link, and no example action, since that information would be used once. Demo routines are I53. None is not listed until a routine exists, because it would be the only choice. The [I36 version](#10-i36-version) is kept below.
 
@@ -333,9 +350,9 @@ I52 design, approved, from the user's direction: a New Break routine button and 
 
 ### 11. Routine picker while waiting for Break
 
-**ID** `guided-break/11-picker-while-waiting` · **Status** Agreed: updated in I39 · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md) · **Builds it** I40 · **Superseded by** none
+**ID** `guided-break/11-picker-while-waiting` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md), [I40](../phases/I40-routine-selection.md) · **Builds it** I40 · **Superseded by** none
 
-Change opens the same choose-only list as 02. Selection is immediate. Done dismisses the sheet. Neither starts Break. Repeat replaces the rest estimate only when a full run fits. Otherwise the reason takes priority. No creation, editing or duration changes during the cycle. If opened with no routines, only None is available. The [fit examples](mockups/guided-break/overview-fit.svg) show separate 3-, 5- and 15-minute cycles. A checkmark identifies the saved choice even if it is now unavailable. Dim the name and keep the explanation readable.
+Change opens the same choose-only list as 02. Add ↻ for repeat and ⚠ for unavailable reasons to the [I39 layout](mockups/guided-break/11-picker-while-waiting.I39.svg). Selection is immediate. Done dismisses the sheet. Neither starts Break. Repeat replaces the rest estimate only when a full run fits. Otherwise the reason takes priority. No creation, editing or duration changes during the cycle. If opened with no routines, only None is available. The [fit examples](mockups/guided-break/overview-fit.svg) show separate 3-, 5- and 15-minute cycles. A checkmark identifies the saved choice even if it is now unavailable. Dim the name and keep the explanation readable.
 
 <details><summary>Text wireframe</summary>
 
@@ -346,12 +363,12 @@ Change opens the same choose-only list as 02. Selection is immediate. Done dismi
 │    None                                 │
 │    Plain Break, countdown only          │
 │  ✓ Desk stretches                       │
-│    3 min 20 sec · Repeats until         │
+│    3 min 20 sec · ↻ Repeats until       │
 │    Break ends                           │
 │    Eye rest                             │
 │    1 min · 14 min rest                  │
 │    Neck reset                           │
-│    No steps yet                         │
+│    ⚠ No steps yet                       │
 └─────────────────────────────────────────┘
 ```
 
@@ -477,9 +494,9 @@ Today's idle screen with Settings in place of ×; the only visible change to the
 
 ### 16. Main screen, chosen routine cannot run
 
-**ID** `guided-break/16-main-routine-unavailable` · **Status** Agreed · **Decided in** [I52](../phases/I52-settings-design.md) · **Builds it** I38, I40 · **Superseded by** none
+**ID** `guided-break/16-main-routine-unavailable` · **Status** Built (I40) · **Decided in** [I52](../phases/I52-settings-design.md), [I40](../phases/I40-routine-selection.md) · **Builds it** I38, I40 · **Superseded by** none
 
-The routine line when the chosen routine cannot run in the current Break, here after Break was shortened to 3 minutes: the name and the reason in amber, for example "Desk stretches needs 3 min 20 s", or "Neck reset has no steps". Start still runs Focus. At Focus complete only Plain Break can start, as the [I36 behavior table](../phases/I36-guided-break-design.md#behavior-table-for-starting-break) sets out. Tapping the line opens the picker.
+Replace the [I52 clock](mockups/guided-break/16-main-routine-unavailable.I52.svg) with a warning triangle and hide ↻ while unavailable. Show the name and reason in amber, for example "Desk stretches needs 3 min 20 s", or "Neck reset has no steps". Start still runs Focus. At Focus complete only Plain Break can start, as the [I36 behavior table](../phases/I36-guided-break-design.md#behavior-table-for-starting-break) sets out. Tapping the line opens the picker.
 
 <details><summary>Text wireframe</summary>
 
@@ -493,7 +510,7 @@ The routine line when the chosen routine cannot run in the current Break, here a
 │ ─────────────────────────────────── │
 │ BREAK TIMER                [−] [+]  │
 │ 3 min                               │
-│ ◷ Desk stretches needs 3 min 20 s › │  amber
+│ ⚠ Desk stretches needs 3 min 20 s › │  amber
 ├─────────────────────────────────────┤
 │                READY                │
 │                --:--                │
@@ -509,9 +526,9 @@ The routine line when the chosen routine cannot run in the current Break, here a
 
 ### 17. Settings, authoring only (I38)
 
-**ID** `guided-break/17-settings-authoring` · **Status** Built in [I38](../phases/I38-routine-list.md); Help and About built in [I55](../phases/I55-help-about.md) · **Decided in** [I38](../phases/I38-routine-list.md); updated in [I55](../phases/I55-help-about.md) · **Builds it** I38; Help and About I55 · **Superseded by** none
+**ID** `guided-break/17-settings-authoring` · **Status** Superseded by `guided-break/03-settings-routines` (I40) · **Decided in** [I38](../phases/I38-routine-list.md); updated in [I55](../phases/I55-help-about.md) · **Builds it** I38; Help and About I55 · **Superseded by** `guided-break/03-settings-routines` (I40)
 
-The interim Settings for the authoring-only rollout: the routine list without None or checkmarks, since choosing arrives with I40, then a second section with Help and About (I55), each opening its own page inside Settings (screens 28 and 29). Each row shows the routine's name and its steps and total, or "No steps yet", and opens its routine editor (screen 4) with a chevron, the standard control for a row that opens details. A damaged routine shows its name if it can be read, with "Can't be read" in amber; tapping it asks to remove it (screen 22). New Break routine ends the list (screen 19). Screen 3 stays the target that I40 and I55 complete.
+The former Settings list before I40 had no None row or checkmarks. A second section with Help and About (I55), each opening its own page inside Settings (screens 28 and 29). Each row shows the routine's name and its steps and total, or "No steps yet", and opens its routine editor (screen 4) with a chevron, the standard control for a row that opens details. A damaged routine shows its name if it can be read, with "Can't be read" in amber; tapping it asks to remove it (screen 22). New Break routine ends the list (screen 19). Screen 3 stays the target that I40 and I55 complete.
 
 <details><summary>Text wireframe</summary>
 
@@ -539,7 +556,7 @@ The interim Settings for the authoring-only rollout: the routine list without No
 
 ### 18. Settings, no routines (I38)
 
-**ID** `guided-break/18-settings-authoring-empty` · **Status** Built in [I38](../phases/I38-routine-list.md); Help and About built in [I55](../phases/I55-help-about.md) · **Decided in** [I38](../phases/I38-routine-list.md); updated in [I55](../phases/I55-help-about.md) · **Builds it** I38; Help and About I55 · **Superseded by** none
+**ID** `guided-break/18-settings-authoring-empty` · **Status** Superseded by `guided-break/10-settings-empty` (I40) · **Decided in** [I38](../phases/I38-routine-list.md); updated in [I55](../phases/I55-help-about.md) · **Builds it** I38; Help and About I55 · **Superseded by** `guided-break/10-settings-empty` (I40)
 
 The interim version of screen 10: New Break routine, then Help and About (I55). It matches screen 10, which has no None row either until a routine exists.
 
@@ -634,6 +651,8 @@ Delete Break routine asks first, with the standard iOS confirmation: the routine
 **ID** `guided-break/22-damaged-remove-confirm` · **Status** Built in [I38](../phases/I38-routine-list.md) · **Decided in** [I38](../phases/I38-routine-list.md) · **Builds it** I38 · **Superseded by** none
 
 Tapping a damaged routine never opens it as a blank routine. It asks to remove it, with the same confirmation pattern. Until the user removes it, its saved data is kept unchanged, and saving the other routines writes it back as found (I54).
+
+A damaged routine that remains the saved choice has an aligned checkmark and exposes its selected state to VoiceOver. See the [built Settings row](built-app.md#selected-damaged-routine-in-settings-i40).
 
 <details><summary>Text wireframe</summary>
 
@@ -912,6 +931,14 @@ If an active Guided Break cannot resume because the routine is missing, damaged 
 </details>
 
 ![Screen 31 mockup](mockups/guided-break/31-routine-recovery.svg)
+
+### 32. Missing routine at launch
+
+**ID** `guided-break/32-missing-choice` · **Status** Built (I40) · **Decided in** [I40](../phases/I40-routine-selection.md) · **Builds it** I40 · **Superseded by** none
+
+If the saved choice is missing at launch, select Plain Break and replace the Ready hint with the explanation. Clear it on explicit selection or timer start. A damaged routine with a readable ID stays selected and unavailable.
+
+![Screen 32 mockup](mockups/guided-break/32-missing-choice.svg)
 
 ## Earlier versions
 

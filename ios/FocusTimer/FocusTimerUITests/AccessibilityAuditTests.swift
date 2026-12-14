@@ -11,6 +11,8 @@ final class AccessibilityAuditTests: XCTestCase {
         case focusRunning
         case focusPaused
         case waitingForBreak
+        case choiceReady, choicePicker, guidedConfirmation, waitingPicker, unavailableConfirmation
+        case correctedReady, correctedConfirmation
         case cycleComplete
         /// I38: Settings with two routines and a damaged entry, opened from the idle header.
         case settingsWithRoutines
@@ -29,13 +31,14 @@ final class AccessibilityAuditTests: XCTestCase {
         var isSettings: Bool {
             switch self {
             case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep, .help, .about: true
-            case .idle, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete: false
+            case .choiceReady, .choicePicker, .guidedConfirmation, .waitingPicker, .unavailableConfirmation,
+                 .correctedReady, .correctedConfirmation, .idle, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete: false
             }
         }
 
         /// Screens audited in several scrolled parts at the largest text size, where their content runs below the
         /// fold: the main screens, and Help, a page of text inside Settings (Codex review of I55).
-        var scrollsAtLargerSizes: Bool { !isSettings || self == .help || self == .routineEditor }
+        var scrollsAtLargerSizes: Bool { !isSettings || self == .settingsWithRoutines || self == .help || self == .routineEditor }
     }
 
     static let largestTextSize = "UICTContentSizeCategoryAccessibilityXXXL"
@@ -86,7 +89,7 @@ final class AccessibilityAuditTests: XCTestCase {
         // Help scrolls on its own page inside the Settings sheet, over the main screen's scroll view.
         let scrollView = switch screen {
         case .help: app.scrollViews["helpPage"]
-        case .routineEditor: app.collectionViews.firstMatch
+        case .routineEditor, .choicePicker, .waitingPicker, .settingsWithRoutines: app.collectionViews.firstMatch
         default: app.scrollViews.firstMatch
         }
         let parts = textSize == nil || !screen.scrollsAtLargerSizes ? 1 : Self.largestTextParts
@@ -125,13 +128,20 @@ final class AccessibilityAuditTests: XCTestCase {
 
     /// Reaches a Settings screen by tapping from the idle main screen; other screens are reached by seeding alone.
     private func open(_ screen: Screen, in app: XCUIApplication) throws {
+        if screen == .choicePicker || screen == .waitingPicker {
+            let button = app.buttons[screen == .choicePicker ? "routinePickerButton" : "changeRoutineButton"]
+            XCTAssertTrue(button.waitForExistence(timeout: 5))
+            button.tap()
+            XCTAssertTrue(app.navigationBars["Break routine"].waitForExistence(timeout: 5))
+            return
+        }
         guard screen.isSettings else { return }
         let settings = app.buttons["settingsButton"]
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "\(screen): no Settings button in idle")
         settings.tap()
         switch screen {
         case .routinePage:
-            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Desk stretches'")).firstMatch
+            let row = app.buttons["Edit Desk stretches"]
             XCTAssertTrue(row.waitForExistence(timeout: 5), "routinePage: no Desk stretches row")
             row.tap()
             XCTAssertTrue(app.textFields["routineNameField"].waitForExistence(timeout: 5), "routinePage did not open")
@@ -141,7 +151,7 @@ final class AccessibilityAuditTests: XCTestCase {
             new.tap()
             XCTAssertTrue(app.textFields["newRoutineNameField"].waitForExistence(timeout: 5), "newRoutine did not open")
         case .routineEditor, .stepEditor, .newStep:
-            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Desk stretches'")).firstMatch
+            let row = app.buttons["Edit Desk stretches"]
             XCTAssertTrue(row.waitForExistence(timeout: 5), "\(screen): no Desk stretches row")
             row.tap()
             XCTAssertTrue(app.textFields["routineNameField"].waitForExistence(timeout: 5), "\(screen): the routine editor did not open")
@@ -165,7 +175,8 @@ final class AccessibilityAuditTests: XCTestCase {
             // The empty state, not a list left by an earlier test: no routine rows at all.
             XCTAssertFalse(Self.anyLabel(containing: "No steps yet", in: app).exists, "settingsEmpty: routines are listed")
             XCTAssertFalse(Self.anyLabel(containing: "Can't be read", in: app).exists, "settingsEmpty: a damaged routine is listed")
-        case .idle, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete:
+        case .choiceReady, .choicePicker, .guidedConfirmation, .waitingPicker, .unavailableConfirmation,
+                 .correctedReady, .correctedConfirmation, .idle, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete:
             break
         }
     }
@@ -196,11 +207,21 @@ final class AccessibilityAuditTests: XCTestCase {
                 "pause or resume": app.buttons.matching(NSPredicate(format: "label IN {'Pause timer', 'Resume timer'}")).firstMatch,
             ]
         case .waitingForBreak:
-            ["Start Break": app.buttons["Start Break"]]
+            ["Start Break": primary, "plain": app.staticTexts["Plain Break"]]
+        case .choiceReady:
+            ["routine": app.buttons["routinePickerButton"]]
+        case .choicePicker, .waitingPicker:
+            ["None": anyLabel(containing: "Plain Break, countdown only", in: app),
+             "reason": anyLabel(containing: "Needs 3 min 1 sec", in: app)]
+        case .guidedConfirmation, .unavailableConfirmation:
+            ["Change": app.buttons["changeRoutineButton"], "start": primary]
+        case .correctedReady, .correctedConfirmation:
+            ["correction": anyLabel(containing: "Plain Break has been selected", in: app)]
         case .cycleComplete:
             ["Restart": app.buttons["Restart"], "Done": app.buttons["doneButton"], "Settings": app.buttons["settingsButton"]]
         case .settingsWithRoutines:
             [
+                "Edit": app.buttons["Edit Desk stretches"],
                 "a routine": app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Desk stretches'")).firstMatch,
                 "the damaged routine": app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Morning set'")).firstMatch,
                 "New Break routine": app.buttons["newRoutineButton"],
@@ -306,26 +327,29 @@ final class AccessibilityAuditTests: XCTestCase {
         let now = Date().timeIntervalSinceReferenceDate
         let cycle = UUID().uuidString
         let damagedID = UUID().uuidString
-        let state: [String: Any] = switch screen {
+        var state: [String: Any] = switch screen {
         case .routineRecovery:
             ["phase": "runningB", "paused": true, "remainingSeconds": 75, "cycleID": cycle, "activeRoutineID": damagedID]
-        case .idle: ["phase": "idle", "paused": false]
+        case .idle, .choiceReady, .choicePicker, .correctedReady: ["phase": "idle", "paused": false]
         case .focusRunning: ["phase": "runningA", "endTimestamp": now + 750, "paused": false, "cycleID": cycle]
         case .focusPaused: ["phase": "runningA", "paused": true, "remainingSeconds": 750, "cycleID": cycle]
-        case .waitingForBreak: ["phase": "runningA", "endTimestamp": now - 5, "paused": false, "cycleID": cycle]
+        case .waitingForBreak, .waitingPicker, .guidedConfirmation, .unavailableConfirmation, .correctedConfirmation: ["phase": "runningA", "endTimestamp": now - 5, "paused": false, "cycleID": cycle]
         case .cycleComplete: ["phase": "runningB", "endTimestamp": now - 5, "paused": false, "cycleID": cycle]
         case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep, .help, .about:
             ["phase": "idle", "paused": false]
         }
-        let config: [String: Any] = ["durationASeconds": 25 * 60, "durationBSeconds": 5 * 60]
-        var arguments = [
-            "-config", plistData(config),
-            "-state", plistData(state),
-            "-schemaVersion", plistData(5),
-        ]
+        var config: [String: Any] = ["durationASeconds": 25 * 60, "durationBSeconds": 5 * 60]
         // Every launch states its routines, because a missing argument would read whatever an earlier test saved in
         // the app's container. Settings screens with routines get two and one entry this version cannot read.
         let routines: [[String: Any]] = switch screen {
+        case .choiceReady, .choicePicker, .guidedConfirmation, .waitingPicker, .unavailableConfirmation:
+            [("Morning stretches for shoulders, neck and forearms", 120), ("Exact fit", 180), ("Too long", 181)].map { name, seconds in
+                ["id": UUID().uuidString, "name": name, "repeats": seconds == 120, "steps": [
+                    ["name": "Stretch", "durationSeconds": seconds, "repeatCount": 1, "waitSeconds": 0] as [String: Any]
+                ]] as [String: Any]
+            }
+        case .correctedReady, .correctedConfirmation:
+            []
         case .routineRecovery:
             [["id": damagedID, "name": "Morning set", "steps": [["kind": "video"]]]]
         case .settingsWithRoutines, .routinePage, .newRoutine:
@@ -345,8 +369,17 @@ final class AccessibilityAuditTests: XCTestCase {
         case .idle, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete, .settingsEmpty, .help, .about:
             []
         }
-        arguments += ["-routines", plistData(routines)]
-        return arguments
+        switch screen {
+        case .choiceReady, .choicePicker, .guidedConfirmation, .waitingPicker, .unavailableConfirmation:
+            config["breakRoutineID"] = routines[screen == .unavailableConfirmation ? 2 : 0]["id"]
+            config["durationBSeconds"] = 180
+        case .correctedReady, .correctedConfirmation:
+            config["breakRoutineID"] = UUID().uuidString
+        default: break
+        }
+        if state["phase"] as? String == "runningA" { state["namedRoutineID"] = config["breakRoutineID"] }
+        return ["-config", plistData(config), "-state", plistData(state), "-schemaVersion", plistData(5),
+                "-routines", plistData(routines)]
     }
 
     /// JSON, as the app saves it, written as an old-style property-list data literal for the argument domain.

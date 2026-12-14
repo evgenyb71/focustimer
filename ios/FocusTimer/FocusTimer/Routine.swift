@@ -134,6 +134,10 @@ nonisolated enum BreakOption: Equatable {
         }
     }
 
+    var isGuided: Bool {
+        if case .guided = self { true } else { false }
+    }
+
     /// True when the choice can start as chosen: Plain Break, or a routine that can run.
     var canStartAsChosen: Bool {
         if case .unavailable = self { false } else { true }

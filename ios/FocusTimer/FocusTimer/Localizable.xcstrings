@@ -97,6 +97,198 @@
         }
       }
     },
+    "choice.change": {
+      "comment": "Open the routine picker after Focus without starting Break.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change"
+          }
+        }
+      }
+    },
+    "choice.compact": {
+      "comment": "Break row. The first value is the routine name and the second is its duration or reason it cannot run.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "choice.correction": {
+      "comment": "Launch correction when the saved routine is missing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected routine is no longer available. Plain Break has been selected."
+          }
+        }
+      }
+    },
+    "choice.countdown": {
+      "comment": "Explanation below Plain Break on confirmation.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Countdown only"
+          }
+        }
+      }
+    },
+    "choice.duration": {
+      "comment": "Total Break length on confirmation, with a formatted duration.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break · %@"
+          }
+        }
+      }
+    },
+    "choice.edit": {
+      "comment": "VoiceOver label for the separate info button. The placeholder is the routine name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit %@"
+          }
+        }
+      }
+    },
+    "choice.invalidStep": {
+      "comment": "The selected routine contains an invalid step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A step needs editing."
+          }
+        }
+      }
+    },
+    "choice.none": {
+      "comment": "Select no routine for Break.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "choice.noneDetail": {
+      "comment": "Description under None in Settings and the routine picker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plain Break, countdown only"
+          }
+        }
+      }
+    },
+    "choice.picker": {
+      "comment": "Title of the choose-only routine sheet.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break routine"
+          }
+        }
+      }
+    },
+    "choice.plain": {
+      "comment": "Confirmation title when no routine is selected.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plain Break"
+          }
+        }
+      }
+    },
+    "choice.repeating": {
+      "comment": "The placeholder is the duration of one full run of a repeating routine.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Repeats until Break ends"
+          }
+        }
+      }
+    },
+    "choice.rest": {
+      "comment": "Duration of one routine followed by the leftover rest duration.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ rest"
+          }
+        }
+      }
+    },
+    "choice.startGuided": {
+      "comment": "Confirm the chosen guided routine after Focus.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Guided Break"
+          }
+        }
+      }
+    },
+    "choice.startPlain": {
+      "comment": "Start a countdown because the selected routine cannot run.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Plain Break"
+          }
+        }
+      }
+    },
+    "choice.tooLong": {
+      "comment": "Unavailable reason. The first duration is required and the second is available.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs %1$@. Break is %2$@."
+          }
+        }
+      }
+    },
     "help.alerts.body": {
       "comment": "Help section text. Name the Settings path as the system shows it in this language.",
       "extractionState": "manual",

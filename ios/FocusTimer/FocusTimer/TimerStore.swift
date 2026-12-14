@@ -150,8 +150,7 @@ final class TimerStore: ObservableObject {
     @Published private(set) var notice: Notice?
     /// The saved routines, in order. Settings changes them (I38, I56), only in idle and completed.
     @Published private(set) var routines: [SavedRoutine] = []
-    /// True when launch found that the chosen routine no longer exists and chose Plain Break instead, for the
-    /// correction notice of the Break screens (I40).
+    /// Keep the specific correction through a recovered Focus until a selection or timer start.
     @Published private(set) var routineChoiceFellBack = false
     /// True while the user has turned alerts off. Not saved; read at launch and on each activation.
     @Published private(set) var alertsDenied = false
@@ -252,6 +251,12 @@ final class TimerStore: ObservableObject {
     /// What the current routine choice gives in a Break of the configured length.
     var breakOption: BreakOption { option(for: configuration.routineChoice) }
 
+    func summary(for choice: RoutineChoice) -> TimerPresentation.BreakSummary {
+        TimerPresentation.BreakSummary(option: option(for: choice),
+                                       name: choice.routineID.flatMap { id in routines.first { $0.id == id }?.name },
+                                       seconds: configuration.normalized.durationBSeconds)
+    }
+
     /// The routine the running guided Break follows, or nil when it can no longer run.
     private var activeRoutine: Routine? {
         guard let id = state.activeRoutineID, case .guided(let routine) = option(for: .routine(id)) else { return nil }
@@ -263,7 +268,7 @@ final class TimerStore: ObservableObject {
     }
 
     /// Whether the Focus alert's OK may start Break: the choice it named is still the current choice, and that
-    /// choice can run. Nothing acts on it yet (I40).
+    /// choice can run. I40 additionally requires a plain choice.
     var namedChoiceCanStart: Bool {
         state.namedChoice == configuration.routineChoice && breakOption.canStartAsChosen
     }
@@ -272,7 +277,11 @@ final class TimerStore: ObservableObject {
     /// Settings, and every routine change, are available only in idle and completed, so a routine never changes
     /// during its cycle (I36, I54). The header offers Settings exactly when this is true.
     var canEditRoutines: Bool { state.phase == .idle || state.phase == .completed }
-    var canStart: Bool { state.phase == .idle || state.phase == .waitingForAConfirm || state.phase == .completed }
+    var canSelectRoutine: Bool { canEditRoutines || state.phase == .waitingForAConfirm }
+    var canStart: Bool {
+        if state.phase == .waitingForAConfirm { return !breakOption.isGuided }
+        return state.phase == .idle || state.phase == .completed
+    }
     var canPause: Bool { state.phase == .runningA || state.phase == .runningB }
     var canFinish: Bool { state.phase == .completed }
     /// A finished cycle ends with Done, so Cancel is not offered in completed.
@@ -283,7 +292,9 @@ final class TimerStore: ObservableObject {
     /// What the main screen shows and VoiceOver reads for the current state. The properties below forward to it.
     var presentation: TimerPresentation {
         TimerPresentation(phase: state.phase, paused: state.paused, displayedSeconds: displayedSeconds,
-                          notice: notice, alertsDenied: alertsDenied)
+                          notice: notice, alertsDenied: alertsDenied, correctedChoice: routineChoiceFellBack,
+                          confirmation: state.phase == .waitingForAConfirm ? breakOption : .plain,
+                          breakSeconds: configuration.normalized.durationBSeconds)
     }
 
     var endState: TimerPresentation.EndState? { presentation.endState }
@@ -297,7 +308,7 @@ final class TimerStore: ObservableObject {
     var statusTimeAccessibilityLabel: String { presentation.statusTimeAccessibilityLabel }
 
     func startOrConfirmBreak() {
-        notice = nil
+        guard canStart else { return }
         if state.phase == .waitingForAConfirm {
             startBreak()
             return
@@ -354,6 +365,7 @@ final class TimerStore: ObservableObject {
         // Checked before reconciling, as in `doneFromNotification`.
         guard let cycleID, cycleID == state.cycleID else { return }
         reconcileWithCurrentTime()
+        guard namedChoiceCanStart, configuration.routineChoice == .plain, !routineChoiceFellBack else { return }
         startBreak()
     }
 
@@ -433,6 +445,22 @@ final class TimerStore: ObservableObject {
 
     // MARK: Routines
 
+    /// Settings may choose any readable routine. While waiting, only a runnable choice is selectable.
+    func selectRoutine(_ choice: RoutineChoice) {
+        guard canSelectRoutine else { return }
+        if case .routine(let id) = choice {
+            guard case .readable? = routines.first(where: { $0.id == id }) else { return }
+            if state.phase == .waitingForAConfirm && !option(for: choice).canStartAsChosen { return }
+        }
+        if routineChoiceFellBack {
+            routineChoiceFellBack = false
+            if notice == .repair { notice = nil }
+        }
+        guard choice != configuration.routineChoice else { return }
+        configuration.routineChoice = choice
+        records.saveChoice(choice, state: state)
+    }
+
     /// Validates the whole draft before adding it to the end of the list and saving it. Returns its ID on success.
     @discardableResult
     func createRoutine(named name: String, steps: [RoutineStep] = [], repeats: Bool = false) -> UUID? {
@@ -465,8 +493,7 @@ final class TimerStore: ObservableObject {
         guard canEditRoutines, routines.indices.contains(index) else { return }
         let removed = routines.remove(at: index)
         if let id = removed.id, configuration.breakRoutineID == id {
-            configuration.breakRoutineID = nil
-            persistConfiguration()
+            selectRoutine(.plain)
         }
         persistRoutines()
     }
@@ -653,6 +680,7 @@ final class TimerStore: ObservableObject {
             cycleID: cycleID, namedRoutineID: namedRoutineID, activeRoutineID: activeRoutineID
         )
         notice = nil
+        routineChoiceFellBack = false
         persistState()
         updateDisplayedTime()
         scheduleCompletion(for: phase, at: deadline, now: now, cycleID: cycleID)
