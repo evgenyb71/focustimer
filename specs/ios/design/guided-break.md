@@ -652,6 +652,8 @@ Delete Break routine asks first, with the standard iOS confirmation: the routine
 
 Tapping a damaged routine never opens it as a blank routine. It asks to remove it, with the same confirmation pattern. Until the user removes it, its saved data is kept unchanged, and saving the other routines writes it back as found (I54).
 
+A damaged routine that remains the saved choice has an aligned checkmark and exposes its selected state to VoiceOver. See the [built Settings row](built-app.md#selected-damaged-routine-in-settings-i40).
+
 <details><summary>Text wireframe</summary>
 
 ```text

@@ -57,6 +57,12 @@ Reached by seeding routines through launch arguments, as the accessibility audit
 | --- | --- | --- |
 | <img src="screens/built/light-help.jpg" width="200" alt="Help with three short sections: Focus and Break, Alerts, Break routines"> | <img src="screens/built/light-about.jpg" width="200" alt="About with the app name, version 1.0 (1), and the data note"> | <img src="screens/built/dark-about.jpg" width="200" alt="About in dark appearance"> |
 
+### Selected damaged routine in Settings (I40)
+
+The saved choice keeps its checkmark when the routine cannot be read. Its name lines up with the other rows. Tapping it opens the removal confirmation.
+
+<img src="screens/built/light-settings-selected-damaged.jpg" width="240" alt="Settings with a selected damaged routine. Morning stretch has a checkmark and a warning that it cannot be opened.">
+
 ## Repeat and recovery (I39)
 
 The editor above shows Repeat off. Edit keeps the switch available. The recovery example starts with a paused Break whose saved routine has an unreadable step.

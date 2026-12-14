@@ -76,7 +76,9 @@ The original Xcode walkthrough above is the only manual check for I40. Live iOS 
 - The [roadmap's I62 row](../roadmap.md#stage-2-guided-break) now lists rewording the Focus alert body, which says OK starts Break although it starts nothing for a routine choice.
 - The user-reported check above now names the plain start action correctly. With None selected it reads Start Break.
 
-Agent-run on iPhone 17, iOS 26.5: `scripts/test.sh` ran 405 tests with 405 passed. `scripts/test.sh --ui` ran 11 with 10 passed and the existing expected 60-minute wheel failure. The first UI run could not launch the test runner because the simulator was busy, and the immediate rerun passed. The only visible change is that a damaged row in Settings now reserves the checkmark column like the other rows. No screenshot was recaptured for it.
+Agent-run on iPhone 17, iOS 26.5: `scripts/test.sh` ran 405 tests with 405 passed. `scripts/test.sh --ui` ran 11 with 10 passed and the existing expected 60-minute wheel failure. The first UI run could not launch the test runner because the simulator was busy, and the immediate rerun passed.
+
+A temporary UI test on iPhone 17e, iOS 26.5 verified the damaged routine was selected and None was unselected. The [Settings capture](../design/built-app.md#selected-damaged-routine-in-settings-i40) shows the aligned checkmark and warning.
 
 ## Review of the plan
 
