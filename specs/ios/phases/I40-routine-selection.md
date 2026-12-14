@@ -53,7 +53,8 @@ Tick an item only when it is done.
 - [x] Extend plain and guided selection flow tests and accessibility audits. Run the agent checks below and record results and limitations.
 - [x] Update design entries and screenshots, including plain Focus complete. Mark 17/18 superseded by 03/10 and keep the originals. Update mission, architecture, tech stack and the roadmap split.
 - [x] Record the user’s Xcode walkthrough. When it passes, mark verified and move only I40 to Completed, leaving I62 next.
-- [ ] When requested, commit, push and open the I40 PR with screenshots. Address correctness findings, rerun affected checks and record results.
+- [x] Commit, push and open [I40 PR #32](https://github.com/evgenyb71/focustimer/pull/32) with screenshots.
+- [ ] Review feedback, address correctness findings, rerun affected checks and record results.
 
 ## Checks
 
