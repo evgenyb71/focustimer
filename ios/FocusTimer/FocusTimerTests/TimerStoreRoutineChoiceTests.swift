@@ -70,7 +70,7 @@ struct TimerStoreRoutineChoiceTests {
         #expect(timer.breakOption == .plain)
         #expect(savedConfiguration()?.routineChoice == .plain)
         #expect(savedConfiguration()?.durationBSeconds == 5 * 60)
-        #expect(timer.statusMessage == TimerStore.Notice.repair.text)
+        #expect(timer.statusMessage == "The selected routine is no longer available. Plain Break has been selected.")
         // The routines record is never rewritten at launch.
         #expect(store.values["routines"] == savedRoutines)
     }
@@ -154,7 +154,7 @@ struct TimerStoreRoutineChoiceTests {
         clock.advance(by: 60)
         timer.reconcileWithCurrentTime()
 
-        timer.configuration.routineChoice = .plain
+        timer.selectRoutine(.plain)
 
         #expect(timer.breakOption.canStartAsChosen)
         #expect(!timer.namedChoiceCanStart)
@@ -189,5 +189,127 @@ struct TimerStoreRoutineChoiceTests {
         #expect(broken.repaired.phase == .waitingForAConfirm)
         #expect(broken.repaired.namedRoutineID == routine.id)
         #expect(TimerStore.TimerState(phase: .idle, namedRoutineID: routine.id).repaired == TimerStore.TimerState())
+    }
+
+    @Test func immediateChoiceAndDeletionPreserveSavedDurations() {
+        seed(choice: nil, routinesJSON: encoded([routine]))
+        let timer = makeTimer()
+        timer.configuration.durationASeconds = 600
+        timer.configuration.durationBSeconds = 120
+        timer.selectRoutine(.routine(routine.id))
+        timer.createRoutine(named: "Another")
+        timer.renameRoutine(id: routine.id, to: "Renamed")
+        #expect(makeTimer().configuration == .init(durationASeconds: 60, durationBSeconds: 300, breakRoutineID: routine.id))
+        #expect(timer.configuration.durationBSeconds == 120)
+        timer.deleteRoutine(at: 0)
+        #expect(makeTimer().configuration == .init(durationASeconds: 60, durationBSeconds: 300))
+    }
+
+    @Test func onlyWaitingAllowsSelectionDuringACycle() {
+        seed(choice: nil, routinesJSON: encoded([routine]))
+        let timer = makeTimer()
+        timer.startFocus()
+        for _ in 0..<2 {
+            timer.selectRoutine(.routine(routine.id))
+            #expect(timer.breakOption == .plain)
+            timer.pauseOrResume()
+        }
+        clock.advance(by: 60)
+        timer.reconcileWithCurrentTime()
+        timer.selectRoutine(.routine(routine.id))
+        #expect(!timer.canEditRoutines)
+        #expect(!timer.namedChoiceCanStart)
+        #expect(!timer.canStart)
+        #expect(timer.primaryButtonTitle == "Start Guided Break")
+        timer.startOrConfirmBreak()
+        timer.startBreakFromNotification(cycleID: timer.state.cycleID)
+        #expect(timer.state.phase == .waitingForAConfirm)
+        timer.selectRoutine(.plain)
+        timer.startOrConfirmBreak()
+        #expect(timer.state.phase == .runningB)
+        for _ in 0..<2 {
+            timer.selectRoutine(.routine(routine.id))
+            #expect(timer.breakOption == .plain)
+            timer.pauseOrResume()
+        }
+        clock.advance(by: 300)
+        timer.reconcileWithCurrentTime()
+        timer.selectRoutine(.routine(routine.id))
+        #expect(timer.breakOption == .guided(routine))
+    }
+
+    @Test(arguments: [180, 300])
+    func alertCannotSubstitutePlainBreak(seconds: Int) {
+        seed(choice: routine.id, routinesJSON: encoded([routine]))
+        let timer = makeTimer()
+        timer.configuration.durationBSeconds = seconds
+        timer.startFocus()
+        let cycle = timer.state.cycleID
+        clock.advance(by: 60)
+        timer.startBreakFromNotification(cycleID: cycle)
+        #expect(timer.state.phase == .waitingForAConfirm)
+        if seconds == 300 {
+            timer.selectRoutine(.plain)
+            timer.startBreakFromNotification(cycleID: cycle)
+            #expect(timer.state.phase == .waitingForAConfirm)
+        } else {
+            #expect(timer.primaryButtonTitle == "Start Plain Break")
+            timer.startOrConfirmBreak()
+            #expect(timer.state.phase == .runningB)
+            #expect(timer.state.activeRoutineID == nil)
+            #expect(timer.configuration.breakRoutineID == routine.id)
+        }
+    }
+
+    @Test func correctedChoiceNeedsConfirmationAfterExpiredFocus() {
+        seed(choice: routine.id, routinesJSON: encoded([routine]))
+        makeTimer().startFocus()
+        store.setData(encoded([Routine]()), forKey: "routines")
+        clock.advance(by: 60)
+        let timer = makeTimer()
+        timer.startBreakFromNotification(cycleID: timer.state.cycleID)
+        #expect(timer.state.phase == .waitingForAConfirm)
+        #expect(timer.presentation.correction != nil)
+        timer.startOrConfirmBreak()
+        #expect(!timer.routineChoiceFellBack)
+        #expect(timer.state.phase == .runningB)
+    }
+
+    @Test func explicitSelectionClearsCorrection() {
+        seed(choice: UUID(), routinesJSON: encoded([routine]))
+        let timer = makeTimer()
+        timer.selectRoutine(.routine(routine.id))
+        #expect(timer.notice == nil)
+        #expect(!timer.routineChoiceFellBack)
+    }
+
+    @Test func waitingPickerRejectsInvalidChoicesAndKeepsTheCurrentSelection() {
+        let empty = Routine(id: UUID(), name: "Empty", steps: [])
+        seed(choice: routine.id, routinesJSON: encoded([routine, empty]))
+        let timer = makeTimer()
+        timer.startFocus()
+        clock.advance(by: 60)
+        timer.reconcileWithCurrentTime()
+        timer.selectRoutine(.routine(empty.id))
+        timer.selectRoutine(.routine(UUID()))
+        #expect(timer.configuration.breakRoutineID == routine.id)
+        #expect(savedConfiguration()?.breakRoutineID == routine.id)
+    }
+
+    @Test func damagedChoiceSurvivesAlertAndPlainStart() {
+        let broken = [["id": routine.id.uuidString, "name": "Broken"]]
+        seed(choice: routine.id, routinesJSON: encoded(broken))
+        let timer = makeTimer()
+        timer.startFocus()
+        clock.advance(by: 60)
+        timer.startBreakFromNotification(cycleID: timer.state.cycleID)
+        #expect(timer.state.phase == .waitingForAConfirm)
+        let summary = timer.summary(for: timer.configuration.routineChoice)
+        #expect(summary.title == "Broken")
+        #expect(summary.unavailable)
+        #expect(timer.primaryButtonTitle == "Start Plain Break")
+        timer.startOrConfirmBreak()
+        #expect(timer.state.phase == .runningB)
+        #expect(timer.configuration.breakRoutineID == routine.id)
     }
 }

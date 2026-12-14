@@ -27,13 +27,75 @@ final class SettingsFlowTests: XCTestCase {
     }
 
     private func row(_ name: String, in app: XCUIApplication) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        // The selected routine is also visible behind the sheet on the main screen.
+        app.collectionViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    }
+
+    func testSelectingAndEditingAreIndependent() {
+        let app = launch(routines: [["id": UUID().uuidString, "name": "Desk stretches", "steps": [] as [Any]]])
+        XCTAssertTrue(row("None", in: app).isSelected)
+        app.buttons["Edit Desk stretches"].tap()
+        XCTAssertTrue(app.textFields["routineNameField"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(row("None", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(row("None", in: app).isSelected)
+        row("Desk stretches", in: app).tap()
+        XCTAssertTrue(row("Desk stretches", in: app).wait(for: \.isSelected, toEqual: true, timeout: 5))
+        app.buttons["Done"].tap()
+        let picker = app.buttons["routinePickerButton"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        picker.tap()
+        XCTAssertTrue(row("None", in: app).waitForExistence(timeout: 5))
+        XCTAssertFalse(row("Desk stretches", in: app).isEnabled)
+        row("None", in: app).tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(picker.waitForNonExistence(timeout: 5))
+    }
+
+    func testChangeAtFocusCompleteAndConfirmPlainBreak() {
+        let app = XCUIApplication()
+        app.launchArguments = AccessibilityAuditTests.seed(.guidedConfirmation)
+        app.launch()
+        let change = app.buttons["changeRoutineButton"]
+        XCTAssertTrue(change.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.steppers.count, 0)
+        XCTAssertFalse(app.buttons["primaryTimerButton"].isEnabled)
+        change.tap()
+        let exact = row("Exact fit", in: app)
+        XCTAssertTrue(exact.waitForExistence(timeout: 5))
+        XCTAssertTrue(exact.isEnabled)
+        XCTAssertFalse(row("Too long", in: app).isEnabled)
+        XCTAssertTrue(Self.label(containing: "Needs 3 min 1 sec. Break is 3 min.", in: app).exists)
+        XCTAssertFalse(app.buttons["newRoutineButton"].exists)
+        exact.tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(change.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Exact fit"].exists)
+        XCTAssertFalse(app.buttons["primaryTimerButton"].isEnabled)
+        change.tap()
+        row("None", in: app).tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["Plain Break"].waitForExistence(timeout: 5))
+        app.buttons["primaryTimerButton"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["activeTimerStatus"].waitForExistence(timeout: 5))
+    }
+
+    func testUnavailableConfirmationStartsPlain() {
+        let app = XCUIApplication()
+        app.launchArguments = AccessibilityAuditTests.seed(.unavailableConfirmation)
+        app.launch()
+        let start = app.buttons["primaryTimerButton"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertEqual(start.label, "Start Plain Break")
+        start.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["activeTimerStatus"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["routinePickerButton"].exists)
     }
 
     func testRepeatPersistsAcrossRelaunchAndHidesWithNoSteps() {
         let step: [String: Any] = ["name": "Stretch", "durationSeconds": 15, "repeatCount": 1, "waitSeconds": 0]
         let app = launch(routines: [["id": UUID().uuidString, "name": "Stretching", "steps": [step]]])
-        row("Stretching", in: app).tap()
+        app.buttons["Edit Stretching"].tap()
         let toggle = app.switches["repeatRoutine"].firstMatch
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "0")
@@ -44,7 +106,7 @@ final class SettingsFlowTests: XCTestCase {
 
         // Omit the routines override to read what the app actually saved.
         let restored = launch(routines: nil)
-        row("Stretching", in: restored).tap()
+        restored.buttons["Edit Stretching"].tap()
         let saved = restored.switches["repeatRoutine"].firstMatch
         XCTAssertTrue(saved.waitForExistence(timeout: 5))
         XCTAssertEqual(saved.value as? String, "1")
@@ -74,7 +136,7 @@ final class SettingsFlowTests: XCTestCase {
         app.buttons["Save"].tap()
         XCTAssertTrue(row("Desk stretches", in: app).waitForExistence(timeout: 5))
 
-        row("Desk stretches", in: app).tap()
+        app.buttons["Edit Desk stretches"].tap()
         let name = app.textFields["routineNameField"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         name.tap()
@@ -82,7 +144,7 @@ final class SettingsFlowTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(row("Desk stretches 2", in: app).waitForExistence(timeout: 5))
 
-        row("Desk stretches 2", in: app).tap()
+        app.buttons["Edit Desk stretches 2"].tap()
         XCTAssertTrue(app.buttons["Delete Break routine"].waitForExistence(timeout: 5))
         app.buttons["Delete Break routine"].tap()
         let confirm = app.sheets.buttons["Delete Break routine"].exists
@@ -142,7 +204,7 @@ final class SettingsFlowTests: XCTestCase {
         app.terminate()
 
         let restored = launch(routines: nil)
-        row("Desk stretches", in: restored).tap()
+        restored.buttons["Edit Desk stretches"].tap()
         XCTAssertTrue(restored.buttons["stepRow"].waitForExistence(timeout: 5))
         XCTAssertEqual(restored.switches["repeatRoutine"].firstMatch.value as? String, "1")
     }
@@ -165,7 +227,7 @@ final class SettingsFlowTests: XCTestCase {
         let app = launch(routines: [["id": UUID().uuidString, "name": "Desk stretches", "steps": [] as [Any]]])
         let steps = app.buttons.matching(identifier: "stepRow")
 
-        row("Desk stretches", in: app).tap()
+        app.buttons["Edit Desk stretches"].tap()
         let add = app.buttons["addStepButton"]
         XCTAssertTrue(add.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["editStepsButton"].exists, "Edit should wait for a step")
@@ -226,7 +288,7 @@ final class SettingsFlowTests: XCTestCase {
     func testSixtyMinutesKeepsTheSecondsWheelAtZero() {
         let app = launch(routines: [["id": UUID().uuidString, "name": "Desk stretches", "steps": [] as [Any]]])
 
-        row("Desk stretches", in: app).tap()
+        app.buttons["Edit Desk stretches"].tap()
         let add = app.buttons["addStepButton"]
         XCTAssertTrue(add.waitForExistence(timeout: 5))
         add.tap()

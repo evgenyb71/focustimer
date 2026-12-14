@@ -24,7 +24,7 @@ Rules the code applies:
 
 - **Filled buttons** use the light accent in both themes, so their white label stays readable (`Palette.buttonFill`).
 - **Card tints** lay the accent over the card: 14% while running, 7% while paused, 12% at an end. The border is the accent at 60% (running), 35% (paused), or 50% (end), 2 points wide, and 1 point while paused or idle.
-- **Waiting for Break**, the duration card fades to 60% so the next action stands out; its text stays at full contrast.
+- **Waiting for Break**, hide the duration card. Show the chosen Break, summary and length inside the amber confirmation card.
 - **Meaning by colour** is always repeated in text or a symbol ("Running", "Paused", the phase name), never colour alone.
 
 Guided Break mockups reuse sage for the routine and the guidance screen, since a routine belongs to Break, and amber for "Focus complete" and its warnings. Screen 07 also uses bold amber for “Paused”.
@@ -62,15 +62,15 @@ Apply these rules to every new or revised iOS design and its implementation. App
 - **Header:** title and subtitle at the leading edge; filled capsule icon buttons at the trailing edge, in the Focus teal: Settings in idle and Cycle complete, × (Cancel) while running, paused or waiting for Break. Running and paused timers also show Pause or Resume. At accessibility sizes the buttons move above the title.
 - **Duration rows:** an uppercase label, the value, and a stepper; at accessibility sizes the stepper moves under the label. The active row gets a tinted background and a 4-point accent bar at its leading edge.
 - **Status card:** the phase name with its symbol, "Running" or "Paused", and the countdown, in the phase colour; at an end, a large symbol, the headline, and the status line.
-- **Buttons:** large filled capsules (`borderedProminent`) that fit their label, centred under the cards, with a regular-weight label. The primary action is labelled Start, Start Break, or Restart and takes the current accent; it stays visible but disabled while a timer runs. Done, under Restart, takes the neutral secondary colour.
+- **Buttons:** large filled capsules (`borderedProminent`) that fit their label, centred under the cards, with a regular-weight label. The primary action is labelled Start, Start Break, Start Plain Break, Start Guided Break or Restart and takes the current accent; it stays visible but disabled while a timer runs. Done, under Restart, takes the neutral secondary colour.
 - **Symbols:** SF Symbols. Focus `brain.head.profile`, Break `leaf.fill`, Focus end `cup.and.saucer.fill`, Cycle complete `checkmark.circle.fill`, paused `pause.circle.fill`, alerts denied `bell.slash`.
 
 ## Accessibility
 
-- VoiceOver reads the status card as one element: the phase, running or paused, and the time left. Icon buttons have labels ("Pause timer", "Cancel and reset").
-- The five current screens run Apple's accessibility audit at the default and largest text size ([I28](../phases/I28-accessibility-audit.md)). Its limits: it allows the header subtitle's contrast finding and also any contrast finding that names no element, and it skips the contrast check on scrolled screenfuls, where `PaletteContrastTests` covers the colour pairs instead. A passing audit is therefore not a complete rendered contrast check; [I30](../roadmap.md#supporting-quality-work-and-device-checks) aims to remove the allowances. New screens join the audit when they are built and inherit the same targets, not the allowances.
+- VoiceOver reads the status card as one element: the phase, running or paused, and the time left. On Focus complete, Change has its own target. Icon buttons have labels ("Pause timer", "Cancel and reset").
+- The main and Settings screens have coverage in Apple's accessibility audit at the default and largest text size ([I28](../phases/I28-accessibility-audit.md)). Its limits: it allows the header subtitle's contrast finding and also any contrast finding that names no element, and it skips the contrast check on scrolled screenfuls, where `PaletteContrastTests` covers the colour pairs instead. A passing audit is therefore not a complete rendered contrast check; [I30](../roadmap.md#supporting-quality-work-and-device-checks) aims to remove the allowances. New screens join the audit when they are built and inherit the same targets, not the allowances.
 - Text is never clipped at the largest size: layouts move from side by side to stacked instead.
 
 ## Mockup conventions
 
-Mockup SVGs are drawn by [make-design-mockups.py](../../../scripts/make-design-mockups.py) with the light values above, on a 360 × 760 point screen. The mockup-only colours (sheet background, control fills, destructive red) are approximations of system styles, not palette tokens. The [I61 guidance board](mockups/guided-break/overview-access.svg) also illustrates dark mode and the largest text layout. I40 checks both in the app.
+Mockup SVGs are drawn by [make-design-mockups.py](../../../scripts/make-design-mockups.py) with the light values above, on a 360 × 760 point screen. The mockup-only colours (sheet background, control fills, destructive red) are approximations of system styles, not palette tokens. The [I61 guidance board](mockups/guided-break/overview-access.svg) also illustrates dark mode and the largest text layout. I62 checks both guidance layouts in the app.

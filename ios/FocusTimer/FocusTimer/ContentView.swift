@@ -6,6 +6,7 @@ struct ContentView: View {
     /// The time and end symbol grow with Dynamic Type, capped so the time stays on one line.
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 48
     @ScaledMetric(relativeTo: .largeTitle) private var endSymbolSize: CGFloat = 56
+    @State private var showingPicker = false
     @State private var showingSettings = false
 
     private var isAccessibilitySize: Bool { dynamicTypeSize.isAccessibilitySize }
@@ -22,10 +23,14 @@ struct ContentView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     header
-                    durationPanel
+                    if timer.endState != .focusComplete { durationPanel }
                     statusPanel
-                    Button(timer.primaryButtonTitle) {
+                    Button {
                         timer.startOrConfirmBreak()
+                    } label: {
+                        Text(timer.primaryButtonTitle)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Palette.buttonFill(timer.endState?.accent ?? Palette.focus))
@@ -57,6 +62,10 @@ struct ContentView: View {
                 .padding(20)
             }
         }
+        .sheet(isPresented: $showingPicker) {
+            RoutinePicker()
+        }
+        .onChange(of: timer.state.phase) { _, _ in showingPicker = false }
         .sheet(isPresented: $showingSettings) {
             SettingsView()
         }
@@ -152,19 +161,107 @@ struct ContentView: View {
                 range: TimerStore.Configuration.breakRange,
                 kind: .breakTime
             )
+            if timer.state.phase != .runningB, timer.configuration.routineChoice != .plain {
+                let summary = timer.summary(for: timer.configuration.routineChoice)
+                if timer.canSelectRoutine {
+                    Button { showingPicker = true } label: { routineLine(summary) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("routinePickerButton")
+                } else {
+                    routineLine(summary)
+                }
+            }
         }
         .padding()
-        // Quieter while Focus waits for Break confirmation, so the next action stands out. Only the card fades;
-        // the labels and durations stay at full contrast, and the steppers are dimmed as disabled controls.
-        .background(Palette.card.color.opacity(durationCardOpacity), in: RoundedRectangle(cornerRadius: 16))
+        .background(Palette.card.color, in: RoundedRectangle(cornerRadius: 16))
         .overlay {
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(Palette.cardBorder.color.opacity(durationCardOpacity))
+            RoundedRectangle(cornerRadius: 16).stroke(Palette.cardBorder.color)
         }
     }
 
-    private var durationCardOpacity: Double {
-        timer.endState == .focusComplete ? Palette.waitingCardOpacity : 1
+    private func routineLine(_ summary: TimerPresentation.BreakSummary) -> some View {
+        let color = summary.unavailable ? Palette.focusComplete.color : Palette.breakTime.color
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                routineSymbol(summary)
+                Text(summary.compact).fixedSize()
+                if summary.repeats {
+                    Image(systemName: "arrow.clockwise").accessibilityHidden(true)
+                }
+                Spacer(minLength: 0)
+                if timer.canSelectRoutine {
+                    Image(systemName: "chevron.right").accessibilityHidden(true)
+                }
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(summary.title)
+                HStack {
+                    routineSymbol(summary)
+                    Text(summary.length ?? summary.detail)
+                    if summary.repeats {
+                        Image(systemName: "arrow.clockwise").accessibilityHidden(true)
+                    }
+                    Spacer(minLength: 0)
+                    if timer.canSelectRoutine {
+                        Image(systemName: "chevron.right").accessibilityHidden(true)
+                    }
+                }
+                .font(.footnote)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .multilineTextAlignment(.leading)
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(color)
+        .padding(10)
+        .frame(minHeight: 44)
+        .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(summary.title)
+        .accessibilityValue(summary.detail)
+    }
+
+    private func routineSymbol(_ summary: TimerPresentation.BreakSummary) -> some View {
+        Image(systemName: summary.unavailable ? "exclamationmark.triangle" : "clock")
+            .accessibilityHidden(true)
+    }
+
+    private var confirmation: some View {
+        let summary = timer.summary(for: timer.configuration.routineChoice)
+        let layout = isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return VStack(alignment: .leading, spacing: 14) {
+            Divider()
+            layout {
+                Text(summary.title)
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if !timer.routines.isEmpty {
+                    Button { showingPicker = true } label: {
+                        Text(.choiceChange).fontWeight(.semibold).frame(minHeight: 44)
+                    }
+                    .foregroundStyle(Palette.focus.color)
+                    .fixedSize(horizontal: !isAccessibilitySize, vertical: true)
+                    .accessibilityIdentifier("changeRoutineButton")
+                }
+            }
+            if let correction = timer.presentation.correction {
+                Text(correction)
+                    .foregroundStyle(Palette.message.color)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            } else {
+                RoutineDetail(text: summary.detail, unavailable: summary.unavailable, repeats: summary.repeats)
+                if let notice = timer.notice { Text(notice.text).foregroundStyle(Palette.message.color) }
+            }
+            Text(.choiceDuration(TimerPresentation.minutesText(timer.configuration.durationBSeconds)))
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.focusComplete.color)
+        }
+        .font(.subheadline)
+        .padding(.top, 8)
     }
 
     private func durationRow(
@@ -226,12 +323,20 @@ struct ContentView: View {
                     .font(.system(size: min(endSymbolSize, 112)))
                     .foregroundStyle(endState.accent.color)
                     .accessibilityHidden(true)
-                VStack(spacing: 6) {
+                if endState == .focusComplete {
                     Text(headline)
                         .font(.title.bold())
-                    statusMessageText
+                        .foregroundStyle(endState.accent.color)
+                        .multilineTextAlignment(.center)
+                    confirmation
+                } else {
+                    VStack(spacing: 6) {
+                        Text(headline)
+                            .font(.title.bold())
+                        statusMessageText
+                    }
+                    .accessibilityElement(children: .combine)
                 }
-                .accessibilityElement(children: .combine)
             } else if let active = timer.activeTimer {
                 VStack(spacing: 6) {
                     HStack(spacing: 8) {

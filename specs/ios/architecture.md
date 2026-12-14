@@ -26,7 +26,7 @@ Related documents: the [mission](mission.md) is the product's behavior and invar
 
 FocusTimer runs one cycle at a time: a **Focus** countdown, then a **Break** countdown that starts only when the user confirms it. When either ends, iOS delivers a local notification, even if the app is closed. The Focus alert can start Break (its OK action). The Break alert offers Restart and Done without opening the app. Everything is stored on the device in `UserDefaults`. There is no server, account, or analytics.
 
-Since Stage 2, Settings also lets the user design **Break routines**: named lists of short timed steps. Routines are saved, and the timer state already records which routine a cycle's Focus alert named. The store can run a guided Break. Selection and guidance arrive in I40, so the current app still starts plain Breaks.
+Since Stage 2, Settings also lets the user design **Break routines**: named lists of short timed steps. Routines are saved, and the timer state already records which routine a cycle's Focus alert named. The store can run a guided Break. I40 connects selection and confirmation. Only plain Breaks can start from the UI or alerts until I62 enables guidance.
 
 The code is small and uses only Apple frameworks: SwiftUI, Foundation, UserNotifications, and a little UIKit for the app delegate. It targets iPhone, portrait, iOS 26.0 and later, with Swift 6 strict concurrency.
 
@@ -47,6 +47,7 @@ All app code is in [`ios/FocusTimer/FocusTimer/`](../../ios/FocusTimer/FocusTime
 | [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift) | `Routine`, `SavedRoutine` (readable or damaged), `RoutineChoice`, and `BreakOption` (what Break would run) |
 | [`RoutineStep.swift`](../../ios/FocusTimer/FocusTimer/RoutineStep.swift) | `RoutineStep`, the one owner of a step's rules: bounds, validity, the Once rule, length, segments, and an unnamed step's title |
 | [`ContentView.swift`](../../ios/FocusTimer/FocusTimer/ContentView.swift) | The main screen: header (Pause, Settings or ×), duration steppers, status card, primary button, Done, the alerts-off hint, and the Settings sheet with its lock |
+| [`RoutinePicker.swift`](../../ios/FocusTimer/FocusTimer/RoutinePicker.swift) | Choose-only sheet, selection rows shared with Settings and summary details shared with confirmation |
 | [`SettingsView.swift`](../../ios/FocusTimer/FocusTimer/SettingsView.swift) | The Settings sheet: routine list, New Break routine, the routine editor (`RoutinePage`), Help and About rows, and the remove and delete confirmations |
 | [`StepEditorView.swift`](../../ios/FocusTimer/FocusTimer/StepEditorView.swift) | The step editor sheet, its form state `StepDraft`, and the minutes-and-seconds `TimeWheel` |
 | [`HelpAboutView.swift`](../../ios/FocusTimer/FocusTimer/HelpAboutView.swift) | The Help and About pages |
@@ -60,7 +61,7 @@ flowchart LR
     App[FocusTimerApp] -->|creates, observes| Store[TimerStore.shared]
     Delegate[AppDelegate] -->|notification actions| Store
     Delegate --> NS[NotificationScheduler<br/>categories, content]
-    Views[ContentView<br/>SettingsView<br/>StepEditorView<br/>Help, About] -->|EnvironmentObject:<br/>read state, call methods| Store
+    Views[ContentView<br/>SettingsView<br/>RoutinePicker<br/>StepEditorView<br/>Help, About] -->|EnvironmentObject:<br/>read state, call methods| Store
     Store --> Records[SavedRecords]
     Records --> KV[(KeyValueStore<br/>UserDefaults)]
     Store --> Clock[Clock<br/>SystemClock]
@@ -134,7 +135,7 @@ sequenceDiagram
 `state` and `routines` are `private(set)`: views can only read them and must call methods to change them. `configuration` is publicly writable, because the duration steppers bind to it directly. What keeps it sane is split between the view and the store, so know which one you rely on:
 
 - **The view** disables the steppers outside idle and completed (`canEditDurations`), and they move in whole minutes within `focusRange` and `breakRange`. The store does not refuse a write to `configuration` from other code.
-- **The store** normalizes the configuration (whole minutes, clamped to its range) at launch, in `startFocus()`, and in `done()`, which are the points where durations take effect or are kept. `persistConfiguration()` itself saves the value as it is, so `deleteRoutine(at:)` saves the configuration without normalizing it.
+- **The store** normalizes the configuration (whole minutes, clamped to its range) at launch, in `startFocus()`, and in `done()`, which are the points where durations take effect or are kept. Selecting or deleting a choice writes only its ID into the saved configuration.
 
 ### Phases
 
@@ -166,7 +167,7 @@ stateDiagram-v2
 
 Every transition goes through a `TimerStore` method. All of them except `cancel()` check the current phase first and do nothing in the wrong one, which is why repeated or late actions are harmless. `cancel()` deliberately resets from any phase; the view offers it only outside completed (`canCancel`).
 
-- `startOrConfirmBreak()` is the primary button: in `waitingForAConfirm` it calls `startBreak()`, otherwise `startFocus()`.
+- `startOrConfirmBreak()` is the primary button: it checks `canStart` first. In `waitingForAConfirm` plain and unavailable choices can start a plain countdown. A runnable routine leaves Start Guided Break disabled until I62. Ready and Cycle complete start Focus.
 - `startFocus()` runs only from idle or completed. It normalizes and saves the configuration, removes every pending and delivered alert, and starts `runningA` with a new `cycleID`. It also records `namedRoutineID`, the routine choice this cycle's Focus alert names.
 - `startBreak()` runs only from `waitingForAConfirm`. It keeps the cycle's ID and named routine, and removes the delivered Focus alert.
 - `pauseOrResume()`: pausing first reconciles, so pausing at or after expiry completes the phase instead. It then stores rounded-up seconds left (at least 1) and cancels that phase's pending alert. For guided Breaks, `pausedRounding` preserves the fractional difference. Resuming subtracts that difference and sets a new deadline from now and schedules the alert again.
@@ -186,9 +187,9 @@ Each Focus → Break cycle has a `UUID` saved in `state.cycleID`, and every sche
 
 ### What the main screen reads
 
-The main screen's text comes from [`TimerPresentation`](../../ios/FocusTimer/FocusTimer/TimerPresentation.swift) (I48), a value the store builds from the phase, paused flag, time left, notice, and alert permission. It owns `statusTitle`, `statusMessage`, `primaryButtonTitle`, `endHeadline`, `endState`, `activeTimer`, `alertsHint`, the VoiceOver labels, and the duration formatters; its wording comes from the catalog (see [Presentation, text, and accessibility](#presentation-text-and-accessibility)). `TimerStore.presentation` builds it, and the store's properties of the same names forward to it, so `ContentView` reads them from the store. Add new main-screen text to `TimerPresentation`, not to the store, and test it in `TimerPresentationTests` without a store.
+The main screen's text comes from [`TimerPresentation`](../../ios/FocusTimer/FocusTimer/TimerPresentation.swift) (I48), a value the store builds from the phase, paused flag, time left, notice, alert permission, correction flag and confirmation option. It owns `statusTitle`, `statusMessage`, `primaryButtonTitle`, `endHeadline`, `endState`, `activeTimer`, `alertsHint`, the VoiceOver labels, and the duration formatters; its wording comes from the catalog (see [Presentation, text, and accessibility](#presentation-text-and-accessibility)). `TimerStore.presentation` builds it, and the store's properties of the same names forward to it, so `ContentView` reads them from the store. Add new main-screen text to `TimerPresentation`, not to the store, and test it in `TimerPresentationTests` without a store.
 
-The `can…` properties are `canStart`, `canPause`, `canFinish`, `canCancel`, `canEditDurations`, and `canEditRoutines`; the last two are both "idle or completed". The views use all of them to show, hide, or disable controls. The store itself checks `canPause`, `canFinish`, and `canEditRoutines` inside its methods, and the start methods check the phase directly. `canCancel` and `canEditDurations` are only view restrictions.
+The `can…` properties are `canSelectRoutine`, `canStart`, `canPause`, `canFinish`, `canCancel`, `canEditDurations`, and `canEditRoutines`; the last two are both "idle or completed". The views use all of them to show, hide, or disable controls. The store itself checks `canStart`, `canSelectRoutine`, `canPause`, `canFinish`, and `canEditRoutines` inside its methods, and the start methods check the phase directly. `canCancel` and `canEditDurations` are only view restrictions.
 
 ## Screens and navigation
 
@@ -197,7 +198,8 @@ flowchart TD
     Main[Main screen<br/>ContentView] -->|gear, idle or completed| Settings[Settings sheet<br/>SettingsView]
     Main -->|× while a timer runs or waits| Main
     Settings -->|New Break routine| New[New Break routine sheet<br/>NewRoutineView]
-    Settings -->|routine row| Editor[Routine editor page<br/>RoutinePage]
+    Main -->|routine line or Change| Picker[Break routine picker]
+    Settings -->|info button| Editor[Routine editor page<br/>RoutinePage]
     Settings -->|damaged row| Remove[Remove confirmation]
     Settings -->|Help| Help[Help page]
     Settings -->|About| About[About page]
@@ -209,7 +211,9 @@ flowchart TD
 ```
 
 - **Main screen** ([`ContentView`](../../ios/FocusTimer/FocusTimer/ContentView.swift)): a scroll view with the header, the duration card (two `Stepper`s bound to `configuration`, in whole minutes, disabled outside idle and completed), the status card (phase colour, symbol, time, message), the primary button, Done in `completed`, and the alerts-off hint. The header shows Pause or Resume while a timer runs, then Settings in idle and completed, or × in every other phase.
-- **Settings** ([`SettingsView`](../../ios/FocusTimer/FocusTimer/SettingsView.swift)) is a sheet holding its own `NavigationStack`. A routine row pushes `RoutinePage` by the routine's `UUID`; Help and About push by a private `SettingsPage` value. New Break routine and each step's editor are further sheets. Damaged routines can only be removed, never opened.
+- **Settings** ([`SettingsView`](../../ios/FocusTimer/FocusTimer/SettingsView.swift)) is a sheet holding its own `NavigationStack`. Tapping a readable row selects immediately, even if the routine does not fit. Its separate info button pushes `RoutinePage` by the routine's `UUID`; Help and About push by a private `SettingsPage` value. New Break routine and each step's editor are further sheets. Damaged routines can only be removed, never opened.
+- **Routine selection.** `TimerStore.selectRoutine` accepts changes in Ready, Cycle complete and Focus complete. The first two show a tappable row for a selected routine. Running and paused Focus show the same row without a chevron. Focus complete replaces the duration panel with a confirmation and Change when alternatives exist. Both entry points use `RoutinePicker`, which disables unavailable options, saves a tap immediately and dismisses on Done or phase change. `TimerPresentation.BreakSummary` shares the reason, run length, repetition and rest wording. A missing choice at launch shows a correction until explicit selection or timer start. A damaged choice with an ID stays unavailable.
+- **Saving a choice.** `SavedRecords.saveChoice` updates the routine ID in the last saved configuration, preserving uncommitted duration edits in memory. Deleting the selected routine uses the same path. Schema 5 is unchanged.
 - **The Settings lock.** `ContentView` closes the sheet as soon as `canEditRoutines` turns false, for example when a Break alert's Restart starts Focus while Settings is open. Any unsaved text in an editor is dropped with it. `TimerStore` refuses routine changes outside idle and completed as well, so the lock never depends on the view alone.
 - **Creating a routine.** The new-routine sheet keeps the name, steps, and Repeat setting in memory. The step editor returns actions to the form that opened it. Cancel drops the routine draft. Save calls `createRoutine`, which validates the entire draft and writes the routines list once.
 - **Saving rules for an existing routine.** A routine's name saves when you leave its page (`onDisappear` calls `renameRoutine`, and an empty name keeps the old one). Reordering and deleting steps save at once. A step saves through the step editor's Save, which is available only for a valid step, and also through **Duplicate step**: it first saves the current draft with `updateStep`, then inserts a copy after it with `duplicateStep`, and closes. Unsaved valid edits therefore update both the original and its copy. Cancel asks before discarding a changed step; swiping the sheet down discards without asking.
@@ -225,7 +229,7 @@ Everything is JSON in `UserDefaults`, behind the `KeyValueStore` protocol, under
 
 | Key | Content | Written when |
 | --- | --- | --- |
-| `config` | `TimerStore.Configuration` | Focus starts, Done, a routine choice is cleared, a repair at launch |
+| `config` | `TimerStore.Configuration` | Focus starts, Done, a routine choice changes or is cleared, a repair at launch |
 | `state` | `TimerStore.TimerState` | Every transition, pause and resume, a capped deadline, a repair or reset at launch |
 | `routines` | A JSON array, one object per routine | Every routine or step change |
 | `schemaVersion` | An integer, currently `5` | After a migration, or on the first save after an unsupported version |
@@ -290,6 +294,7 @@ sequenceDiagram
     Delegate->>Store: startBreakFromNotification(cycleID: C)
     Store->>Store: C == state.cycleID? (otherwise stop)
     Store->>Store: reconcile: runningA → waitingForAConfirm
+    Store->>Store: both choices plain and no correction? (otherwise stop)
     Store->>Store: startBreak(): runningB, same cycle, new deadline
     Store->>UN: schedule "Cycle complete", remove delivered Focus alert
 ```
@@ -304,17 +309,17 @@ The model is in [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift)
 - **`Routine`** has an `id`, a `name` (1 to 50 characters after trimming, checked by `validatedName`), ordered `steps` and a `repeats` flag. Its `totalSeconds` and `segments` come only from its steps; nothing about time is saved. `unavailability(inBreakOf:)` says why it cannot run: no steps, an invalid step, or longer than the Break.
 - **`SavedRoutine`** is `.readable(Routine)` or `.damaged(id:raw:)`, as described under [Loading and versions](#loading-and-versions).
 - **`RoutineChoice`** is `.plain` or `.routine(UUID)`; it's saved as the optional `breakRoutineID`.
-- **`BreakOption`** combines the choice, the routines, and the Break length into `.plain`, `.guided(Routine)`, or `.unavailable(routineID:reason:)`. `startGuidedBreak()` requires a guided option. I40 will use `namedChoiceCanStart` for notification entry.
+- **`BreakOption`** combines the choice, the routines, and the Break length into `.plain`, `.guided(Routine)`, or `.unavailable(routineID:reason:)`. `startGuidedBreak()` requires a guided option. Focus alert OK requires `namedChoiceCanStart`, a plain choice and no fallback correction.
 - **Editing saved routines** goes through `TimerStore`: `createRoutine`, `renameRoutine`, `setRepeats`, and `deleteRoutine(at:)`, then `addStep`, `updateStep`, `duplicateStep`, `moveSteps`, and `deleteSteps`. The step methods share one private helper, `changeRoutine(id:_:)`, which refuses changes outside idle and completed and for a missing or damaged routine, and saves only when something changed. Invalid steps are refused, with names trimmed first. Deleting the last step turns Repeat off, in a saved routine and in the new-routine draft alike. Deleting the chosen routine returns the choice to Plain Break.
 - **The step editor's form state** is `StepDraft` in [`StepEditorView.swift`](../../ios/FocusTimer/FocusTimer/StepEditorView.swift). It adds only what a form needs: a duration not set yet (shown as a "0 s" placeholder), whether anything changed, and the line explaining why Save is unavailable. Validation stays in `RoutineStep`. Three editor details repeat the 60-minute limit and must follow any change to the bounds: `TimeWheel` offers 0 to 60 minutes and 0 to 59 seconds, with only 0 seconds at 60 minutes; `StepDraft.seconds(minutes:seconds:)` clamps to 60 minutes; and the messages in `StepDraft.message` name the limits ("Duration must be 1 s to 60 min.").
 - **Guided execution ([I39](phases/I39-guided-break-execution.md)).** After explicit confirmation, `startGuidedBreak()` records the chosen ID in `activeRoutineID`. The running Break uses that routine even if the selection changes or needs repair. A missing, damaged, empty, invalid or overlong active routine cancels the cycle on restore. Its notice takes precedence over generic repair. Settings locks routine edits throughout the cycle.
 - **Timing.** `Routine.progress` divides elapsed time by the duration of one run, then locates the segment within that run. It includes the final wait. Repeat off gives rest after one run. Repeat on previews another step only if it starts before the deadline. Debug scales cumulative boundaries in sixtieths of a second. The Break deadline cuts off the last segment. No routine copy, separate position or step deadline is saved.
-- **Entry points.** I40 connects selection and guidance. I41 and I42 cover cues and speech.
+- **Entry points.** I40 connects selection and confirmation. I62 connects guided starts and on-screen guidance. I41 and I42 cover cues and speech.
 
 ## Presentation, text, and accessibility
 
 - **Colours** come only from [`Palette`](../../ios/FocusTimer/FocusTimer/Palette.swift): light and dark pairs, checked for WCAG AA contrast by `PaletteContrastTests` against every background they are drawn on. Focus is teal, Break sage, Focus complete amber, Cycle complete green. Buttons use `Palette.buttonFill(_:)`.
-- **Dynamic Type:** text scales to the largest accessibility size. The main screen moves its header buttons above the title and the steppers under their labels at accessibility sizes, and the step editor moves the Repeat count under its label. The [visual language](design/visual-language.md) lists the components and rules.
+- **Dynamic Type:** text scales to the largest accessibility size. The main screen moves its header buttons above the title and the steppers under their labels and Change below long names at accessibility sizes, and the step editor moves the Repeat count under its label. The [visual language](design/visual-language.md) lists the components and rules.
 - **VoiceOver:** the status card and duration rows have composed labels (`activeTimerAccessibilityLabel`, `durationAccessibilityValue`), and editor rows combine their parts into one element.
 - **Text (I60): none is written in code.** Every text a user sees or hears is an entry in [`Localizable.xcstrings`](../../ios/FocusTimer/FocusTimer/Localizable.xcstrings), keyed by area (for example `timer.status.ready` or `step.timingRepeatWait`), with its English value and a comment for translators. Xcode generates a Swift name for each entry (`STRING_CATALOG_GENERATE_SYMBOLS`, on by default), so code uses `Text(.timerStatusReady)` or `String(localized: .timerStatusReady)`; entries with placeholders become functions such as `.settingsStepCount(4)`, and a mistyped key fails to build. Counts use the catalog's plural forms; sentences are single entries with placeholders, never joined from pieces. User-written routine and step names are shown as typed. The Home Screen name is in [`InfoPlist.xcstrings`](../../ios/FocusTimer/FocusTimer/InfoPlist.xcstrings).
 - **Durations** come from Apple's formatters, which follow the user's language: `TimerPresentation.countdownText` ("12:30"), `minutesText` ("25 min"), and `spokenDuration` ("12 minutes, 30 seconds"), and `RoutineStep.shortDuration` ("45 sec", "1 min 10 sec"). Translating the app means adding languages to the two catalogs; no code changes. To check a change, launch with `-NSDoubleLocalizedStrings YES` (every catalog text appears twice) or the right-to-left arguments `-AppleTextDirection YES -NSForceRightToLeftWritingDirection YES`.
@@ -341,7 +346,7 @@ The usual pattern is `TimerStore(clock:store:notifications:ticksAutomatically: f
 
 **UI tests** never add test code to the app. They reach a screen by seeding saved data through launch arguments: `-config`, `-state`, `-schemaVersion`, and `-routines`, each JSON written as a property-list data literal. Launch arguments form `UserDefaults`' argument domain, which overrides the stored values for that launch only. Every launch states its routines explicitly, so data an earlier test saved cannot leak in.
 
-- [`SettingsFlowTests`](../../ios/FocusTimer/FocusTimerUITests/SettingsFlowTests.swift) drive the flows: creating, renaming, and deleting routines; removing a damaged one; the step editor; the 60-minute wheel, Repeat across relaunch, a damaged active routine, Help and About.
+- [`SettingsFlowTests`](../../ios/FocusTimer/FocusTimerUITests/SettingsFlowTests.swift) cover routine selection, independent editing, both picker paths, exact and overlong routines, plain and unavailable confirmation, creating, renaming, and deleting routines; removing a damaged one; the step editor; the 60-minute wheel, Repeat across relaunch, a damaged active routine, Help and About.
 - [`AccessibilityAuditTests`](../../ios/FocusTimer/FocusTimerUITests/AccessibilityAuditTests.swift) run Apple's accessibility audit on every screen at the default and the largest text size, scrolling in parts where content runs below the fold. They check that each screen's key elements were brought into view, and allow a few known issues, each with its reason in the test: I28's contrast readings, Dynamic Type reports on some editor and Settings rows (I56, I55) and the two Repeat labels at default size (I39), and I56's "Once" text report. Removing them is I30.
 
 Since I55, `--ui` runs only the flows (about two minutes) and `--allui` adds both audits, once before an App Store submission. Build, test, and verification rules are in [`AGENTS.md`](../../AGENTS.md#build-and-verification).

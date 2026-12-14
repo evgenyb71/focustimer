@@ -1,17 +1,37 @@
 # Built app screens
 
-Screenshots of the app as it is today, for comparing with the [mockups](README.md#screen-catalogue). The creation form, editor, reorder, routine recovery and Help captures are from [I39](../phases/I39-guided-break-execution.md), 2026-12-12. The remaining screens show the app after [I60](../phases/I60-translation-ready.md), captured 2026-12-07 and, for Settings, the editors, Help, and About, 2026-12-09 (I60 recaptured Settings and the editors for its new step-time wording) on the iPhone 17 Pro simulator, iOS 26.5, with Focus 25 min and Break 5 min. Status: **Built**.
+Screenshots of the app as it is today, for comparing with the [mockups](README.md#screen-catalogue). The Settings, Focus complete and selection captures are from [I40](../phases/I40-routine-selection.md), 2026-12-14, on iPhone 17e, iOS 26.5. The creation form, editor, reorder, routine recovery and Help captures are from [I39](../phases/I39-guided-break-execution.md), 2026-12-12. The remaining screens show the app after [I60](../phases/I60-translation-ready.md), captured 2026-12-07 and 2026-12-09 on the iPhone 17 Pro simulator, iOS 26.5, with Focus 25 min and Break 5 min. Status: **Built**.
 
-Each screen was reached by seeding saved data through launch arguments, as the accessibility audit does; the times on running screens are whatever had elapsed at capture. The original captures use 9:41. The I39 captures show simulator time. A screenshot shows only the top of the screen, so at the largest text size the status card and buttons are below the fold.
+Each screen was reached by seeding saved data through launch arguments, as the accessibility audit does; the times on running screens are whatever had elapsed at capture. The original captures use 9:41. The I39 and I40 captures show simulator time. A screenshot shows only the top of the screen, so at the largest text size the status card and buttons are below the fold.
 
 | Screen | Light | Dark |
 | --- | --- | --- |
 | **Idle**<br>Ready, durations editable. Start, and Settings (a gear) in the header. | <img src="screens/built/light-idle.jpg" width="200" alt="Idle, light"> | <img src="screens/built/dark-idle.jpg" width="200" alt="Idle, dark"> |
 | **Focus running**<br>Teal card and highlighted Focus row; Pause and ×; Start disabled. | <img src="screens/built/light-focus-running.jpg" width="200" alt="Focus running, light"> | <img src="screens/built/dark-focus-running.jpg" width="200" alt="Focus running, dark"> |
 | **Focus paused**<br>Lighter teal with a pause symbol and "Paused"; Resume and ×. | <img src="screens/built/light-focus-paused.jpg" width="200" alt="Focus paused, light"> | <img src="screens/built/dark-focus-paused.jpg" width="200" alt="Focus paused, dark"> |
-| **Focus complete (waiting for Break)**<br>Amber card with a cup; the duration card fades; Start Break and ×. | <img src="screens/built/light-focus-complete.jpg" width="200" alt="Focus complete (waiting for Break), light"> | <img src="screens/built/dark-focus-complete.jpg" width="200" alt="Focus complete (waiting for Break), dark"> |
+| **Focus complete (waiting for Break)**<br>Amber card with a cup; the confirmation replaces the duration card; Start Break and ×. | <img src="screens/built/light-focus-complete.jpg" width="200" alt="Focus complete (waiting for Break), light"> | <img src="screens/built/dark-focus-complete.jpg" width="200" alt="Focus complete (waiting for Break), dark"> |
 | **Break running**<br>Sage card and highlighted Break row; Pause and ×. | <img src="screens/built/light-break-running.jpg" width="200" alt="Break running, light"> | <img src="screens/built/dark-break-running.jpg" width="200" alt="Break running, dark"> |
 | **Cycle complete**<br>Green card with a checkmark; Restart and Done; Settings in the header. | <img src="screens/built/light-cycle-complete.jpg" width="200" alt="Cycle complete, light"> | <img src="screens/built/dark-cycle-complete.jpg" width="200" alt="Cycle complete, dark"> |
+
+## Routine selection and confirmation (I40)
+
+These iPhone 17e captures use a 50-character name, a 3-minute Break and routines lasting 2:00, 3:00 and 3:01. The picker keeps the reason for a disabled choice readable. Start Guided Break stays inactive until I62. The last group shows the largest text size after scrolling.
+
+| Ready | Picker from Ready | Paused Focus | Cycle complete |
+| --- | --- | --- | --- |
+| <img src="screens/built/light-selected.jpg" width="200" alt="Ready"> | <img src="screens/built/light-selected-picker.jpg" width="200" alt="Picker from Ready"> | <img src="screens/built/light-locked.jpg" width="200" alt="Paused Focus"> | <img src="screens/built/light-selected-complete.jpg" width="200" alt="Cycle complete"> |
+
+| Guided choice | Change after Focus | Guided choice, dark | Change, dark |
+| --- | --- | --- | --- |
+| <img src="screens/built/light-guided.jpg" width="200" alt="Guided choice"> | <img src="screens/built/light-guided-picker.jpg" width="200" alt="Change after Focus"> | <img src="screens/built/dark-guided.jpg" width="200" alt="Guided choice, dark"> | <img src="screens/built/dark-guided-picker.jpg" width="200" alt="Change, dark"> |
+
+| Routine exceeds Break | Correction on Ready | Correction after Focus |
+| --- | --- | --- |
+| <img src="screens/built/light-unavailable.jpg" width="200" alt="Routine exceeds Break"> | <img src="screens/built/light-corrected.jpg" width="200" alt="Correction on Ready"> | <img src="screens/built/light-corrected-confirmation.jpg" width="200" alt="Correction after Focus"> |
+
+| Routine row | Confirmation | Scrolled to the action |
+| --- | --- | --- |
+| <img src="screens/built/large-selected-middle.jpg" width="200" alt="Routine row"> | <img src="screens/built/large-guided-middle.jpg" width="200" alt="Confirmation"> | <img src="screens/built/large-guided-bottom.jpg" width="200" alt="Scrolled to the action"> |
 
 ## Largest text size
 
@@ -23,11 +43,11 @@ The header buttons move above the title and the steppers move under their labels
 
 ## Settings, the routine editor, Help, and About (I38, I56, I55)
 
-Reached by seeding routines through launch arguments, as the accessibility audit does, then tapping through with a temporary UI test; `capture-design-screens.sh` captures only the main screens. The example routine has three steps, the last unnamed. Help and About follow the routines (I55). Choosing a routine arrives with I40.
+Reached by seeding routines through launch arguments, as the accessibility audit does, then tapping through with a temporary UI test; `capture-design-screens.sh` captures only the main screens. The example routine has three steps, the last unnamed. Help and About follow the routines (I55). Tap the row to select or ⓘ to edit.
 
 | Settings | New Break routine | Routine editor, no steps | Routine editor |
 | --- | --- | --- | --- |
-| <img src="screens/built/light-settings.jpg" width="200" alt="Settings listing Desk stretches with its steps and total, then Help and About"> | <img src="screens/built/light-new-routine.jpg" width="200" alt="New Break routine on entry with Name, Add step, Cancel and disabled Save"> | <img src="screens/built/light-routine-page.jpg" width="200" alt="A routine with no steps: its name, Add step, and Delete Break routine"> | <img src="screens/built/light-routine-editor.jpg" width="200" alt="The routine editor with three steps, Add step, the total, Repeat routine off and Delete Break routine"> |
+| <img src="screens/built/light-settings.jpg" width="200" alt="Settings with separate checkmarks and edit controls"> | <img src="screens/built/light-new-routine.jpg" width="200" alt="New Break routine on entry with Name, Add step, Cancel and disabled Save"> | <img src="screens/built/light-routine-page.jpg" width="200" alt="A routine with no steps: its name, Add step, and Delete Break routine"> | <img src="screens/built/light-routine-editor.jpg" width="200" alt="The routine editor with three steps, Add step, the total, Repeat routine off and Delete Break routine"> |
 
 | Step editor | New step | Settings, dark | Routine editor, dark | Step editor, dark |
 | --- | --- | --- | --- | --- |
@@ -46,7 +66,27 @@ The editor above shows Repeat off. Edit keeps the switch available. The recovery
 | Reordering with Repeat on | <img src="screens/built/light-routine-reorder.jpg" width="200" alt="Light editor with reorder handles and Repeat on"> | <img src="screens/built/dark-routine-reorder.jpg" width="200" alt="Dark editor with reorder handles and Repeat on"> |
 | Routine recovery | <img src="screens/built/light-routine-recovery.jpg" width="200" alt="Light Ready card explaining the routine could not be restored"> | <img src="screens/built/dark-routine-recovery.jpg" width="200" alt="Dark Ready card explaining the routine could not be restored"> |
 
-### Largest text size (I39)
+### Routine selection and confirmation (I40)
+
+These iPhone 17e captures use a 50-character name, a 3-minute Break and routines lasting 2:00, 3:00 and 3:01. The picker keeps the reason for a disabled choice readable. Start Guided Break stays inactive until I62. The last group shows the largest text size after scrolling.
+
+| Ready | Picker from Ready | Paused Focus | Cycle complete |
+| --- | --- | --- | --- |
+| <img src="screens/built/light-selected.jpg" width="200" alt="Ready"> | <img src="screens/built/light-selected-picker.jpg" width="200" alt="Picker from Ready"> | <img src="screens/built/light-locked.jpg" width="200" alt="Paused Focus"> | <img src="screens/built/light-selected-complete.jpg" width="200" alt="Cycle complete"> |
+
+| Guided choice | Change after Focus | Guided choice, dark | Change, dark |
+| --- | --- | --- | --- |
+| <img src="screens/built/light-guided.jpg" width="200" alt="Guided choice"> | <img src="screens/built/light-guided-picker.jpg" width="200" alt="Change after Focus"> | <img src="screens/built/dark-guided.jpg" width="200" alt="Guided choice, dark"> | <img src="screens/built/dark-guided-picker.jpg" width="200" alt="Change, dark"> |
+
+| Routine exceeds Break | Correction on Ready | Correction after Focus |
+| --- | --- | --- |
+| <img src="screens/built/light-unavailable.jpg" width="200" alt="Routine exceeds Break"> | <img src="screens/built/light-corrected.jpg" width="200" alt="Correction on Ready"> | <img src="screens/built/light-corrected-confirmation.jpg" width="200" alt="Correction after Focus"> |
+
+| Routine row | Confirmation | Scrolled to the action |
+| --- | --- | --- |
+| <img src="screens/built/large-selected-middle.jpg" width="200" alt="Routine row"> | <img src="screens/built/large-guided-middle.jpg" width="200" alt="Confirmation"> | <img src="screens/built/large-guided-bottom.jpg" width="200" alt="Scrolled to the action"> |
+
+## Largest text size (I39)
 
 These captures show the scrolled content. The editor places the duration below Total and the switch below its explanation. The full cancellation reason stays visible above Start.
 
@@ -76,5 +116,7 @@ Recapture after a phase changes what the app looks like, from the repository roo
 scripts/capture-design-screens.sh
 scripts/capture-design-screens.sh "iPhone 17" 26.5
 ```
+
+For I40, use the launch seeds in [AccessibilityAuditTests](../../../ios/FocusTimer/FocusTimerUITests/AccessibilityAuditTests.swift) with a temporary screenshot test. Open the sheet from Ready or Change and scroll the largest text views to the routine and the action. Capture dark appearance on the simulator.
 
 Then update the date and phase above, and check the new images before committing.

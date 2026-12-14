@@ -125,6 +125,16 @@ struct SavedRecords {
         return .damaged(id: (try? JSONDecoder().decode(RoutineIdentity.self, from: raw))?.id, raw: raw)
     }
 
+    /// Save only the choice. The duration steppers can contain edits that have not been started or confirmed.
+    mutating func saveChoice(_ choice: RoutineChoice, state: TimerStore.TimerState) {
+        var saved = TimerStore.Configuration()
+        if !claimsVersionOnNextSave {
+            saved = Self.read(TimerStore.Configuration.self, key: Self.configurationKey, from: store).value ?? saved
+        }
+        saved.routineChoice = choice
+        save(.configuration, configuration: saved, state: state)
+    }
+
     /// Which record a save is for.
     enum Kind {
         case configuration
