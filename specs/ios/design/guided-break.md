@@ -15,8 +15,8 @@ I61 variants: [confirmation](mockups/guided-break/overview-confirm.svg), [three 
 1. **Set up, once.** Settings (gear in the header, in idle and completed) → New Break routine. Name it, add steps, see the total. With no routines, Settings offers only New Break routine, Help, and About.
 2. **Choose.** Settings lists None (Plain Break) and each routine; tapping a row moves the checkmark, and ⓘ edits a routine. With a routine chosen, the main screen's Break row shows it ("Desk stretches · 3 min 20 s"), and tapping it opens the same list to choose only, which disables a routine that cannot run in this Break; in Plain mode the row shows only the duration, as today. Settings makes no such checks. Agreed in I52.
 3. **Focus.** Unchanged: Start, the countdown, Pause and Cancel.
-4. **Confirm Break.** Focus complete shows the choice and Break length. Change opens the choose-only picker when alternatives exist. Confirm with Start Break or Start Plain Break. Start Guided Break stays disabled until I62. The [alert rules](../phases/I36-guided-break-design.md#behavior-table-for-starting-break) also apply when the user changes their selection.
-5. **Follow (I62).** Read the instruction and segment countdown, with Break remaining below. Each timed wait belongs to its repetition. Pause freezes both times. The screen stays awake during guidance.
+4. **Confirm Break.** Focus complete shows the choice and Break length. Change opens the choose-only picker when alternatives exist. Confirm with Start Break or Start Plain Break. Start Guided Break is enabled for a fitting routine and starts its first step immediately. The [alert rules](../phases/I36-guided-break-design.md#behavior-table-for-starting-break) also apply when the user changes their selection.
+5. **Follow (I62).** Read the instruction and segment countdown, with Break remaining below. Each timed wait belongs to its repetition. Pause freezes both times. Active steps and waits keep the foreground screen awake. Pause, rest and leaving the app restore normal locking.
 6. **Rest or repeat (I62).** With Repeat off, the 3:20 routine leaves 11:40 of rest. With Repeat on, run 2 starts immediately and the Break ends 1:40 into run 5. An exact fit goes directly to Cycle complete.
 7. **Finish.** Unchanged: "Cycle complete" with Restart and Done. Restart runs the same choice again.
 
@@ -201,9 +201,9 @@ Annotation: the fields illustrate the four capabilities; I37 decides the real on
 
 ### 6. Focus complete, guided Break next
 
-**ID** `guided-break/06-focus-complete-guided` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md), [I40](../phases/I40-routine-selection.md) · **Builds it** I40 · **Superseded by** none
+**ID** `guided-break/06-focus-complete-guided` · **Status** Built (I62) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md), [I40](../phases/I40-routine-selection.md), [I62](../phases/I62-guided-break.md) · **Builds it** I62 · **Superseded by** none
 
-Show the choice and total Break length in the amber card. I40 adds ↻ to the [I39 design](mockups/guided-break/06-focus-complete-guided.I39.svg) when Repeat is on. Start Guided Break stays disabled until I62. When Repeat is on and a full run fits, show the length of one run and “Repeats until Break ends”, as in both pickers. Wrap the summary at larger text sizes. When Repeat is off, keep the [single-run summary](#6-i61-version) with any remaining rest. Durations remain locked. Change opens 11 without starting Break. With None selected, show “Plain Break”, “Countdown only” and Start Break. Omit Change when there are no alternatives. See the [three variants](mockups/guided-break/overview-confirm.svg).
+Show the choice and total Break length in the amber card. I40 adds ↻ to the [I39 design](mockups/guided-break/06-focus-complete-guided.I39.svg) when Repeat is on. Start Guided Break is enabled for a fitting routine and starts its first step immediately. When Repeat is on and a full run fits, show the length of one run and “Repeats until Break ends”, as in both pickers. Wrap the summary at larger text sizes. When Repeat is off, keep the [single-run summary](#6-i61-version) with any remaining rest. Durations remain locked. Change opens 11 without starting Break. With None selected, show “Plain Break”, “Countdown only” and Start Break. Omit Change when there are no alternatives. See the [three variants](mockups/guided-break/overview-confirm.svg).
 
 <details><summary>Text wireframe</summary>
 
@@ -238,7 +238,9 @@ At the largest text size, wrap the entire 50-character name and put Change below
 
 ### 7. Guided Break, a step running
 
-**ID** `guided-break/07-step-running` · **Status** Agreed: updated in I39 · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md) · **Builds it** I62 · **Superseded by** none
+**ID** `guided-break/07-step-running` · **Status** Built (I62) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md), [I62](../phases/I62-guided-break.md) · **Builds it** I62 · **Superseded by** none
+
+When notifications are disabled, show [“Notifications are off”](mockups/guided-break/overview-notifications-off.svg) at the bottom once per guided Break. Fade it after three seconds without shifting the layout. Guidance and rest share this limit and omit the separate scheduling-failure message.
 
 At 0:12, show “Wait after repetition 2 of 10” with 0:02 left and 14:48 remaining. At 0:14 the third repetition starts. When paused, keep both values, show “Paused” in bold amber at the top right of the card and replace Pause with Resume. [Compare all three states](mockups/guided-break/overview-follow.svg).
 
@@ -248,7 +250,7 @@ With Repeat on, show the run number beside the routine name, separate from the r
 
 “Next step” previews the next step in the current run. On the last step, preview the first step of the following run only if it will start before the deadline. Never preview a step beyond the Break. Omit repetition text at Once. Use the timing summary for an unnamed step and wrap long instructions. On return, show the current segment, with no replay of missed steps. [Examples](mockups/guided-break/overview-return.svg).
 
-At the [largest text size](mockups/guided-break/overview-access.svg), keep the controls above the instruction and stack both time labels. Follow the [long text rules](visual-language.md#long-text-and-dynamic-type). Let the instruction wrap at the chosen size. If it overflows, scroll just the instruction area and keep the segment countdown visible in the same position across steps. The next-step preview wraps below the current information.
+At the [largest text size](mockups/guided-break/overview-access.svg), keep the controls above the instruction and stack both time labels. Follow the [long text rules](visual-language.md#long-text-and-dynamic-type). Wrap the instruction first. At standard text sizes only, the current instruction may shrink by up to 10% if it overflows. At accessibility sizes, keep the full chosen size. Scroll the instruction and next-step preview together as needed while both countdowns and controls stay fixed.
 
 <details><summary>Text wireframe</summary>
 
@@ -275,7 +277,7 @@ At the [largest text size](mockups/guided-break/overview-access.svg), keep the c
 
 ### 8. Rest after the routine
 
-**ID** `guided-break/08-rest` · **Status** Agreed: redesigned in I61 · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md) · **Builds it** I62 · **Superseded by** none
+**ID** `guided-break/08-rest` · **Status** Built (I62) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I62](../phases/I62-guided-break.md) · **Builds it** I62 · **Superseded by** none
 
 [The last wait, Once and rest](mockups/guided-break/overview-rest.svg) are distinct states. Step 1 includes a wait after repetition 10. The last step, Relax, runs once for 30 seconds. Rest shows the time remaining until the same Break deadline. Skip this screen on an exact fit. Cycle complete keeps Restart and Done.
 
@@ -350,7 +352,7 @@ I52 design, approved, from the user's direction: a New Break routine button and 
 
 ### 11. Routine picker while waiting for Break
 
-**ID** `guided-break/11-picker-while-waiting` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md), [I40](../phases/I40-routine-selection.md) · **Builds it** I40 · **Superseded by** none
+**ID** `guided-break/11-picker-while-waiting` · **Status** Built (I62) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md), [I40](../phases/I40-routine-selection.md), [I62](../phases/I62-guided-break.md) · **Builds it** I62 · **Superseded by** none
 
 Change opens the same choose-only list as 02. Add ↻ for repeat and ⚠ for unavailable reasons to the [I39 layout](mockups/guided-break/11-picker-while-waiting.I39.svg). Selection is immediate. Done dismisses the sheet. Neither starts Break. Repeat replaces the rest estimate only when a full run fits. Otherwise the reason takes priority. No creation, editing or duration changes during the cycle. If opened with no routines, only None is available. The [fit examples](mockups/guided-break/overview-fit.svg) show separate 3-, 5- and 15-minute cycles. A checkmark identifies the saved choice even if it is now unavailable. Dim the name and keep the explanation readable.
 
@@ -942,6 +944,10 @@ If the saved choice is missing at launch, select Plain Break and replace the Rea
 
 ## Earlier versions
 
+[Former 11-picker-while-waiting](mockups/guided-break/11-picker-while-waiting.I40.svg) · Superseded by [11-picker-while-waiting](mockups/guided-break/11-picker-while-waiting.svg) in I62.
+
+[Former 06-large-choice](mockups/guided-break/06-large-choice.I40.svg) · Superseded by [06-large-choice](mockups/guided-break/06-large-choice.svg) in I62.
+
 Designs replaced by a later phase, kept so that older specs and reviews stay readable. Their wireframes are in Git history.
 
 ### 1. I36 version
@@ -994,6 +1000,10 @@ The empty state with an explanation, Add example routine, and New routine. ![Scr
 
 ![Screen 6, I36 version](mockups/guided-break/06-focus-complete-guided.I36.svg)
 
+### 6. I40 version
+
+[Guided confirmation with disabled start](mockups/guided-break/06-focus-complete-guided.I40.svg) · **Status** Superseded by [screen 06](#6-focus-complete-guided-break-next) in I62.
+
 ### 6. I61 version
 
 **ID** `guided-break/06-focus-complete-guided.I61` · **Status** Agreed (I61) · **Decided in** [I61](../phases/I61-guided-break-design-review.md)
@@ -1008,7 +1018,7 @@ The empty state with an explanation, Add example routine, and New routine. ![Scr
 
 ### 7. I61 version
 
-**ID** `guided-break/07-step-running.I61` · **Status** Agreed (I61) · **Decided in** [I61](../phases/I61-guided-break-design-review.md)
+**ID** `guided-break/07-step-running.I61` · **Status** Built (I62) · **Decided in** [I61](../phases/I61-guided-break-design-review.md)
 
 ![A step with Repeat off](mockups/guided-break/07-step-running.I61.svg)
 

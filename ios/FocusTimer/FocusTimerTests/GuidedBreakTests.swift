@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import SwiftUI
 @testable import FocusTimer
 
 @MainActor
@@ -31,6 +32,52 @@ struct GuidedBreakTests {
         timer.startGuidedBreak()
         #expect(timer.state.activeRoutineID == routine.id)
         return timer
+    }
+
+    @Test func countdownsUseOneSampleAcrossWaitAndPause() throws {
+        let timer = try start()
+        clock.advance(by: 187.75)
+        timer.reconcileWithCurrentTime()
+        clock.advance(by: 0.25)
+        #expect(timer.displayedSeconds == 713)
+        #expect(timer.guidedProgress == .segment(run: 1, current: routine.segments[1], secondsLeft: 1, nextStepIndex: 0))
+        timer.pauseOrResume()
+        clock.advance(by: 120)
+        #expect(timer.displayedSeconds == 712)
+        #expect(timer.guidedProgress == .segment(run: 1, current: routine.segments[2], secondsLeft: 2, nextStepIndex: 0))
+        timer.pauseOrResume()
+        clock.advance(by: 2)
+        timer.activate()
+        #expect(timer.displayedSeconds == 710)
+        #expect(timer.guidedProgress == .segment(run: 1, current: routine.segments[3], secondsLeft: 8, nextStepIndex: 0))
+    }
+
+    @Test func wakeOnlyDuringActiveUnpausedSegments() {
+        for scene in [ScenePhase.active, .inactive, .background] {
+            for paused in [true, false] {
+                for part in routine.segments {
+                    let progress = Routine.Progress.segment(run: 1, current: part, secondsLeft: 1, nextStepIndex: nil)
+                    let awake = FocusTimerApp.keepsScreenAwake(scene: scene, paused: paused, progress: progress)
+                    #expect(awake == (scene == .active && !paused))
+                }
+                for progress in [Routine.Progress?.none, .rest(secondsLeft: 30), .complete] {
+                    #expect(!FocusTimerApp.keepsScreenAwake(scene: scene, paused: paused, progress: progress))
+                }
+            }
+        }
+    }
+
+    @Test func guidanceLabelsAndPreview() {
+        let wait = TimerPresentation.GuidedStep(routine: routine, run: 2, current: routine.segments[2], next: 0)
+        #expect(wait.routineTitle == "Desk · Run 2")
+        #expect(wait.position == "Step 2 of 2")
+        #expect(wait.detail == "Wait after repetition 1 of 2")
+        #expect(wait.preview?.heading == "Next · Run 3")
+        #expect(wait.preview?.title == routine.steps[0].timeSummary)
+        let last = TimerPresentation.GuidedStep(routine: routine, run: 5, current: routine.segments[0], next: nil)
+        #expect(last.detail == nil)
+        #expect(last.preview == nil)
+        #expect(TimerPresentation.guidedTime(5) == "0:05")
     }
 
     @Test func boundariesAndPreview() {
@@ -100,6 +147,7 @@ struct GuidedBreakTests {
         #expect(restored.guidedProgress == .rest(secondsLeft: 700))
         restored.pauseOrResume()
         clock.advance(by: 30)
+        restored.reconcileWithCurrentTime()
         #expect(restored.guidedProgress == .rest(secondsLeft: 670))
         restored.cancel()
         #expect(load().state == TimerStore.TimerState())
@@ -142,6 +190,7 @@ struct GuidedBreakTests {
         timer.activate()
         timer.startGuidedBreak()
         clock.advance(by: 20)
+        timer.reconcileWithCurrentTime()
         #expect(timer.guidedProgress == .rest(secondsLeft: 40))
     }
 

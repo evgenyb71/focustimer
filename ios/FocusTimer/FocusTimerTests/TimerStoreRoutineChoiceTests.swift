@@ -156,6 +156,8 @@ struct TimerStoreRoutineChoiceTests {
 
         timer.selectRoutine(.plain)
 
+        timer.startBreakFromNotification(cycleID: timer.state.cycleID)
+        #expect(timer.state.phase == .waitingForAConfirm)
         #expect(timer.breakOption.canStartAsChosen)
         #expect(!timer.namedChoiceCanStart)
     }
@@ -219,17 +221,15 @@ struct TimerStoreRoutineChoiceTests {
         timer.selectRoutine(.routine(routine.id))
         #expect(!timer.canEditRoutines)
         #expect(!timer.namedChoiceCanStart)
-        #expect(!timer.canStart)
+        #expect(timer.canStart)
         #expect(timer.primaryButtonTitle == "Start Guided Break")
-        timer.startOrConfirmBreak()
         timer.startBreakFromNotification(cycleID: timer.state.cycleID)
         #expect(timer.state.phase == .waitingForAConfirm)
-        timer.selectRoutine(.plain)
         timer.startOrConfirmBreak()
-        #expect(timer.state.phase == .runningB)
+        #expect(timer.state.activeRoutineID == routine.id)
         for _ in 0..<2 {
-            timer.selectRoutine(.routine(routine.id))
-            #expect(timer.breakOption == .plain)
+            timer.selectRoutine(.plain)
+            #expect(timer.breakOption == .guided(routine))
             timer.pauseOrResume()
         }
         clock.advance(by: 300)
@@ -247,12 +247,14 @@ struct TimerStoreRoutineChoiceTests {
         let cycle = timer.state.cycleID
         clock.advance(by: 60)
         timer.startBreakFromNotification(cycleID: cycle)
-        #expect(timer.state.phase == .waitingForAConfirm)
         if seconds == 300 {
-            timer.selectRoutine(.plain)
+            #expect(timer.state.activeRoutineID == routine.id)
+            let deadline = timer.state.endTimestamp
+            clock.advance(by: 5)
             timer.startBreakFromNotification(cycleID: cycle)
-            #expect(timer.state.phase == .waitingForAConfirm)
+            #expect(timer.state.endTimestamp == deadline)
         } else {
+            #expect(timer.state.phase == .waitingForAConfirm)
             #expect(timer.primaryButtonTitle == "Start Plain Break")
             timer.startOrConfirmBreak()
             #expect(timer.state.phase == .runningB)

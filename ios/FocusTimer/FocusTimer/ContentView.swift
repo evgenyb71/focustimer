@@ -20,46 +20,11 @@ struct ContentView: View {
             )
             .ignoresSafeArea()
 
-            ScrollView {
-                VStack(spacing: 20) {
-                    header
-                    if timer.endState != .focusComplete { durationPanel }
-                    statusPanel
-                    Button {
-                        timer.startOrConfirmBreak()
-                    } label: {
-                        Text(timer.primaryButtonTitle)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Palette.buttonFill(timer.endState?.accent ?? Palette.focus))
-                    .controlSize(.large)
-                    .frame(maxWidth: .infinity)
-                    .disabled(!timer.canStart)
-                    .accessibilityIdentifier("primaryTimerButton")
-                    if timer.canFinish {
-                        Button {
-                            timer.done()
-                        } label: {
-                            Text(.mainDone)
-                        }
-                        // A solid neutral fill: text on a bordered button's light glass failed the contrast audit (I28).
-                        .buttonStyle(.borderedProminent)
-                        .tint(Palette.buttonFill(Palette.secondaryText))
-                        .controlSize(.large)
-                        .frame(maxWidth: .infinity)
-                        .accessibilityIdentifier("doneButton")
-                    }
-                    if let hint = timer.alertsHint {
-                        Label(hint, systemImage: "bell.slash")
-                            .font(.footnote)
-                            .foregroundStyle(Palette.secondaryText.color)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityIdentifier("alertsDeniedHint")
-                    }
-                }
-                .padding(20)
+            if let routine = timer.activeRoutine, let progress = timer.guidedProgress {
+                GuidedBreakView(routine: routine, progress: progress, controls: headerButtons, restCard: statusPanel)
+                    .id(timer.state.cycleID)
+            } else {
+                timerScreen
             }
         }
         .sheet(isPresented: $showingPicker) {
@@ -75,6 +40,50 @@ struct ContentView: View {
             if !canEdit {
                 showingSettings = false
             }
+        }
+    }
+
+    private var timerScreen: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                header
+                if timer.endState != .focusComplete { durationPanel }
+                statusPanel
+                Button {
+                    timer.startOrConfirmBreak()
+                } label: {
+                    Text(timer.primaryButtonTitle)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Palette.buttonFill(timer.endState?.accent ?? Palette.focus))
+                .controlSize(.large)
+                .frame(maxWidth: .infinity)
+                .disabled(!timer.canStart)
+                .accessibilityIdentifier("primaryTimerButton")
+                if timer.canFinish {
+                    Button {
+                        timer.done()
+                    } label: {
+                        Text(.mainDone)
+                    }
+                    // A solid neutral fill: text on a bordered button's light glass failed the contrast audit (I28).
+                    .buttonStyle(.borderedProminent)
+                    .tint(Palette.buttonFill(Palette.secondaryText))
+                    .controlSize(.large)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("doneButton")
+                }
+                if let hint = timer.alertsHint {
+                    Label(hint, systemImage: "bell.slash")
+                        .font(.footnote)
+                        .foregroundStyle(Palette.secondaryText.color)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("alertsDeniedHint")
+                }
+            }
+            .padding(20)
         }
     }
 
@@ -333,6 +342,16 @@ struct ContentView: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
+            } else if case .rest = timer.guidedProgress {
+                Image(systemName: "leaf.fill")
+                    .font(.largeTitle)
+                    .accessibilityHidden(true)
+                Text(.guidanceRest).font(.title.bold())
+                if timer.state.paused {
+                    Text(.timerStatusPaused).font(.title2.bold()).foregroundStyle(Palette.focusComplete.color)
+                }
+                timeText.accessibilityLabel(timer.statusTimeAccessibilityLabel)
+                Text(.guidanceComplete).font(.headline).foregroundStyle(Palette.message.color)
             } else if let active = timer.activeTimer {
                 VStack(spacing: 6) {
                     HStack(spacing: 8) {

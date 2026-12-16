@@ -289,6 +289,138 @@
         }
       }
     },
+    "guidance.alertsOff": {
+      "comment": "Brief hint at the bottom of a Guided Break.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off"
+          }
+        }
+      }
+    },
+    "guidance.complete": {
+      "comment": "Explanation during rest before the Break ends.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routine complete"
+          }
+        }
+      }
+    },
+    "guidance.next": {
+      "comment": "Heading above the upcoming instruction.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next step"
+          }
+        }
+      }
+    },
+    "guidance.nextRun": {
+      "comment": "Preview of the first step of the next run.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next · Run %lld"
+          }
+        }
+      }
+    },
+    "guidance.remaining": {
+      "comment": "Label for the total time left in the Break.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break remaining"
+          }
+        }
+      }
+    },
+    "guidance.repetition": {
+      "comment": "Current repetition and total for this step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetition %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "guidance.rest": {
+      "comment": "Rest after finishing the routine early.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest"
+          }
+        }
+      }
+    },
+    "guidance.run": {
+      "comment": "Routine name and current pass through the routine.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Run %2$lld"
+          }
+        }
+      }
+    },
+    "guidance.step": {
+      "comment": "Current step and number of steps in this run.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "guidance.title": {
+      "comment": "Heading while following a routine.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guided Break"
+          }
+        }
+      }
+    },
+    "guidance.wait": {
+      "comment": "Timed wait after the specified repetition of this step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait after repetition %1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "help.alerts.body": {
       "comment": "Help section text. Name the Settings path as the system shows it in this language.",
       "extractionState": "manual",
@@ -572,7 +704,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open the app or choose OK to start Break."
+            "value": "It’s time for a break. Open the app or expand this notification and choose OK."
           }
         }
       }

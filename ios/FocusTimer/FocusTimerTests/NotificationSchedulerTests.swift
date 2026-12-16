@@ -12,7 +12,7 @@ struct NotificationSchedulerTests {
         let content = try #require(NotificationScheduler.content(for: .runningA, cycleID: cycleID))
 
         #expect(content.title == "Focus complete")
-        #expect(content.body == "Open the app or choose OK to start Break.")
+        #expect(content.body == "It’s time for a break. Open the app or expand this notification and choose OK.")
         #expect(content.categoryIdentifier == NotificationScheduler.focusCategory)
         #expect(NotificationScheduler.cycleID(in: content.userInfo) == cycleID)
     }

@@ -231,3 +231,38 @@ extension TimerStore.Notice {
         }
     }
 }
+
+extension TimerPresentation {
+    static func guidedTime(_ seconds: Int) -> String {
+        Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond))
+    }
+
+    struct GuidedStep {
+        struct Identity: Hashable {
+            let run: Int
+            let step: Int
+        }
+        let identity: Identity
+        let routineTitle: String
+        let position: String
+        let instruction: String
+        let detail: String?
+        let preview: (heading: String, title: String)?
+
+        init(routine: Routine, run: Int, current: Routine.Segment, next: Int?) {
+            identity = Identity(run: run, step: current.stepIndex)
+            routineTitle = routine.repeats ? String(localized: .guidanceRun(routine.name, run)) : routine.name
+            position = String(localized: .guidanceStep(current.stepIndex + 1, routine.steps.count))
+            instruction = routine.steps[current.stepIndex].title
+            detail = switch current.segment.kind {
+            case .whole: nil
+            case let .repetition(index, count): String(localized: .guidanceRepetition(index, count))
+            case let .wait(index, count): String(localized: .guidanceWait(index, count))
+            }
+            preview = next.map { index in
+                let heading = String(localized: index == 0 ? .guidanceNextRun(run + 1) : .guidanceNext)
+                return (heading, routine.steps[index].title)
+            }
+        }
+    }
+}
