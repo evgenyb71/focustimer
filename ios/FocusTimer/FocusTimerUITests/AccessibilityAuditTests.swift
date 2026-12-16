@@ -7,6 +7,7 @@ import XCTest
 final class AccessibilityAuditTests: XCTestCase {
     enum Screen: CaseIterable {
         case idle
+        case guidedStep, guidedWait, guidedPaused, guidedRest
         case routineRecovery
         case focusRunning
         case focusPaused
@@ -32,6 +33,7 @@ final class AccessibilityAuditTests: XCTestCase {
             switch self {
             case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep, .help, .about: true
             case .choiceReady, .choicePicker, .guidedConfirmation, .waitingPicker, .unavailableConfirmation,
+                 .guidedStep, .guidedWait, .guidedPaused, .guidedRest,
                  .correctedReady, .correctedConfirmation, .idle, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete: false
             }
         }
@@ -80,7 +82,12 @@ final class AccessibilityAuditTests: XCTestCase {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize]
         }
         app.launch()
-        XCTAssertTrue(app.buttons["primaryTimerButton"].waitForExistence(timeout: 5), "\(screen) did not load")
+        let entry = switch screen {
+        case .guidedStep, .guidedWait, .guidedRest: app.buttons["Pause timer"]
+        case .guidedPaused: app.buttons["Resume timer"]
+        default: app.buttons["primaryTimerButton"]
+        }
+        XCTAssertTrue(entry.waitForExistence(timeout: 5), "\(screen) did not load")
         try open(screen, in: app)
 
         let size = textSize ?? "default"
@@ -176,6 +183,7 @@ final class AccessibilityAuditTests: XCTestCase {
             XCTAssertFalse(Self.anyLabel(containing: "No steps yet", in: app).exists, "settingsEmpty: routines are listed")
             XCTAssertFalse(Self.anyLabel(containing: "Can't be read", in: app).exists, "settingsEmpty: a damaged routine is listed")
         case .choiceReady, .choicePicker, .guidedConfirmation, .waitingPicker, .unavailableConfirmation,
+                 .guidedStep, .guidedWait, .guidedPaused, .guidedRest,
                  .correctedReady, .correctedConfirmation, .idle, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete:
             break
         }
@@ -193,6 +201,12 @@ final class AccessibilityAuditTests: XCTestCase {
     private static func requiredElements(_ screen: Screen, in app: XCUIApplication) -> [String: XCUIElement] {
         let primary = app.buttons["primaryTimerButton"]
         return switch screen {
+        case .guidedStep, .guidedWait, .guidedPaused:
+            ["Status": app.descendants(matching: .any)["segmentTime"],
+             "Cancel": app.buttons["Cancel and reset"],
+             "Pause or resume": app.buttons[screen == .guidedPaused ? "Resume timer" : "Pause timer"]]
+        case .guidedRest:
+            ["Rest": app.descendants(matching: .any)["guidedRest"], "Cancel": app.buttons["Cancel and reset"]]
         case .routineRecovery:
             ["reason": anyLabel(containing: "The Break routine could not be restored", in: app), "Start": primary]
         case .idle:
@@ -328,6 +342,11 @@ final class AccessibilityAuditTests: XCTestCase {
         let cycle = UUID().uuidString
         let damagedID = UUID().uuidString
         var state: [String: Any] = switch screen {
+        case .guidedStep, .guidedWait, .guidedRest:
+            ["phase": "runningB", "paused": false, "cycleID": cycle,
+             "endTimestamp": now + (screen == .guidedRest ? 120 : screen == .guidedWait ? 235 : 295)]
+        case .guidedPaused:
+            ["phase": "runningB", "paused": true, "remainingSeconds": 295, "cycleID": cycle]
         case .routineRecovery:
             ["phase": "runningB", "paused": true, "remainingSeconds": 75, "cycleID": cycle, "activeRoutineID": damagedID]
         case .idle, .choiceReady, .choicePicker, .correctedReady: ["phase": "idle", "paused": false]
@@ -342,6 +361,11 @@ final class AccessibilityAuditTests: XCTestCase {
         // Every launch states its routines, because a missing argument would read whatever an earlier test saved in
         // the app's container. Settings screens with routines get two and one entry this version cannot read.
         let routines: [[String: Any]] = switch screen {
+        case .guidedStep, .guidedWait, .guidedPaused, .guidedRest:
+            [["id": UUID().uuidString, "name": "Desk stretches", "steps": [
+                ["name": "Stretch your neck", "durationSeconds": 60, "repeatCount": 2, "waitSeconds": 25],
+                ["name": "Shoulders up", "durationSeconds": 10, "repeatCount": 1, "waitSeconds": 0]
+            ]]]
         case .choiceReady, .choicePicker, .guidedConfirmation, .waitingPicker, .unavailableConfirmation:
             [("Morning stretches for shoulders, neck and forearms", 120), ("Exact fit", 180), ("Too long", 181)].map { name, seconds in
                 ["id": UUID().uuidString, "name": name, "repeats": seconds == 120, "steps": [
@@ -370,6 +394,10 @@ final class AccessibilityAuditTests: XCTestCase {
             []
         }
         switch screen {
+        case .guidedStep, .guidedWait, .guidedPaused, .guidedRest:
+            config["breakRoutineID"] = routines[0]["id"]
+            state["activeRoutineID"] = routines[0]["id"]
+            state["namedRoutineID"] = routines[0]["id"]
         case .choiceReady, .choicePicker, .guidedConfirmation, .waitingPicker, .unavailableConfirmation:
             config["breakRoutineID"] = routines[screen == .unavailableConfirmation ? 2 : 0]["id"]
             config["durationBSeconds"] = 180
@@ -378,7 +406,7 @@ final class AccessibilityAuditTests: XCTestCase {
         default: break
         }
         if state["phase"] as? String == "runningA" { state["namedRoutineID"] = config["breakRoutineID"] }
-        return ["-config", plistData(config), "-state", plistData(state), "-schemaVersion", plistData(5),
+        return ["-debugSecondsPerMinute", "60", "-config", plistData(config), "-state", plistData(state), "-schemaVersion", plistData(5),
                 "-routines", plistData(routines)]
     }
 

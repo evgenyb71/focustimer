@@ -65,7 +65,7 @@ final class TimerStore: ObservableObject {
         var remainingSeconds: Int?
         /// Identifies one Focus → Break cycle. Idle has none; every other phase has one.
         var cycleID: UUID?
-        /// The routine chosen when this cycle's Focus started, which its alert named; nil is Plain Break,
+        /// The routine chosen when this cycle's Focus started; nil is Plain Break,
         /// including cycles saved before version 4. Kept for the whole cycle; idle has none.
         var namedRoutineID: UUID?
 
@@ -146,7 +146,11 @@ final class TimerStore: ObservableObject {
 
     @Published var configuration: Configuration
     @Published private(set) var state: TimerState
-    @Published private(set) var displayedSeconds: Int?
+    /// Both countdowns use this exact sample, including the fractional part of a paused segment.
+    @Published private var displayedRemaining: TimeInterval?
+    var displayedSeconds: Int? {
+        displayedRemaining.map { Int(min(max(0, ceil($0)), Double(Int32.max))) }
+    }
     @Published private(set) var notice: Notice?
     /// The saved routines, in order. Settings changes them (I38, I56), only in idle and completed.
     @Published private(set) var routines: [SavedRoutine] = []
@@ -258,7 +262,7 @@ final class TimerStore: ObservableObject {
     }
 
     /// The routine the running guided Break follows, or nil when it can no longer run.
-    private var activeRoutine: Routine? {
+    var activeRoutine: Routine? {
         guard let id = state.activeRoutineID, case .guided(let routine) = option(for: .routine(id)) else { return nil }
         return routine
     }
@@ -267,8 +271,8 @@ final class TimerStore: ObservableObject {
         BreakOption(choice, routines: routines, breakSeconds: configuration.normalized.durationBSeconds)
     }
 
-    /// Whether the Focus alert's OK may start Break: the choice it named is still the current choice, and that
-    /// choice can run. I40 additionally requires a plain choice.
+    /// Whether the Focus alert's OK may start Break: the choice at Focus start is still the current choice, and that
+    /// choice can run.
     var namedChoiceCanStart: Bool {
         state.namedChoice == configuration.routineChoice && breakOption.canStartAsChosen
     }
@@ -279,8 +283,7 @@ final class TimerStore: ObservableObject {
     var canEditRoutines: Bool { state.phase == .idle || state.phase == .completed }
     var canSelectRoutine: Bool { canEditRoutines || state.phase == .waitingForAConfirm }
     var canStart: Bool {
-        if state.phase == .waitingForAConfirm { return !breakOption.isGuided }
-        return state.phase == .idle || state.phase == .completed
+        state.phase == .waitingForAConfirm || state.phase == .idle || state.phase == .completed
     }
     var canPause: Bool { state.phase == .runningA || state.phase == .runningB }
     var canFinish: Bool { state.phase == .completed }
@@ -310,7 +313,7 @@ final class TimerStore: ObservableObject {
     func startOrConfirmBreak() {
         guard canStart else { return }
         if state.phase == .waitingForAConfirm {
-            startBreak()
+            if breakOption.isGuided { startGuidedBreak() } else { startBreak() }
             return
         }
         startFocus()
@@ -325,20 +328,12 @@ final class TimerStore: ObservableObject {
         // launch can ignore an unsupported saved version while a Break request is still scheduled.
         notifications.cancelAllPendingCompletions()
         notifications.removeAllDeliveredCompletions()
-        // The cycle remembers the choice its Focus alert names.
+        // Compare the choice at Focus start with the current choice when OK arrives.
         startPhase(.runningA, durationSeconds: runLength(of: .runningA), cycleID: UUID(), namedRoutineID: configuration.breakRoutineID)
     }
 
     var guidedProgress: Routine.Progress? {
-        guard let routine = activeRoutine else { return nil }
-        let remaining: TimeInterval
-        if let paused = state.remainingSeconds {
-            remaining = Double(paused) - (state.pausedRounding ?? 0)
-        } else if let deadline = state.endTimestamp {
-            remaining = deadline.timeIntervalSince(clock.now)
-        } else {
-            return nil
-        }
+        guard let routine = activeRoutine, let remaining = displayedRemaining else { return nil }
         return routine.progress(breakSeconds: configuration.normalized.durationBSeconds, remaining: remaining,
                                 secondsPerMinute: secondsPerMinute)
     }
@@ -365,8 +360,8 @@ final class TimerStore: ObservableObject {
         // Checked before reconciling, as in `doneFromNotification`.
         guard let cycleID, cycleID == state.cycleID else { return }
         reconcileWithCurrentTime()
-        guard namedChoiceCanStart, configuration.routineChoice == .plain, !routineChoiceFellBack else { return }
-        startBreak()
+        guard state.phase == .waitingForAConfirm, namedChoiceCanStart, !routineChoiceFellBack else { return }
+        startOrConfirmBreak()
     }
 
     /// Ends a finished cycle from the Break notification's Done, only when the action belongs to the
@@ -664,7 +659,7 @@ final class TimerStore: ObservableObject {
             persistState()
             scheduleCompletion(for: state.phase, at: capped, now: now, cycleID: state.cycleID)
         }
-        updateDisplayedTime()
+        updateDisplayedTime(at: now)
     }
 
     /// The current configuration's run length for a timed phase; 0 for any other phase.
@@ -682,7 +677,7 @@ final class TimerStore: ObservableObject {
         notice = nil
         routineChoiceFellBack = false
         persistState()
-        updateDisplayedTime()
+        updateDisplayedTime(at: now)
         scheduleCompletion(for: phase, at: deadline, now: now, cycleID: cycleID)
     }
 
@@ -740,22 +735,13 @@ final class TimerStore: ObservableObject {
         }
     }
 
-    /// Whole seconds until the deadline, rounded up. Bounded before the `Int` conversion, which would trap
-    /// on an extreme saved date.
-    private func wholeSecondsUntil(_ deadline: Date) -> Int {
-        let seconds = ceil(deadline.timeIntervalSince(clock.now))
-        return Int(min(max(seconds, Double(Int32.min)), Double(Int32.max)))
-    }
-
-    private func updateDisplayedTime() {
+    private func updateDisplayedTime(at now: Date? = nil) {
         if state.paused, let remaining = state.remainingSeconds {
-            displayedSeconds = max(0, remaining)
+            displayedRemaining = Double(remaining) - (state.pausedRounding ?? 0)
         } else if let deadline = state.endTimestamp {
-            displayedSeconds = max(0, wholeSecondsUntil(deadline))
-        } else if state.phase == .waitingForAConfirm {
-            displayedSeconds = 0
+            displayedRemaining = deadline.timeIntervalSince(now ?? clock.now)
         } else {
-            displayedSeconds = nil
+            displayedRemaining = state.phase == .waitingForAConfirm ? 0 : nil
         }
     }
 

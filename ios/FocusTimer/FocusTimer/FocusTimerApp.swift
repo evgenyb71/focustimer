@@ -8,10 +8,19 @@ struct FocusTimerApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var timer = TimerStore.shared
 
+    static func keepsScreenAwake(scene: ScenePhase, paused: Bool, progress: Routine.Progress?) -> Bool {
+        guard scene == .active, !paused, case .segment = progress else { return false }
+        return true
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(timer)
+                .onChange(of: Self.keepsScreenAwake(scene: scenePhase, paused: timer.state.paused,
+                                                     progress: timer.guidedProgress), initial: true) { _, awake in
+                    UIApplication.shared.isIdleTimerDisabled = awake
+                }
                 .onChange(of: scenePhase) { _, newPhase in
                     if newPhase == .active {
                         timer.activate()

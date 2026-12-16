@@ -50,8 +50,8 @@ Apply these rules to every new or revised iOS design and its implementation. App
 
 - **Text and controls.** Use scalable text styles. Wrap names, instructions, messages and action labels at the chosen size. Let rows grow and stack controls or secondary details when space is tight. Avoid shrinking prose or cutting it off with an ellipsis. Keep the complete text accessible visually and with VoiceOver.
 - **Overflow.** Allow vertical scrolling when wrapping and stacking are insufficient. Give primary information and actions priority over previews and setup details. Check that every line and control remains reachable.
-- **Countdown digits.** Keep each time on one line. Make room by rearranging surrounding content first. If digits still overflow, allow only the slight reduction needed to fit legibly. This exception applies to the digits alone.
-- **Guided Break.** Keep the current countdown in a stable position across steps. Wrap the full instruction and scroll its area only when needed, leaving the countdown visible. Wrap the next-step preview below the current information. It can sit below the fold.
+- **Countdown digits.** Keep each time on one line. Make room by rearranging surrounding content first. If digits still overflow, allow only the slight reduction needed to fit legibly. Keep this adjustment independent of instruction sizing.
+- **Guided Break.** Keep both countdowns and controls fixed across steps. Wrap the current instruction first. If it overflows by itself at a standard Dynamic Type size, allow up to 10% reduction for that instruction alone. A long next step never shrinks it. At accessibility sizes, retain the full chosen size. Scroll the instruction and next-step preview together as needed. The preview always wraps at its chosen size.
 
 **Review and verification.** Show how the screen handles long content in the design review. Check the built layout at default and largest accessibility sizes on a narrow supported iPhone, including longer translations and maximum-length user text where applicable. Check for clipping, overlap, inaccessible controls and lost content. Record what was tested in the phase spec. Include VoiceOver and accessibility audit coverage in `--allui`. A mockup alone cannot verify the built layout.
 
@@ -73,4 +73,4 @@ Apply these rules to every new or revised iOS design and its implementation. App
 
 ## Mockup conventions
 
-Mockup SVGs are drawn by [make-design-mockups.py](../../../scripts/make-design-mockups.py) with the light values above, on a 360 × 760 point screen. The mockup-only colours (sheet background, control fills, destructive red) are approximations of system styles, not palette tokens. The [I61 guidance board](mockups/guided-break/overview-access.svg) also illustrates dark mode and the largest text layout. I62 checks both guidance layouts in the app.
+Mockup SVGs are drawn by [make-design-mockups.py](../../../scripts/make-design-mockups.py) with the light values above, on a 360 × 760 point screen. The mockup-only colours (sheet background, control fills, destructive red) are approximations of system styles, not palette tokens. The [I61 guidance board](mockups/guided-break/overview-access.svg) also illustrates dark mode and the largest text layout. I62 checked both guidance layouts in the app.

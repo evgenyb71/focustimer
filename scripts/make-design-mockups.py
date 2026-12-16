@@ -503,11 +503,7 @@ def confirmation(p, choice="guided", minutes=15):
     else:
         p.text(36, 381, detail, 14, fill=AMBER if choice == "long" else SECONDARY)
     p.text(36, 444 if corrected else 422, f"Break · {minutes} min", 15, 600, AMBER)
-    if choice == "guided":
-        p.add('<g opacity="0.45">')
     p.button(510 if corrected else 486, action, AMBER)
-    if choice == "guided":
-        p.add("</g>")
 
 
 def large_choice(p):
@@ -522,7 +518,7 @@ def large_choice(p):
     for i, line in enumerate(("3 min 20 sec", "↻ Repeats until", "Break ends")):
         p.text(36, 498 + i * 41, line, 32, 400, SECONDARY)
     p.text(36, 655, "Break · 15 min", 33, 600, AMBER)
-    p.add(f'<rect x="24" y="722" width="312" height="100" rx="42" fill="{AMBER}" opacity=".45"/>')
+    p.add(f'<rect x="24" y="722" width="312" height="100" rx="42" fill="{AMBER}"/>')
     for i, line in enumerate(("Start Guided", "Break")):
         p.text(180, 761 + i * 37, line, 32, 600, "#ffffff", "middle")
     p.add("</g>")
@@ -568,6 +564,11 @@ def rest(p):
     p.text(180, 286, "Rest", 28, 700, BREAK, "middle")
     p.text(180, 372, "11:40", 64, 600, BREAK, "middle", ROUNDED)
     p.text(180, 432, "Routine complete", 17, 500, MESSAGE, "middle")
+
+
+def notifications_off(p, draw):
+    draw(p)
+    p.text(180, 712, "Notifications are off", 14, 400, SECONDARY, "middle")
 
 
 def large_guidance(p):
@@ -847,7 +848,7 @@ SCREENS = {
     "05-step-editor": ("5 · Step editor", step_editor,
                        ["Fields illustrate the four capabilities;", "I37 decides the real ones."]),
     "06-focus-complete-guided": ("6 · Focus complete", confirmation,
-                                 ["Guided start is disabled in I40."]),
+                                 ["Start Guided Break opens the first step."]),
     "07-step-running": ("7 · Run 2", lambda p: guidance(p, run=2, remaining="11:26"),
                         ["14 seconds into the second run."]),
     "08-rest": ("8 · Rest", rest, ["3:20 complete. The Break continues."]),
@@ -922,6 +923,10 @@ VARIANTS = {
     "last-run": ("7 · End of Break", lambda p: guidance(p, run=5, step=2, lines=("Shoulders up",),
                  label="Repetition 10 of 10", clock="0:03", remaining="0:03", upcoming=None),
                  ["No further step fits before the deadline."]),
+    "step-alerts-off": ("7 · Guided Break", lambda p: notifications_off(p, guidance),
+                        ["Fade after three seconds."]),
+    "rest-alerts-off": ("8 · Rest", lambda p: notifications_off(p, rest),
+                        ["Only if the hint has yet to appear this Break."]),
     "wait": ("7 · Wait", lambda p: guidance(p, label="Wait after repetition 2 of 10",
                                             clock="0:02", remaining="14:48"), ["12 seconds into the Break."]),
     "paused": ("7 · Paused", lambda p: guidance(p, paused=True), ["Both countdowns stay in place."]),
@@ -954,6 +959,7 @@ BOARDS = {
     "overview-choose": ("Choosing a routine", ["02-routine-picker", "06-focus-complete-guided", "11-picker-while-waiting"]),
     "overview-manage": ("Managing routines", ["03-settings-routines", "10-settings-empty", "04-routine-editor",
                                               "05-step-editor"]),
+    "overview-notifications-off": ("Notifications are off", ["step-alerts-off", "rest-alerts-off"]),
     "overview-follow": ("Following a routine", ["wait", "single", "paused"]),
     "overview-rest": ("From the last wait to rest", ["last-wait", "once", "08-rest"]),
     "overview-return": ("Reading the current step", ["return", "unnamed", "long"]),

@@ -59,7 +59,7 @@ final class SettingsFlowTests: XCTestCase {
         let change = app.buttons["changeRoutineButton"]
         XCTAssertTrue(change.waitForExistence(timeout: 5))
         XCTAssertEqual(app.steppers.count, 0)
-        XCTAssertFalse(app.buttons["primaryTimerButton"].isEnabled)
+        XCTAssertTrue(app.buttons["primaryTimerButton"].isEnabled)
         change.tap()
         let exact = row("Exact fit", in: app)
         XCTAssertTrue(exact.waitForExistence(timeout: 5))
@@ -71,13 +71,46 @@ final class SettingsFlowTests: XCTestCase {
         app.buttons["Done"].tap()
         XCTAssertTrue(change.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Exact fit"].exists)
-        XCTAssertFalse(app.buttons["primaryTimerButton"].isEnabled)
+        XCTAssertTrue(app.buttons["primaryTimerButton"].isEnabled)
         change.tap()
         row("None", in: app).tap()
         app.buttons["Done"].tap()
         XCTAssertTrue(app.staticTexts["Plain Break"].waitForExistence(timeout: 5))
         app.buttons["primaryTimerButton"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["activeTimerStatus"].waitForExistence(timeout: 5))
+    }
+
+    func testGuidedStartPauseResumeAndCancel() {
+        let app = XCUIApplication()
+        app.launchArguments = AccessibilityAuditTests.seed(.guidedConfirmation)
+        app.launch()
+        let start = app.buttons["primaryTimerButton"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertEqual(start.label, "Start Guided Break")
+        start.tap()
+        XCTAssertTrue(app.staticTexts["Stretch"].waitForExistence(timeout: 5))
+        XCTAssertTrue(Self.label(containing: "Run 2", in: app).exists)
+        app.buttons["Pause timer"].tap()
+        XCTAssertTrue(app.staticTexts["Paused"].waitForExistence(timeout: 5))
+        app.buttons["Resume timer"].tap()
+        XCTAssertTrue(app.buttons["Pause timer"].waitForExistence(timeout: 5))
+        app.buttons["Cancel and reset"].tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertEqual(start.label, "Start")
+    }
+
+    func testGuidedRecoveryScreens() {
+        let app = XCUIApplication()
+        let scenarios: [(AccessibilityAuditTests.Screen, String)] = [
+            (.guidedStep, "Repetition 1 of 2"), (.guidedWait, "Wait after repetition 1 of 2"),
+            (.guidedPaused, "Paused"), (.guidedRest, "Routine complete")
+        ]
+        for (screen, label) in scenarios {
+            app.launchArguments = AccessibilityAuditTests.seed(screen)
+            app.launch()
+            XCTAssertTrue(Self.label(containing: label, in: app).waitForExistence(timeout: 5), label)
+            app.terminate()
+        }
     }
 
     func testUnavailableConfirmationStartsPlain() {

@@ -26,7 +26,7 @@ Related documents: the [mission](mission.md) is the product's behavior and invar
 
 FocusTimer runs one cycle at a time: a **Focus** countdown, then a **Break** countdown that starts only when the user confirms it. When either ends, iOS delivers a local notification, even if the app is closed. The Focus alert can start Break (its OK action). The Break alert offers Restart and Done without opening the app. Everything is stored on the device in `UserDefaults`. There is no server, account, or analytics.
 
-Since Stage 2, Settings also lets the user design **Break routines**: named lists of short timed steps. Routines are saved, and the timer state already records which routine a cycle's Focus alert named. The store can run a guided Break. I40 connects selection and confirmation. Only plain Breaks can start from the UI or alerts until I62 enables guidance.
+Since Stage 2, Settings also lets the user design **Break routines**: named lists of short timed steps. The timer remembers the selection at Focus start. The app and the generic Focus alert can both start a guided Break.
 
 The code is small and uses only Apple frameworks: SwiftUI, Foundation, UserNotifications, and a little UIKit for the app delegate. It targets iPhone, portrait, iOS 26.0 and later, with Swift 6 strict concurrency.
 
@@ -43,6 +43,7 @@ All app code is in [`ios/FocusTimer/FocusTimer/`](../../ios/FocusTimer/FocusTime
 | [`Clock.swift`](../../ios/FocusTimer/FocusTimer/Clock.swift) | The time boundary (`now`), implemented by `SystemClock` |
 | [`NotificationScheduler.swift`](../../ios/FocusTimer/FocusTimer/NotificationScheduler.swift) | Notification identifiers, categories, actions, and content (`NotificationScheduler`); the scheduling boundary (`NotificationScheduling`) and its system implementation (`SystemNotificationScheduler`) |
 | [`TimerPresentation.swift`](../../ios/FocusTimer/FocusTimer/TimerPresentation.swift) | What the main screen shows and VoiceOver reads for a state (I48): titles, messages, the button label, end and active states, notice text, the alerts hint, spoken labels, and the duration formatters |
+| [`GuidedBreakView.swift`](../../ios/FocusTimer/FocusTimer/GuidedBreakView.swift) | Step and wait layouts, upcoming step, rest and the brief notifications-off hint. Reuses the main controls and rest card. |
 | [`RoutineProgress.swift`](../../ios/FocusTimer/FocusTimer/RoutineProgress.swift) | Run, segment, next step and rest derived from the Break time left |
 | [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift) | `Routine`, `SavedRoutine` (readable or damaged), `RoutineChoice`, and `BreakOption` (what Break would run) |
 | [`RoutineStep.swift`](../../ios/FocusTimer/FocusTimer/RoutineStep.swift) | `RoutineStep`, the one owner of a step's rules: bounds, validity, the Once rule, length, segments, and an unnamed step's title |
@@ -126,7 +127,7 @@ sequenceDiagram
 | --- | --- |
 | `configuration: Configuration` | `durationASeconds` (Focus), `durationBSeconds` (Break), and `breakRoutineID` (nil is Plain Break). Saved as `config`. |
 | `state: TimerState` | `phase`, `endTimestamp` (running), `paused` and `remainingSeconds` (paused), `cycleID`, `namedRoutineID`, plus `activeRoutineID` for a guided Break and optional `pausedRounding` for precise resume. Saved as `state`. |
-| `displayedSeconds` | The countdown on screen, derived from the state and the clock |
+| `displayedRemaining` | Exact time left at the latest update. Both `displayedSeconds` and `guidedProgress` read this sample so the two countdowns agree at boundaries. |
 | `notice` | At most one typed `Notice`: repair, scheduling failure, clock change, or routine recovery. Not saved; `TimerPresentation` words it |
 | `routines: [SavedRoutine]` | The saved routines, in order. Saved as `routines`. |
 | `routineChoiceFellBack` | Launch found the chosen routine gone and fell back to Plain Break (for I40's notice) |
@@ -146,7 +147,7 @@ stateDiagram-v2
     [*] --> idle
     idle --> runningA: startFocus()
     runningA --> waitingForAConfirm: deadline passes (reconcile)
-    waitingForAConfirm --> runningB: startBreak()<br/>or Focus alert OK
+    waitingForAConfirm --> runningB: startOrConfirmBreak()<br/>or Focus alert OK
     runningB --> completed: deadline passes (reconcile)
     completed --> runningA: Restart (startFocus)<br/>or Break alert Restart
     completed --> idle: done()<br/>or Break alert Done
@@ -167,8 +168,8 @@ stateDiagram-v2
 
 Every transition goes through a `TimerStore` method. All of them except `cancel()` check the current phase first and do nothing in the wrong one, which is why repeated or late actions are harmless. `cancel()` deliberately resets from any phase; the view offers it only outside completed (`canCancel`).
 
-- `startOrConfirmBreak()` is the primary button: it checks `canStart` first. In `waitingForAConfirm` plain and unavailable choices can start a plain countdown. A runnable routine leaves Start Guided Break disabled until I62. Ready and Cycle complete start Focus.
-- `startFocus()` runs only from idle or completed. It normalizes and saves the configuration, removes every pending and delivered alert, and starts `runningA` with a new `cycleID`. It also records `namedRoutineID`, the routine choice this cycle's Focus alert names.
+- `startOrConfirmBreak()` is the primary button: it checks `canStart` first. In `waitingForAConfirm` plain and unavailable choices can start a plain countdown. A runnable choice starts the selected routine. Ready and Cycle complete start Focus.
+- `startFocus()` runs only from idle or completed. It normalizes and saves the configuration, removes every pending and delivered alert, and starts `runningA` with a new `cycleID`. It also records `namedRoutineID`, the choice at Focus start.
 - `startBreak()` runs only from `waitingForAConfirm`. It keeps the cycle's ID and named routine, and removes the delivered Focus alert.
 - `pauseOrResume()`: pausing first reconciles, so pausing at or after expiry completes the phase instead. It then stores rounded-up seconds left (at least 1) and cancels that phase's pending alert. For guided Breaks, `pausedRounding` preserves the fractional difference. Resuming subtracts that difference and sets a new deadline from now and schedules the alert again.
 - `cancel()` and `done()` share `resetToIdle()`, which clears the state and every pending and delivered alert. `cancel()` has no phase guard. `done()` runs only in `completed`, and also normalizes and saves the configuration.
@@ -294,8 +295,8 @@ sequenceDiagram
     Delegate->>Store: startBreakFromNotification(cycleID: C)
     Store->>Store: C == state.cycleID? (otherwise stop)
     Store->>Store: reconcile: runningA → waitingForAConfirm
-    Store->>Store: both choices plain and no correction? (otherwise stop)
-    Store->>Store: startBreak(): runningB, same cycle, new deadline
+    Store->>Store: same runnable choice and no correction? (otherwise stop)
+    Store->>Store: startOrConfirmBreak(): runningB, same cycle, new deadline
     Store->>UN: schedule "Cycle complete", remove delivered Focus alert
 ```
 
@@ -309,11 +310,12 @@ The model is in [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift)
 - **`Routine`** has an `id`, a `name` (1 to 50 characters after trimming, checked by `validatedName`), ordered `steps` and a `repeats` flag. Its `totalSeconds` and `segments` come only from its steps; nothing about time is saved. `unavailability(inBreakOf:)` says why it cannot run: no steps, an invalid step, or longer than the Break.
 - **`SavedRoutine`** is `.readable(Routine)` or `.damaged(id:raw:)`, as described under [Loading and versions](#loading-and-versions).
 - **`RoutineChoice`** is `.plain` or `.routine(UUID)`; it's saved as the optional `breakRoutineID`.
-- **`BreakOption`** combines the choice, the routines, and the Break length into `.plain`, `.guided(Routine)`, or `.unavailable(routineID:reason:)`. `startGuidedBreak()` requires a guided option. Focus alert OK requires `namedChoiceCanStart`, a plain choice and no fallback correction.
+- **`BreakOption`** combines the choice, the routines, and the Break length into `.plain`, `.guided(Routine)`, or `.unavailable(routineID:reason:)`. `startGuidedBreak()` requires a guided option. Focus alert OK requires `namedChoiceCanStart` and no fallback correction.
 - **Editing saved routines** goes through `TimerStore`: `createRoutine`, `renameRoutine`, `setRepeats`, and `deleteRoutine(at:)`, then `addStep`, `updateStep`, `duplicateStep`, `moveSteps`, and `deleteSteps`. The step methods share one private helper, `changeRoutine(id:_:)`, which refuses changes outside idle and completed and for a missing or damaged routine, and saves only when something changed. Invalid steps are refused, with names trimmed first. Deleting the last step turns Repeat off, in a saved routine and in the new-routine draft alike. Deleting the chosen routine returns the choice to Plain Break.
 - **The step editor's form state** is `StepDraft` in [`StepEditorView.swift`](../../ios/FocusTimer/FocusTimer/StepEditorView.swift). It adds only what a form needs: a duration not set yet (shown as a "0 s" placeholder), whether anything changed, and the line explaining why Save is unavailable. Validation stays in `RoutineStep`. Three editor details repeat the 60-minute limit and must follow any change to the bounds: `TimeWheel` offers 0 to 60 minutes and 0 to 59 seconds, with only 0 seconds at 60 minutes; `StepDraft.seconds(minutes:seconds:)` clamps to 60 minutes; and the messages in `StepDraft.message` name the limits ("Duration must be 1 s to 60 min.").
 - **Guided execution ([I39](phases/I39-guided-break-execution.md)).** After explicit confirmation, `startGuidedBreak()` records the chosen ID in `activeRoutineID`. The running Break uses that routine even if the selection changes or needs repair. A missing, damaged, empty, invalid or overlong active routine cancels the cycle on restore. Its notice takes precedence over generic repair. Settings locks routine edits throughout the cycle.
 - **Timing.** `Routine.progress` divides elapsed time by the duration of one run, then locates the segment within that run. It includes the final wait. Repeat off gives rest after one run. Repeat on previews another step only if it starts before the deadline. Debug scales cumulative boundaries in sixtieths of a second. The Break deadline cuts off the last segment. No routine copy, separate position or step deadline is saved.
+- **Guidance.** [I62](phases/I62-guided-break.md) uses `TimerPresentation.GuidedStep` for the instruction, repetition or wait, and preview. `FocusTimerApp` applies the idle timer override on initial display and when its value changes. Only an active scene showing an unpaused guided segment keeps the screen awake. The brief alerts-off hint belongs to the guided view across step and rest transitions. Scheduling failures still reach the store but have no separate guided message.
 - **Entry points.** I40 connects selection and confirmation. I62 connects guided starts and on-screen guidance. I41 and I42 cover cues and speech.
 
 ## Presentation, text, and accessibility
@@ -361,7 +363,7 @@ The [mission](mission.md) states the product rules. This table shows where each 
 | Break never starts by itself | `handlePhaseCompletion()` stops at `waitingForAConfirm`; `beginBreak(activeRoutineID:)` requires that phase after explicit confirmation |
 | A reported clock change cancels any non-idle cycle | `systemClockDidChange()` uses `resetToIdle()`, clearing pending and delivered alerts and invalidating the cycle ID even after reconciliation |
 | A guided Break keeps one deadline | `guidedProgress` derives the position from remaining time and the locked routine. Recovery validates `activeRoutineID` independently of the current choice |
-| Deadline-based recovery | `endTimestamp` or `remainingSeconds` is saved on every change; `reconcileWithCurrentTime()` derives everything from the clock; `wholeSecondsUntil` is bounded |
+| Deadline-based recovery | `endTimestamp` or `remainingSeconds` is saved on every change; `reconcileWithCurrentTime()` derives everything from the clock; `displayedSeconds` is bounded before its `Int` conversion |
 | A stale or repeated action changes nothing | Phase guards in every transition except `cancel()`, which is idempotent; the cycle-ID check before reconciling in the `…FromNotification` methods; Restart requires `completed` |
 | The timer never shows more than the phase length | The clock-jump cap in `reconcileWithCurrentTime()`; `clampingPausedTime` at launch |
 | Durations are whole minutes in range | `Configuration.normalized` at launch, in `startFocus()`, and in `done()`; the view's `Stepper` steps of 60 within `focusRange` and `breakRange`, disabled outside idle and completed (a view restriction only) |
