@@ -363,7 +363,7 @@ The [mission](mission.md) states the product rules. This table shows where each 
 | Break never starts by itself | `handlePhaseCompletion()` stops at `waitingForAConfirm`; `beginBreak(activeRoutineID:)` requires that phase after explicit confirmation |
 | A reported clock change cancels any non-idle cycle | `systemClockDidChange()` uses `resetToIdle()`, clearing pending and delivered alerts and invalidating the cycle ID even after reconciliation |
 | A guided Break keeps one deadline | `guidedProgress` derives the position from remaining time and the locked routine. Recovery validates `activeRoutineID` independently of the current choice |
-| Deadline-based recovery | `endTimestamp` or `remainingSeconds` is saved on every change; `reconcileWithCurrentTime()` derives everything from the clock; `wholeSecondsUntil` is bounded |
+| Deadline-based recovery | `endTimestamp` or `remainingSeconds` is saved on every change; `reconcileWithCurrentTime()` derives everything from the clock; `displayedSeconds` is bounded before its `Int` conversion |
 | A stale or repeated action changes nothing | Phase guards in every transition except `cancel()`, which is idempotent; the cycle-ID check before reconciling in the `…FromNotification` methods; Restart requires `completed` |
 | The timer never shows more than the phase length | The clock-jump cap in `reconcileWithCurrentTime()`; `clampingPausedTime` at launch |
 | Durations are whole minutes in range | `Configuration.normalized` at launch, in `startFocus()`, and in `done()`; the view's `Stepper` steps of 60 within `focusRange` and `breakRange`, disabled outside idle and completed (a view restriction only) |

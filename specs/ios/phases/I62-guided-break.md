@@ -33,7 +33,7 @@ Tick an item only when it is done.
 - [x] Test the screen-wake rule for every timer state and scene phase. Verify the app applies `isIdleTimerDisabled` on launch, restoration and each transition.
 - [x] Extend UI flows and accessibility audits. Run the checks below and record results and limitations.
 - [x] Update design entries, statuses and built captures, mission, architecture and tech stack. Once verified, mark the phase verified and move I62 to Completed in the roadmap.
-- [ ] When requested, commit, push and open a PR with screenshots. Record review findings, fix correctness issues and rerun affected checks.
+- [x] When requested, commit, push and open a PR with screenshots. Record review findings, fix correctness issues and rerun affected checks.
 
 ## Design review
 
@@ -134,6 +134,22 @@ The user confirmed that Cmd+U passed, and that all four parts of the [walkthroug
 - Controls: pause froze both countdowns, then resume and cancel worked.
 - Recovery: returning from the background and relaunching showed the current position.
 
+### PR review fixes, 2026-12-16
+
+Claude Code's review of [PR #33](https://github.com/evgenyb71/focustimer/pull/33) found no bugs in the timer logic and raised four points. The user asked to fix all except the VoiceOver one.
+
+- [x] At accessibility sizes the notifications-off hint covered Break remaining. It now appears at the top of the scrolling instruction area. Other sizes and rest keep it at the bottom.
+- [x] A long next step shrank a short current instruction and moved it up. The instruction now keeps its full size and position, and the next step scrolls below it. Scroll indicators flash when a step opens, because the next step can start below the fold.
+- [x] The architecture guide's recovery row now names the bound in `displayedSeconds`.
+- Not changed, at the user's choice: the hint is not announced to VoiceOver.
+
+Agent-run on iOS 26.5:
+
+- A temporary test rendered the old and new views at iPhone SE size (375 × 647 points below the status bar), because no SE simulator is installed for iOS 26.5. It reproduced both layout problems and showed them fixed at default, xxxLarge and largest accessibility text. The countdowns stayed in place, and scrolling reached the end of a 200-character next step.
+- On iPhone 17, `scripts/test.sh` ran 408 tests with 408 passed. `scripts/test.sh --ui` ran 13 with 12 passed and the existing expected 60-minute wheel failure. The first UI run could not launch the test runner because the simulator was busy, and the rerun passed.
+
 ### Remaining limitations
+
+The notifications-off hint disappears after three seconds without a VoiceOver announcement. The layout was not checked on a real or simulated iPhone SE.
 
 Physical auto-lock verification remains with I29. The new accessibility audit coverage was not run. The full audits and the manual VoiceOver and largest-text walkthroughs remain with I21. Help does not cover guidance until I58.

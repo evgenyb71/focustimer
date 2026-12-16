@@ -53,14 +53,7 @@ struct GuidedBreakView<Controls: View, RestCard: View>: View {
         .padding(large ? 10 : 20)
         .frame(maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .bottom) {
-            if showingHint {
-                Text(.guidanceAlertsOff)
-                    .font(.footnote)
-                    .foregroundStyle(Palette.secondaryText.color)
-                    .padding(8)
-                    .background(Palette.backgroundBottom.color, in: RoundedRectangle(cornerRadius: 12))
-                    .allowsHitTesting(false)
-            }
+            if showingHint && !hintScrolls { hint }
         }
         .task(id: timer.alertsDenied) {
             guard timer.alertsDenied, !hintShown else {
@@ -74,23 +67,36 @@ struct GuidedBreakView<Controls: View, RestCard: View>: View {
         }
     }
 
+    /// At accessibility sizes the step card fills the screen, so a hint at the bottom would cover a countdown.
+    /// It goes above the scrolling instruction instead.
+    private var hintScrolls: Bool {
+        if large, case .segment = progress { true } else { false }
+    }
+
+    private var hint: some View {
+        Text(.guidanceAlertsOff)
+            .font(.footnote)
+            .foregroundStyle(Palette.secondaryText.color)
+            .padding(8)
+            .background(Palette.backgroundBottom.color, in: RoundedRectangle(cornerRadius: 12))
+            .allowsHitTesting(false)
+            .accessibilityIdentifier("notificationsOffHint")
+    }
+
     // The upper pane scrolls as a unit on small screens. Keep the same clock
     // position for short and long steps, including when the preview disappears.
+    // Only an instruction that overflows by itself may shrink; a long preview scrolls below a full-size one.
     private func stepPanel(_ step: TimerPresentation.GuidedStep, seconds: Int) -> some View {
         GeometryReader { space in
             let height = large ? space.size.height : min(space.size.height * 0.72, 410)
             ViewThatFits(in: .vertical) {
                 if !large {
                     fitted(step, seconds: seconds, scale: 1, height: height, available: space.size.height)
+                    previewScrolls(step, seconds: seconds, height: height, available: space.size.height)
                     fitted(step, seconds: seconds, scale: 0.9, height: height, available: space.size.height)
                 }
                 card(seconds: seconds) {
-                    ScrollView {
-                        instruction(step, scale: large ? 1 : 0.9)
-                        preview(step)
-                    }
-                    .id(step.identity)
-                    .accessibilityIdentifier("guidedInstructions")
+                    scroller(step, scale: large ? 1 : 0.9)
                 }
                 .frame(height: height)
             }
@@ -111,6 +117,40 @@ struct GuidedBreakView<Controls: View, RestCard: View>: View {
                 .padding(.top, 12)
                 .frame(minHeight: available - height, alignment: .top)
         }
+    }
+
+    /// Fits when the full-size instruction does, whatever the preview needs. The hidden copy is what
+    /// ViewThatFits measures; the scrolling copy starts at the same position.
+    private func previewScrolls(_ step: TimerPresentation.GuidedStep, seconds: Int,
+                                height: CGFloat, available: CGFloat) -> some View {
+        card(seconds: seconds) {
+            instruction(step, scale: 1)
+                .frame(maxHeight: .infinity)
+                .hidden()
+                .overlay {
+                    GeometryReader { pane in
+                        scroller(step, scale: 1, instructionHeight: pane.size.height)
+                    }
+                }
+        }
+        .frame(minHeight: height)
+        .padding(.bottom, available - height)
+    }
+
+    private func scroller(_ step: TimerPresentation.GuidedStep, scale: CGFloat,
+                          instructionHeight: CGFloat? = nil) -> some View {
+        ScrollView {
+            VStack {
+                if showingHint && hintScrolls { hint }
+                instruction(step, scale: scale)
+                    .frame(height: instructionHeight)
+                preview(step)
+            }
+        }
+        // The preview can start below the fold, so show briefly that there is more.
+        .scrollIndicatorsFlash(onAppear: true)
+        .id(step.identity)
+        .accessibilityIdentifier("guidedInstructions")
     }
 
     private func instruction(_ step: TimerPresentation.GuidedStep, scale: CGFloat) -> some View {

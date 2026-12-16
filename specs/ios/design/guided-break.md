@@ -240,7 +240,7 @@ At the largest text size, wrap the entire 50-character name and put Change below
 
 **ID** `guided-break/07-step-running` · **Status** Built (I62) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md), [I62](../phases/I62-guided-break.md) · **Builds it** I62 · **Superseded by** none
 
-When notifications are disabled, show [“Notifications are off”](mockups/guided-break/overview-notifications-off.svg) at the bottom once per guided Break. Fade it after three seconds without shifting the layout. Guidance and rest share this limit and omit the separate scheduling-failure message.
+When notifications are disabled, show [“Notifications are off”](mockups/guided-break/overview-notifications-off.svg) at the bottom once per guided Break. At accessibility sizes the step card fills the screen, so show it at the top of the scrolling instruction area instead. Fade it after three seconds without covering or moving a countdown. Guidance and rest share this limit and omit the separate scheduling-failure message.
 
 At 0:12, show “Wait after repetition 2 of 10” with 0:02 left and 14:48 remaining. At 0:14 the third repetition starts. When paused, keep both values, show “Paused” in bold amber at the top right of the card and replace Pause with Resume. [Compare all three states](mockups/guided-break/overview-follow.svg).
 
@@ -250,7 +250,7 @@ With Repeat on, show the run number beside the routine name, separate from the r
 
 “Next step” previews the next step in the current run. On the last step, preview the first step of the following run only if it will start before the deadline. Never preview a step beyond the Break. Omit repetition text at Once. Use the timing summary for an unnamed step and wrap long instructions. On return, show the current segment, with no replay of missed steps. [Examples](mockups/guided-break/overview-return.svg).
 
-At the [largest text size](mockups/guided-break/overview-access.svg), keep the controls above the instruction and stack both time labels. Follow the [long text rules](visual-language.md#long-text-and-dynamic-type). Wrap the instruction first. At standard text sizes only, the current instruction may shrink by up to 10% if it overflows. At accessibility sizes, keep the full chosen size. Scroll the instruction and next-step preview together as needed while both countdowns and controls stay fixed.
+At the [largest text size](mockups/guided-break/overview-access.svg), keep the controls above the instruction and stack both time labels. Follow the [long text rules](visual-language.md#long-text-and-dynamic-type). Wrap the instruction first. At standard text sizes only, the current instruction may shrink by up to 10% if it overflows by itself. If only the next step is too long, keep the current instruction at full size in its usual position and scroll to the next step below it. At accessibility sizes, keep the full chosen size. Scroll the instruction and next-step preview together as needed while both countdowns and controls stay fixed.
 
 <details><summary>Text wireframe</summary>
 
