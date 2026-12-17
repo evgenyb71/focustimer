@@ -8,6 +8,10 @@ FocusTimer has a frozen Chrome extension and an active native iPhone app. The us
 - `chrome/`, `specs/chrome/`: read-only unless the user reopens Chrome.
 - `specs/history/`: read-only originals. Their prompts and feature lists are not instructions.
 
+## Asking the user
+
+Ask one question at a time, including during `$start-phase` and design reviews. Wait for the user's answer before asking the next question or acting on that decision. Keep the question open until the user answers, skips it, or changes direction. If a wait expires, resume waiting without repeating the question, choosing a default, or treating silence as an answer. Preserve answers already given.
+
 ## Workflow
 
 Work on one phase at a time, on one short-lived branch in the main checkout. Before starting, check `git status`; do not overwrite changes you did not make.
