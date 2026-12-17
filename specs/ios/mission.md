@@ -83,14 +83,14 @@ If the shoulder repetitions take 3 seconds each, the four example steps take 2 m
 
 Agreed with the user on 2026-12-01 as the overall experience; later phases refine the details with the user. Every phase that builds a screen first reviews its design with the user and approves, updates, or redesigns it.
 
-- **Scope:** routines are short and fit inside a Break, such as a few stretches and a rest. Long sessions belong in an exercise app, which FocusTimer is not; examples and library content stay short.
+- **Scope:** routines are short and fit inside a Break, such as a few stretches and a rest. Long sessions belong in an exercise app, which FocusTimer is not. Examples stay short.
 - **Managing routines:** Settings, open in idle and completed only, so a routine cannot change during its own run. It becomes a general screen with the routine list, Help and About, and later the guidance controls; in idle the header offers Settings instead of ×. [I52](#agreed-settings-and-main-screen-i52) designed it.
 - **Choosing:** the choice of Plain Break or a routine is saved; the main screen shows the chosen routine, and shows no routine line in Plain mode. The choice is made in Settings or from the main screen's routine line ([I52](#agreed-settings-and-main-screen-i52)). It can change in idle and completed, and while waiting for Break, not while a timer runs. While waiting, the picker is choose-only: no managing or creating routines until the cycle ends, and durations stay locked.
 - **Starting:** "Focus complete" names the next Break, and one explicit action starts it: Start Guided Break or Start Break in the app, or the Focus alert's OK. OK starts Break only if the current choice is the one saved at Focus start and it can run; otherwise it starts nothing and opens "Focus complete" with the reason. The [I36 behavior table](phases/I36-guided-break-design.md#behavior-table-for-starting-break) lists the cases.
 - **When a routine cannot run** (none, no steps, deleted, damaged, or longer than the Break): the main screen and its picker show why (Settings does not check, since I52), a deleted choice returns to Plain Break, and the only start offered is Start Plain Break.
 - **Relaunch:** the launch reset stays as it is. A Focus that expired while the app was closed shows "Focus complete" once, with the routine's reason if it cannot run; a state already waiting when the app closed resets to idle, and a later OK changes nothing.
 - **Guidance and rest:** the guidance screen shows the current step and the Break's time left, with Pause, and keeps the screen awake; after a single run with Repeat off, the Break continues as rest, shown simply, close to today's countdown. Completion is unchanged. The [I61 design review](phases/I61-guided-break-design-review.md) settled the step and rest layouts. I39 covers execution, I40 selection and confirmation, and I62 on-screen guidance.
-- **Extras:** an exercise library of short Break exercises, example or demo routines (offered as help, not a main action), user-picked images, and sharing routines as files, as later phases (I49, I53, I50, I51); video later still.
+- **Extras:** example or demo routines (offered as help, not a main action), user-picked images, and sharing routines as files, as later phases (I53, I50, I51); video later still.
 
 ### Agreed step timing (I37)
 
