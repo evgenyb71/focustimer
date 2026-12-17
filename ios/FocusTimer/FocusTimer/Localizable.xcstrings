@@ -445,6 +445,54 @@
         }
       }
     },
+    "help.example.create": {
+      "comment": "Help example, first paragraph. Match the Settings and routine editor button names.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Settings, tap New Break routine. Name your routine, then tap Add step."
+          }
+        }
+      }
+    },
+    "help.example.step": {
+      "comment": "Help example, second paragraph. Match the step editor labels. The quoted step name is an example to type.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name the step “Look into the distance”. Set Duration to 10 seconds, Repeat to 3, and Wait after each to 10 seconds."
+          }
+        }
+      }
+    },
+    "help.example.total": {
+      "comment": "Help example, last paragraph. The wait follows all three repetitions, including the last.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save the step, then save the routine. Each of the three repeats includes a 10-second wait, even the last one. That adds up to one minute."
+          }
+        }
+      }
+    },
+    "help.example.title": {
+      "comment": "Heading for the example users enter manually in Help.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a one-minute routine"
+          }
+        }
+      }
+    },
     "help.focusAndBreak.body": {
       "comment": "Help section text. Button and action names must match their translations.",
       "extractionState": "manual",

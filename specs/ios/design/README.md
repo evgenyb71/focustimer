@@ -70,7 +70,8 @@ Each screen has a stable ID, `<area>/<NN-name>`, such as `guided-break/07-step-r
 | [guided-break/25-step-invalid](mockups/guided-break/25-step-invalid.svg) | A step that can't be saved | Built (I56) | [I56](../phases/I56-routine-editor.md) | I56 |
 | [guided-break/26-step-discard-confirm](mockups/guided-break/26-step-discard-confirm.svg) | Discard changes to a step | Built (I56) | [I56](../phases/I56-routine-editor.md) | I56 |
 | [guided-break/27-routine-editor-reorder](mockups/guided-break/27-routine-editor-reorder.svg) | Reordering steps | Built (I39) | [I56](../phases/I56-routine-editor.md), [I39](../phases/I39-guided-break-execution.md) | I39 |
-| [guided-break/28-help](mockups/guided-break/28-help.svg) | Help | Built (I55), updated (I39) | [I55](../phases/I55-help-about.md), [I39](../phases/I39-guided-break-execution.md) | I55, I39 |
+| [guided-break/28-help](mockups/guided-break/28-help.svg) | Help with a one-minute routine | Built (I53) | [I53](../phases/I53-help-example.md) | I55, I39, I53 |
+| [guided-break/28-help.I39](mockups/guided-break/28-help.I39.svg) | Help with Repeat routine | Superseded by guided-break/28-help (I53) | [I39](../phases/I39-guided-break-execution.md) | I39 |
 | [guided-break/29-about](mockups/guided-break/29-about.svg) | About | Built (I55) | [I55](../phases/I55-help-about.md) | I55 |
 | [guided-break/30-clock-change](mockups/guided-break/30-clock-change.svg) | Clock-change cancellation notice | Built (I39) | [I39](../phases/I39-guided-break-execution.md) | I39 |
 | [guided-break/31-routine-recovery](mockups/guided-break/31-routine-recovery.svg) | Routine recovery cancellation notice | Built (I39) | [I39](../phases/I39-guided-break-execution.md) | I39 |

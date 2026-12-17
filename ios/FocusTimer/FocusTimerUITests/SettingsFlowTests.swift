@@ -366,6 +366,10 @@ final class SettingsFlowTests: XCTestCase {
             XCTAssertTrue(app.staticTexts["Focus and Break"].waitForExistence(timeout: 5), "Help did not open")
             XCTAssertTrue(app.staticTexts["Break routines"].exists)
             XCTAssertTrue(Self.label(containing: "Turn on Repeat routine", in: app).exists, "Help does not explain Repeat routine")
+            app.scrollViews["helpPage"].swipeUp()
+            XCTAssertTrue(app.staticTexts["Try a one-minute routine"].exists)
+            XCTAssertTrue(Self.label(containing: "Look into the distance", in: app).exists)
+            XCTAssertTrue(Self.label(containing: "even the last one", in: app).isHittable)
             app.navigationBars.buttons.element(boundBy: 0).tap()
             XCTAssertTrue(app.buttons["aboutRow"].waitForExistence(timeout: 5), "Back did not return to Settings")
 

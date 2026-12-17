@@ -1,13 +1,17 @@
 import SwiftUI
 
-/// Help (screen 28, I55): one page of short sections about what the app does today. It does not describe choosing
-/// or following a routine, which arrives with I40; I58 writes the final wording.
+/// Screen 28 includes a one-minute example users can enter manually (I53).
 struct HelpView: View {
-    static var sections: [(title: String, text: String)] {
+    static var sections: [(title: String, paragraphs: [String])] {
         [
-            (String(localized: .helpFocusAndBreakTitle), String(localized: .helpFocusAndBreakBody)),
-            (String(localized: .helpAlertsTitle), String(localized: .helpAlertsBody)),
-            (String(localized: .helpRoutinesTitle), String(localized: .helpRoutinesBody)),
+            (String(localized: .helpFocusAndBreakTitle), [String(localized: .helpFocusAndBreakBody)]),
+            (String(localized: .helpAlertsTitle), [String(localized: .helpAlertsBody)]),
+            (String(localized: .helpRoutinesTitle), [String(localized: .helpRoutinesBody)]),
+            (String(localized: .helpExampleTitle), [
+                String(localized: .helpExampleCreate),
+                String(localized: .helpExampleStep),
+                String(localized: .helpExampleTotal),
+            ]),
         ]
     }
 
@@ -19,7 +23,11 @@ struct HelpView: View {
                         Text(section.title)
                             .font(.headline)
                             .accessibilityAddTraits(.isHeader)
-                        Text(section.text)
+                        VStack(alignment: .leading, spacing: 12) {
+                            ForEach(section.paragraphs, id: \.self) { paragraph in
+                                Text(paragraph)
+                            }
+                        }
                     }
                 }
             }

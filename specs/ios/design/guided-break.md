@@ -330,7 +330,7 @@ This is the unavailable variant of 06. Show ⚠ beside the reason in the [I61 la
 
 **ID** `guided-break/10-settings-empty` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38, I40; Help and About I55 · **Superseded by** none
 
-I52 design, approved, from the user's direction: a New Break routine button and the Help row, with no explanation, no extra link, and no example action, since that information would be used once. Demo routines are I53. None is not listed until a routine exists, because it would be the only choice. The [I36 version](#10-i36-version) is kept below.
+I52 design, approved, from the user's direction: a New Break routine button and the Help row, with no explanation, no extra link, and no example action, since that information would be used once. I53 later added an example to [Help](#28-help). None is not listed until a routine exists, because it would be the only choice. The [I36 version](#10-i36-version) is kept below.
 
 <details><summary>Text wireframe</summary>
 
@@ -817,9 +817,9 @@ Edit on screen 4 shows a delete control and a reorder handle on each step, and D
 
 ### 28. Help
 
-**ID** `guided-break/28-help` · **Status** Built in [I55](../phases/I55-help-about.md), updated in [I39](../phases/I39-guided-break-execution.md) · **Decided in** I55, I39 · **Builds it** I55, I39 · **Superseded by** none
+**ID** `guided-break/28-help` · **Status** Built (I53) · **Decided in** [I55](../phases/I55-help-about.md), [I39](../phases/I39-guided-break-execution.md), [I53](../phases/I53-help-example.md) · **Builds it** I55, I39, I53 · **Superseded by** none
 
-Help, opened from Settings: one scrolling page of short headed sections about what the app does today, namely the Focus → Break cycle, alerts, and designing Break routines, including Repeat routine ([I39](../phases/I39-guided-break-execution.md)). It does not describe choosing or following a routine, which arrives with I40. The final wording, checked against Apple's guidance, is I58.
+Help opens from Settings. The [overview](mockups/guided-break/overview-help.svg) shows the top and bottom of one scrolling page. After Focus and Break, Alerts and Break routines, “Try a one-minute routine” explains how to enter one step manually. Each of its three repetitions includes a wait. The heading and three paragraphs wrap at the chosen text size. I58 covers final Help wording.
 
 <details><summary>Text wireframe</summary>
 
@@ -837,12 +837,29 @@ Help, opened from Settings: one scrolling page of short headed sections about wh
 │ Turn on Repeat routine to run the   │
 │ whole routine again until the Break │
 │ ends.                               │
+│ Try a one-minute routine            │  heading
+│ In Settings, tap New Break routine. │
+│ Name your routine, then tap Add     │
+│ step.                               │
+│                                     │
+│ Name the step “Look into the        │
+│ distance”. Set Duration to 10       │
+│ seconds, Repeat to 3, and Wait      │
+│ after each to 10 seconds.           │
+│                                     │
+│ Save the step, then save the        │
+│ routine. Each of the three repeats  │
+│ includes a 10-second wait, even the │
+│ last one. That adds up to one       │
+│ minute.                             │
 └─────────────────────────────────────┘
 ```
 
 </details>
 
 ![Screen 28 mockup](mockups/guided-break/28-help.svg)
+
+**ID** [guided-break/28-help.I39](mockups/guided-break/28-help.I39.svg) · **Status** Superseded by `guided-break/28-help` (I53). The earlier three-section page ended with Repeat routine.
 
 ### 29. About
 
