@@ -32,7 +32,7 @@ No preloaded routine, automatic creation, demo mode, new Settings action or chan
 - [x] Update the [design entries and statuses](../design/README.md) and [recapture affected screens](../design/built-app.md#refreshing).
 - [x] Record results, mark the phase verified, move I53 to Completed and update the mission and any affected technical documentation.
 - [x] Open [PR #35](https://github.com/evgenyb71/focustimer/pull/35) with this spec, validation and screenshots.
-- [ ] Record review findings and rerun affected checks after fixes.
+- [x] Record review findings and rerun affected checks after fixes.
 
 ## Checks
 
@@ -70,3 +70,19 @@ FocusTimer UI Tests on iPhone 17 Pro, iOS 26.5: total 15, passed 12, failed 2, s
 Result bundle: /tmp/FocusTimerAllUITests-20261217-161720.xcresult
 FAILED: xcodebuild exit 65. Log: /tmp/FocusTimerAllUITests-20261217-161720.log
 ```
+
+### App-wide audit findings for I30
+
+From the log of the failed run, on iPhone 17 Pro, iOS 26.5. Reports that the audit already allows are left out.
+
+| Screens | Text size | Report |
+| --- | --- | --- |
+| Guided step, wait and pause (I62) | Default and largest | Text clipped. No element is named, so it is not known whether the clipping is real. |
+| Routine picker, when Ready and while waiting (I40) | Default | Text clipped on “Plain Break, countdown only”. |
+| Settings with routines | Default | Dynamic Type partly unsupported on the damaged routine's name and “Can't be read”. |
+
+The largest-size run stopped at the Ready routine picker. The audit swipes down to return to the top, and the second swipe closed the sheet, so this is a fault in the test. The screens that follow the Ready picker in the audit's list were not checked at that size in this run: the confirmations, the waiting picker, Cycle complete, Settings, the editors, Help and About. Help passed separately.
+
+### PR review
+
+Claude Code's [review](https://github.com/evgenyb71/focustimer/pull/35) on 2026-12-17 found nothing blocking. It suggested recording the audit findings above, correcting an outdated I53 mention in the design guide, and rewording the I30 roadmap row. All three are done. The fixes are documentation only, so no tests were rerun. For I58, it noted that the example does not say to select the routine and start Focus.

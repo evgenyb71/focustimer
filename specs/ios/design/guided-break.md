@@ -330,7 +330,7 @@ This is the unavailable variant of 06. Show ⚠ beside the reason in the [I61 la
 
 **ID** `guided-break/10-settings-empty` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38, I40; Help and About I55 · **Superseded by** none
 
-I52 design, approved, from the user's direction: a New Break routine button and the Help row, with no explanation, no extra link, and no example action, since that information would be used once. Demo routines are I53. None is not listed until a routine exists, because it would be the only choice. The [I36 version](#10-i36-version) is kept below.
+I52 design, approved, from the user's direction: a New Break routine button and the Help row, with no explanation, no extra link, and no example action, since that information would be used once. I53 later added an example to [Help](#28-help). None is not listed until a routine exists, because it would be the only choice. The [I36 version](#10-i36-version) is kept below.
 
 <details><summary>Text wireframe</summary>
 
