@@ -31,7 +31,8 @@ No preloaded routine, automatic creation, demo mode, new Settings action or chan
 - [x] Record the user’s Simulator walkthrough and any limitations.
 - [x] Update the [design entries and statuses](../design/README.md) and [recapture affected screens](../design/built-app.md#refreshing).
 - [x] Record results, mark the phase verified, move I53 to Completed and update the mission and any affected technical documentation.
-- [ ] When requested, open a PR with this spec, validation and screenshots. Record review findings and rerun affected checks after fixes.
+- [x] Open [PR #35](https://github.com/evgenyb71/focustimer/pull/35) with this spec, validation and screenshots.
+- [ ] Record review findings and rerun affected checks after fixes.
 
 ## Checks
 
