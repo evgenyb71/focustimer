@@ -119,7 +119,7 @@ Not scheduled and without IDs. Promote one to a phase when the user chooses it.
 - **Quality:** UI tests of the full flow, now that the target exists (I28); Switch Control and Voice Control; a colour-blind check; translations into other languages, once I60 has made every text translation-ready.
 - **Chores:** align the test targets' `com.boch` bundle IDs with the app's.
 - **Release, if the App Store is the target:** a privacy manifest covering UserDefaults (confirm against Apple's current rules), App Store submission, store screenshots and privacy forms, signing and distribution automation, and release policy.
-- **After version 1 only.** Consider a library of short Break exercises. Users can already duplicate individual steps within a routine.
+- **After version 1 only.** Consider a library of short Break exercises (formerly I49; see [I36 topic 5](phases/I36-guided-break-design.md#topic-5-the-four-extras)). Users can already duplicate individual steps within a routine.
 
 Not part of this roadmap: custom sound, fractional-minute input, broader device or OS support, sync, and analytics. Alternative defaults left this list on 2026-11-23 and are decided in I31.
 

@@ -24,7 +24,7 @@ The phase is `$ARGUMENTS` if given, otherwise the first row in "Next phases". If
 
 ## 2. Ask
 
-Call `AskUserQuestion` with only what the documents leave open: scope, design decisions, and which checks the user will run. Put the recommended option first and state the exit check. Nothing is written until the user answers.
+Call `AskUserQuestion` with only what the documents leave open: scope, design decisions, and which checks the user will run. Put the recommended option first and state the exit check. Ask one question per call and wait for each answer, as `AGENTS.md` requires. Nothing is written until the user answers.
 
 If the phase builds or changes a screen or flow, the spec's Plan starts with a design review: go through the affected screens in `specs/ios/design/` with the user and record each as approved, updated, or redesigned before implementing. A screen marked Revisit must be redesigned; a screen with no design gets one first. Such a phase's Plan also ends with running `scripts/test.sh --ui` (extending the UI tests to new screens) and updating the design folder: screen statuses and entries, and recaptured built app screens.
 

@@ -10,7 +10,7 @@ FocusTimer has a frozen Chrome extension and an active native iPhone app. The us
 
 ## Asking the user
 
-Ask one question at a time, including during `$start-phase` and design reviews. Wait for the user's answer before asking the next question or acting on that decision. Keep the question open until the user answers, skips it, or changes direction. If a wait expires, resume waiting without repeating the question, choosing a default, or ending the turn. Preserve answers already given.
+Ask one question at a time, including during `$start-phase` and design reviews. Wait for the user's answer before asking the next question or acting on that decision. Keep the question open until the user answers, skips it, or changes direction. If a wait expires, resume waiting without repeating the question, choosing a default, or treating silence as an answer. Preserve answers already given.
 
 ## Workflow
 
