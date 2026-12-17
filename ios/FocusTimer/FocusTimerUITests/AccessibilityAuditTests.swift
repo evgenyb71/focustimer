@@ -99,13 +99,23 @@ final class AccessibilityAuditTests: XCTestCase {
         case .routineEditor, .choicePicker, .waitingPicker, .settingsWithRoutines: app.collectionViews.firstMatch
         default: app.scrollViews.firstMatch
         }
-        let parts = textSize == nil || !screen.scrollsAtLargerSizes ? 1 : Self.largestTextParts
+        let parts: Int
+        if screen == .help {
+            // The one-minute example extends below the fold even at the default size.
+            parts = textSize == nil ? 2 : 12
+        } else {
+            parts = textSize == nil || !screen.scrollsAtLargerSizes ? 1 : Self.largestTextParts
+        }
 
+        var finishHelpOnNextPass = false
         for part in 1...parts {
             // The audit itself can move the scroll view, so each part scrolls to its place from the top instead of
             // continuing from the last one (I38: Done on Cycle complete moved two swipes down).
             if parts > 1 {
-                for _ in 0..<parts { scrollView.swipeDown() }
+                // The Help audit returns to the top. Swiping down there can dismiss Settings.
+                if screen != .help {
+                    for _ in 0..<parts { scrollView.swipeDown() }
+                }
                 for _ in 0..<(part - 1) { scrollView.swipeUp() }
             }
             for (name, element) in required where element.exists && element.isHittable {
@@ -124,6 +134,11 @@ final class AccessibilityAuditTests: XCTestCase {
                     return true
                 }
                 return Self.isAllowed(issue, in: app)
+            }
+            if screen == .help {
+                // Include the bottom of the final paragraph even when only its start was visible.
+                if finishHelpOnNextPass { break }
+                finishHelpOnNextPass = seen.contains("final wait")
             }
         }
 
@@ -245,7 +260,10 @@ final class AccessibilityAuditTests: XCTestCase {
         case .help:
             [
                 "first section": app.staticTexts["Focus and Break"],
-                "last section": app.staticTexts["Break routines"],
+                "routines": app.staticTexts["Break routines"],
+                "example": app.staticTexts["Try a one-minute routine"],
+                "step": anyLabel(containing: "Look into the distance", in: app),
+                "final wait": anyLabel(containing: "even the last one", in: app),
             ]
         case .about:
             [

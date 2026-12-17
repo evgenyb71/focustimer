@@ -1,6 +1,6 @@
 # Built app screens
 
-Screenshots of the app as it is today, for comparing with the [mockups](README.md#screen-catalogue). The guided confirmation, waiting picker and guidance screens are from [I62](../phases/I62-guided-break.md), 2026-12-16, on iPhone 17e, iOS 26.5. The other Settings, Focus complete and selection captures are from [I40](../phases/I40-routine-selection.md), 2026-12-14, on iPhone 17e, iOS 26.5. The creation form, editor, reorder, routine recovery and Help captures are from [I39](../phases/I39-guided-break-execution.md), 2026-12-12. The remaining screens show the app after [I60](../phases/I60-translation-ready.md), captured 2026-12-07 and 2026-12-09 on the iPhone 17 Pro simulator, iOS 26.5, with Focus 25 min and Break 5 min. Status: **Built**.
+Screenshots of the app as it is today, for comparing with the [mockups](README.md#screen-catalogue). The guided confirmation, waiting picker and guidance screens are from [I62](../phases/I62-guided-break.md), 2026-12-16, on iPhone 17e, iOS 26.5. The other Settings, Focus complete and selection captures are from [I40](../phases/I40-routine-selection.md), 2026-12-14, on iPhone 17e, iOS 26.5. Help was captured for [I53](../phases/I53-help-example.md) on 2026-12-17 on iPhone 17e, iOS 26.5. The creation form, editor, reorder and routine recovery captures are from [I39](../phases/I39-guided-break-execution.md), 2026-12-12. The remaining screens show the app after [I60](../phases/I60-translation-ready.md), captured 2026-12-07 and 2026-12-09 on the iPhone 17 Pro simulator, iOS 26.5, with Focus 25 min and Break 5 min. Status: **Built**.
 
 Each screen was reached by seeding saved data through launch arguments, as the accessibility audit does; the times on running screens are whatever had elapsed at capture. The original captures use 9:41. The I39 and I40 captures show simulator time. A screenshot shows only the top of the screen, so at the largest text size the status card and buttons are below the fold.
 
@@ -77,7 +77,16 @@ Reached by seeding routines through launch arguments, as the accessibility audit
 
 | Help | About | About, dark |
 | --- | --- | --- |
-| <img src="screens/built/light-help.jpg" width="200" alt="Help with three short sections: Focus and Break, Alerts, Break routines"> | <img src="screens/built/light-about.jpg" width="200" alt="About with the app name, version 1.0 (1), and the data note"> | <img src="screens/built/dark-about.jpg" width="200" alt="About in dark appearance"> |
+| <img src="screens/built/light-help.jpg" width="200" alt="Help on entry with the one-minute example below Break routines"> | <img src="screens/built/light-about.jpg" width="200" alt="About with the app name, version 1.0 (1), and the data note"> | <img src="screens/built/dark-about.jpg" width="200" alt="About in dark appearance"> |
+
+### One-minute example in Help (I53)
+
+The example follows Break routines on the same page. At the largest text size, scroll to read the three paragraphs through the last wait.
+
+| Default after scrolling | Largest text, heading | Step settings | Final wait | End of Help |
+| --- | --- | --- | --- | --- |
+| <img src="screens/built/light-help-scrolled.jpg" width="175" alt="Full one-minute example"> | <img src="screens/built/light-largest-text-help-start.jpg" width="175" alt="Try a one-minute routine below Break routines"> | <img src="screens/built/light-largest-text-help-step.jpg" width="175" alt="Step name, duration and repeat count"> | <img src="screens/built/light-largest-text-help-wait.jpg" width="175" alt="Wait after each and save instructions"> | <img src="screens/built/light-largest-text-help-end.jpg" width="175" alt="The third wait counts toward the one-minute total"> |
+
 
 ### Selected damaged routine in Settings (I40)
 
@@ -126,5 +135,7 @@ scripts/capture-design-screens.sh "iPhone 17" 26.5
 ```
 
 For I40, use the launch seeds in [AccessibilityAuditTests](../../../ios/FocusTimer/FocusTimerUITests/AccessibilityAuditTests.swift) with a temporary screenshot test. Open the sheet from Ready or Change and scroll the largest text views to the routine and the action. Capture dark appearance on the simulator.
+
+For I53, attach screenshots before each Help audit in a temporary UI test copy, at both text sizes. Export the attachments and retain the example through the final sentence.
 
 Then update the date and phase above, and check the new images before committing.

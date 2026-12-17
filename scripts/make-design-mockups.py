@@ -808,15 +808,30 @@ HELP_SECTIONS = [
 ]
 
 
-def help_page(p):
-    """Help covers the timer cycle, alerts, and routine authoring, including Repeat."""
+def help_page(p, *, scrolled=True):
+    """Screen 28, at the top or scrolled to the one-minute example."""
     back_bar(p, "Help")
     y = 140
-    for title, lines in HELP_SECTIONS:
+    sections = HELP_SECTIONS[-1:] if scrolled else HELP_SECTIONS
+    for title, lines in sections:
         p.text(32, y, title, size=17, weight=700)
         for k, line in enumerate(lines):
             p.text(32, y + 26 + k * 21, line, size=15, fill=TEXT)
         y += 26 + len(lines) * 21 + 30
+
+    p.text(32, y, "Try a one-minute routine", size=17, weight=700)
+    y += 26
+    for paragraph in [
+        ["In Settings, tap New Break routine.", "Name your routine, then tap Add step."],
+        ["Name the step “Look into the distance”.", "Set Duration to 10 seconds, Repeat to 3,",
+         "and Wait after each to 10 seconds."],
+        ["Save the step, then save the routine.", "Each of the three repeats includes a",
+         "10-second wait, even the last one.", "That adds up to one minute."],
+    ]:
+        for line in paragraph:
+            p.text(32, y, line, size=15, fill=TEXT)
+            y += 21
+        y += 12
 
 
 def about_page(p):
@@ -898,8 +913,8 @@ SCREENS = {
     "27-routine-editor-reorder": ("27 · Reordering steps", routine_editor_reorder,
                                   ["Edit: drag ≡ to reorder, − to delete.", "Repeat is on in this example.",
                                    "Editing keeps the saved switch value."]),
-    "28-help": ("28 · Help (I39)", help_page,
-                ["Break routines explains Repeat routine.", "Final wording waits for I58."]),
+    "28-help": ("28 · Help, scrolled (I53)", help_page,
+                ["The example is entered manually.", "The last wait counts toward the minute."]),
     "29-about": ("29 · About (I55)", about_page,
                  ["The minimum until I58. The version comes", "from the app itself."]),
     "30-clock-change": ("30 · Clock change", clock_change,
@@ -916,6 +931,7 @@ SCREENS = {
 
 # Additional states of existing screens, rendered only on the review boards.
 VARIANTS = {
+    "help-top": ("28 · Help (I53)", lambda p: help_page(p, scrolled=False), ["Scroll for the full example."]),
     "single": ("7 · A step running", guidance, ["14 seconds into a 15-minute Break."]),
     "next-run": ("7 · End of run 1", lambda p: guidance(p, run=1, step=4, lines=("Relax",), label="",
                  clock="0:05", remaining="11:45", upcoming="Stretch your neck"),
@@ -970,7 +986,7 @@ BOARDS = {
                                                       "14-add-step-menu-proposed"]),
     "overview-editor": ("Routine editor", ["04-routine-editor", "23-routine-editor-empty",
                                                           "27-routine-editor-reorder"]),
-    "overview-help": ("Help and About", ["18-settings-authoring-empty", "28-help", "29-about"]),
+    "overview-help": ("Help and About", ["18-settings-authoring-empty", "help-top", "28-help", "29-about"]),
     "overview-step-states": ("Step editor states (I56)", ["24-step-duration-wheel", "25-step-invalid",
                                                                    "26-step-discard-confirm"]),
 }

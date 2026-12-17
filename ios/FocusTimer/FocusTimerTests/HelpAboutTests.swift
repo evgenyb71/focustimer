@@ -21,6 +21,8 @@ struct HelpAboutTests {
     }
 
     @Test func helpHasTheAgreedSections() {
-        #expect(HelpView.sections.map(\.title) == ["Focus and Break", "Alerts", "Break routines"])
+        #expect(HelpView.sections.map(\.title) == [
+            "Focus and Break", "Alerts", "Break routines", "Try a one-minute routine",
+        ])
     }
 }
