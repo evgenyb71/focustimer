@@ -351,7 +351,7 @@ The usual pattern is `TimerStore(clock:store:notifications:ticksAutomatically: f
 - [`SettingsFlowTests`](../../ios/FocusTimer/FocusTimerUITests/SettingsFlowTests.swift) cover routine selection, independent editing, both picker paths, exact and overlong routines, plain and unavailable confirmation, creating, renaming, and deleting routines; removing a damaged one; the step editor; the 60-minute wheel, Repeat across relaunch, a damaged active routine, the one-minute Help example and About.
 - [`AccessibilityAuditTests`](../../ios/FocusTimer/FocusTimerUITests/AccessibilityAuditTests.swift) run Apple's accessibility audit on every screen at the default and the largest text size, scrolling in parts where content runs below the fold. They check that each screen's key elements were brought into view, and allow a few known issues, each with its reason in the test: I28's contrast readings, Dynamic Type reports on some editor and Settings rows (I56, I55) and the two Repeat labels at default size (I39), and I56's "Once" text report. Removing them is I30.
 
-Since I55, `--ui` runs only the flows (about two minutes) and `--allui` adds both audits, once before an App Store submission. Build, test, and verification rules are in [`AGENTS.md`](../../AGENTS.md#build-and-verification).
+Since I55, `--ui` runs only the flows (about two minutes) and `--allui` adds both audits, run in accessibility phases and before each release. Build, test, and verification rules are in [`AGENTS.md`](../../AGENTS.md#build-and-verification).
 
 ## Invariants and the code that keeps them
 

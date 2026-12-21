@@ -6,7 +6,7 @@ Status: verified
 
 Move the main screen's text out of `TimerStore`, so the store owns state, transitions and persistence, and a separate presentation value decides what the screen says and VoiceOver reads. That text covers status titles and messages, end headlines, button labels, VoiceOver labels, notices and duration formatting. Nothing the user sees or hears changes. This prepares for I40, which adds guidance text.
 
-[Roadmap exit check](../roadmap.md#stage-2-guided-break): presentation tests, the accessibility audit with its recorded I28 limitations, and a user-reported screen and VoiceOver check confirm that labels, controls, notices and states are preserved. The scheduling-failure notice is still cleared when its phase ends. The checks the user chose cover only part of this exit check; see [Checks](#checks).
+[Roadmap exit check](../roadmap.md#completed): presentation tests, the accessibility audit with its recorded I28 limitations, and a user-reported screen and VoiceOver check confirm that labels, controls, notices and states are preserved. The scheduling-failure notice is still cleared when its phase ends. The checks the user chose cover only part of this exit check; see [Checks](#checks).
 
 ## Decisions
 

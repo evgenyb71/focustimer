@@ -47,7 +47,7 @@ Run the unit tests from the repository root, on a simulator the user is not usin
 scripts/test.sh                      # iPhone 17 Pro, iOS 26.5
 scripts/test.sh "iPhone 17" 26.5     # another installed simulator
 scripts/test.sh --ui                 # minimal UI tests: the screen flows only, a couple of minutes
-scripts/test.sh --allui              # every UI test, adding the accessibility audits; once before App Store submission
+scripts/test.sh --allui              # every UI test, adding the accessibility audits; in accessibility phases and before each release
 ```
 
 It prints the executed counts and exits non-zero if the build or a test fails, or if no tests ran. Record its output in the spec.
