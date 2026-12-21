@@ -34,7 +34,7 @@ User, design review, 2026-12-07 (details under [Design review](#design-review)):
 
 User, after the agent-run results, 2026-12-07:
 
-- **Audit allowances:** both accepted for now. Dynamic Type and VoiceOver polish can wait for a late phase, so they join [I30](../roadmap.md#supporting-quality-work-and-device-checks), which aims to remove them.
+- **Audit allowances:** both accepted for now. Dynamic Type and VoiceOver polish can wait for a late phase, so they join [I30](../roadmap.md#version-1), which aims to remove them.
 
 ## Non-goals
 

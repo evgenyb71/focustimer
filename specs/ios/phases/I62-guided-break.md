@@ -6,7 +6,7 @@ Status: verified
 
 Enable Start Guided Break at Focus complete and the matching Focus alert’s OK action. Show the current instruction, timing and next step through to Cycle complete.
 
-The [roadmap exit check](../roadmap.md#stage-2-guided-break) combines a user-reported simulator walkthrough of both entry paths, guidance, recovery and completion with automated alert and screen-wake checks and a built-screen check of a 200-character instruction at the largest text size.
+The [roadmap exit check](../roadmap.md#completed) combines a user-reported simulator walkthrough of both entry paths, guidance, recovery and completion with automated alert and screen-wake checks and a built-screen check of a 200-character instruction at the largest text size.
 
 ## Decisions
 
@@ -88,11 +88,11 @@ Tick an item only when it is done.
 
 ## Review of the plan
 
-Claude Code reviewed this plan on 2026-12-16, before implementation, against the [roadmap](../roadmap.md#stage-2-guided-break), the [I36 alert table](I36-guided-break-design.md#behavior-table-for-starting-break), [I39](I39-guided-break-execution.md), [I40](I40-routine-selection.md), [I61](I61-guided-break-design-review.md), the [screen entries](../design/guided-break.md#screens) and the current code. The scope and decisions match them. The user resolved all seven questions on 2026-12-16. The Decisions, Plan and Checks above supersede the original proposals below, including the suggested early accessibility audit.
+Claude Code reviewed this plan on 2026-12-16, before implementation, against the [roadmap](../roadmap.md#completed), the [I36 alert table](I36-guided-break-design.md#behavior-table-for-starting-break), [I39](I39-guided-break-execution.md), [I40](I40-routine-selection.md), [I61](I61-guided-break-design-review.md), the [screen entries](../design/guided-break.md#screens) and the current code. The scope and decisions match them. The user resolved all seven questions on 2026-12-16. The Decisions, Plan and Checks above supersede the original proposals below, including the suggested early accessibility audit.
 
 ### Original questions (resolved)
 
-1. **Screen wake cannot be confirmed in the simulator.** To our knowledge the simulator does not auto-lock, so the user check for “normal locking during pause and rest” would pass even if the rule were wrong. Suggested: unit-test the rule for every state and scene phase, check that the app applies it, and move actual locking to [I29](../roadmap.md#supporting-quality-work-and-device-checks). The roadmap's I62 row asks for the same simulator check and needs the same correction.
+1. **Screen wake cannot be confirmed in the simulator.** To our knowledge the simulator does not auto-lock, so the user check for “normal locking during pause and rest” would pass even if the rule were wrong. Suggested: unit-test the rule for every state and scene phase, check that the app applies it, and move actual locking to [I29](../roadmap.md#final-iphone-stage). The roadmap's I62 row asks for the same simulator check and needs the same correction.
 2. **Use real minutes for the walkthrough.** The screen updates once a second. At 10 seconds per minute, a 5-second repetition lasts under a second and the screen skips segments. Suggested: turn `scripts/debug-minute.sh` off and use a 1-minute Focus, a 2-minute Break and a routine of about 1 minute. Run it once with Repeat off to reach rest, and once with Repeat on.
 3. **Where the preview goes when the instruction scrolls.** Screen 7 scrolls only the instruction area, while the long text rules let the next-step preview sit below the fold. With a fixed countdown, the preview is then reachable only if it is inside the scrolling area. Suggested: scroll the instruction and preview together, and keep the controls and both times fixed. Review this at the largest text size on the smallest supported iPhone, because the fixed part may leave little room for the instruction.
 4. **Notices during guidance.** Screens 07 and 08 have no place for the “alert couldn't be scheduled” notice or the alerts-off hint, which the plain Break screen shows today. Decide where both appear.

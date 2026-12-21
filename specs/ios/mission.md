@@ -4,9 +4,9 @@
 
 A small, reliable offline iPhone timer for Focus followed by an explicitly confirmed Break. Remaining time stays correct across suspension and relaunch using persisted deadlines and local notifications. The app stays usable when notifications are denied; sound and delivery timing are subject to system settings.
 
-The [architecture guide](architecture.md) explains how the code implements this. Native SwiftUI, iPhone-only portrait, iOS 26 minimum. No accounts, analytics, cloud sync, network backend, shared cross-platform code, or Chrome changes. App Store delivery is a later possibility, not a committed target.
+The [architecture guide](architecture.md) explains how the code implements this. Native SwiftUI, iPhone-only portrait, iOS 26 minimum. No accounts, analytics, cloud sync, network backend, shared cross-platform code, or Chrome changes. Version 1 is for personal use (user, 2026-12-17). App Store delivery is a later possibility, revisited after daily use.
 
-Focus stays a plain timer, and Break can optionally guide the user through their own exercises. Routine authoring, selection, confirmation and on-screen guidance are built. Sound, vibration, speech and locked-screen guidance are planned. See [Guided Break](#guided-break-intent-and-decisions).
+Focus stays a plain timer, and Break can optionally guide the user through their own exercises. Routine authoring, selection, confirmation and on-screen guidance are built. For version 1, sound and vibration in the app, cues on a locked iPhone and in another app, routine duplication and reordering, and a backup of the routines are planned; spoken guidance comes after version 1. The [roadmap](roadmap.md#version-1) lists the order. See [Guided Break](#guided-break-intent-and-decisions).
 
 ## Current behavior
 
@@ -28,7 +28,7 @@ Not yet verified: behavior on a physical device, and the deferred suspension che
 
 Stage 2 adds an optional guided routine inside Break. Focus stays a plain timer. This section records the user's intent and decisions, starting on 2026-11-23, including parts not built yet. [I62](phases/I62-guided-break.md) completed on-screen guidance. The current behavior and invariants in this document stay in force until a verified phase changes them.
 
-The [Stage 2 roadmap](roadmap.md#stage-2-guided-break) starts with product design in [I36](phases/I36-guided-break-design.md), whose agreed direction is below; its screens are in the [design folder](design/guided-break.md). Detailed decisions belong to the phase that needs them.
+The Guided Break work started with product design in [I36](phases/I36-guided-break-design.md), whose agreed direction is below; its screens are in the [design folder](design/guided-break.md). Detailed decisions belong to the phase that needs them.
 
 ### Request
 
@@ -66,7 +66,7 @@ The user's answers so far, as the starting point for design. The phase that desi
 - **Step capabilities:** the four below were the starting point. [I37](phases/I37-step-timing-design.md) replaced them with one step form; see [Agreed step timing](#agreed-step-timing-i37). The table is kept for the record.
 - **Advance:** every step is timed and the next one starts by itself. I61 settles the controls as Pause or Resume and Cancel only.
 - **Length:** Break keeps its fixed duration. With Repeat off, spare time after the routine is rest. A routine longer than the Break cannot be started.
-- **Guidance:** on screen with the screen kept awake, sounds and vibration, spoken instructions, and guidance while the phone is locked or another app is open. All four are wanted. Their controls, cue behavior, and technical approach are left for design; locked/background guidance also needs feasibility evidence.
+- **Guidance:** on screen with the screen kept awake, sounds and vibration, spoken instructions, and guidance while the phone is locked or another app is open. All four are wanted. Their controls, cue behavior, and technical approach are left for design; locked/background guidance also needs feasibility evidence. For version 1 (user, 2026-12-17), distinct sounds or vibrations at changes are enough away from the app, and both situations are required and tested on an iPhone; speech comes after version 1.
 - **Device:** no iPhone for testing now, maybe later, so on-screen work comes first.
 - **Order:** Guided Break comes before the other Stage 2 proposals, which become Stage 3.
 
@@ -90,7 +90,7 @@ Agreed with the user on 2026-12-01 as the overall experience; later phases refin
 - **When a routine cannot run** (none, no steps, deleted, damaged, or longer than the Break): the main screen and its picker show why (Settings does not check, since I52), a deleted choice returns to Plain Break, and the only start offered is Start Plain Break.
 - **Relaunch:** the launch reset stays as it is. A Focus that expired while the app was closed shows "Focus complete" once, with the routine's reason if it cannot run; a state already waiting when the app closed resets to idle, and a later OK changes nothing.
 - **Guidance and rest:** the guidance screen shows the current step and the Break's time left, with Pause, and keeps the screen awake; after a single run with Repeat off, the Break continues as rest, shown simply, close to today's countdown. Completion is unchanged. The [I61 design review](phases/I61-guided-break-design-review.md) settled the step and rest layouts. I39 covers execution, I40 selection and confirmation, and I62 on-screen guidance.
-- **Extras:** Help includes a [one-minute example](phases/I53-help-example.md). User-picked images (I50) and sharing routines as files (I51) are planned. Video may follow.
+- **Extras:** Help includes a [one-minute example](phases/I53-help-example.md). Version 1 adds duplicating and reordering routines and a backup file of the whole collection. User-picked images (I50) and sharing single routines (I51) come after version 1. Video may follow.
 
 ### Agreed step timing (I37)
 
@@ -128,7 +128,7 @@ One complete run must fit. Repeat starts the next run immediately after the fina
 
 The [design topics by phase](roadmap.md#design-topics-by-phase) cover editing, pause, recovery, cues, and locked/background behavior; the overall flow was settled in I36, step fields and timing in I37, and Settings and the main screen in I52 ([above](#agreed-step-timing-i37)). **User direction** above is where design starts; every other topic is open unless the current invariants govern it. Earlier agent suggestions are options to consider, not approved requirements.
 
-Later phases choose mechanisms for sounds, speech and locked/background guidance.
+Later phases choose mechanisms for sounds and locked/background guidance, and, after version 1, speech.
 
 ### Boundaries for the design
 
@@ -136,7 +136,7 @@ Preserve one active phase, explicit Break confirmation on every cycle, `TimerSto
 
 Design how to save enough information to recover an active routine, including paused progress, and how invalid routine data is handled without breaking the timer. Keep the existing accessibility standard and usability when alerts are denied. These need acceptance checks in the relevant phase specs, not a new implementation model in this mission.
 
-On-screen guidance comes first because no test iPhone is available. Locked/background guidance remains a requested outcome, not a delivery guarantee: its phase must establish what is supported and verify it on a real device. Any limitation or proposed reduction in scope comes back to the user.
+On-screen guidance comes first because no test iPhone is available, and all iPhone work comes last in version 1. Cues on a locked iPhone and in another app are required for version 1, not a delivery guarantee: their phases must establish what is supported and verify it on a real device. Any limitation or proposed reduction in scope comes back to the user before version 1 is declared complete.
 
 ## Still to build
 

@@ -4,7 +4,7 @@ Status: verified
 
 ## Goal
 
-Choose a saved routine or Plain Break, see what fits, and confirm the choice when Focus ends. The user split the [roadmap phase](../roadmap.md#stage-2-guided-break) into two PRs so selection and confirmation can be reviewed before guidance.
+Choose a saved routine or Plain Break, see what fits, and confirm the choice when Focus ends. The user split the [roadmap phase](../roadmap.md#completed) into two PRs so selection and confirmation can be reviewed before guidance.
 
 **I40 exit check.** The simulator walkthrough below shows a saved choice, an unavailable choice with a reason, and a change at Focus complete followed by an explicitly started plain Break. Verify that Focus alert OK can start only an unchanged plain choice. **I62 follows immediately** and completes the original exit check with guided starts from the app and alert, steps, waits, repeat, pause, recovery, rest, screen-awake behavior and completion. It also verifies a stationary countdown with a 200-character instruction at the largest text size.
 
@@ -62,7 +62,7 @@ Tick an item only when it is done.
 
 **User-reported in Xcode.** Create a routine, confirm the previous choice stays selected, select the routine and relaunch. Shorten Break below one run and check the reason in the picker. Restore enough time and start Focus. At Focus complete, change choices without starting, verify Start Guided Break is inactive for a fitting routine, then choose None, start Plain Break and finish the cycle.
 
-**Deferred to [I21](../roadmap.md#stage-3-locked-iphone-and-everyday-use).** Before App Store submission, run the full accessibility audits and the manual VoiceOver and largest-text walkthrough. These are excluded from the I40 user checks, including the additional checks proposed in the review below.
+**Deferred to [I21](../roadmap.md#version-1).** Before App Store submission, run the full accessibility audits and the manual VoiceOver and largest-text walkthrough. These are excluded from the I40 user checks, including the additional checks proposed in the review below.
 
 The original Xcode walkthrough above is the only manual check for I40. Live iOS notification delivery and OK handling remain unverified until the I62 simulator walkthrough. Physical-device checks remain with I29.
 
@@ -73,7 +73,7 @@ The original Xcode walkthrough above is the only manual check for I40. Live iOS 
 - Focus complete reads `TimerPresentation.confirmationNote` and `breakLength` instead of choosing between the correction, the detail and the notice in the view. New tests: `confirmationNotePutsTheCorrectionFirst`, `breakLengthUsesWholeMinutes`.
 - Both layouts of the main-screen routine line share one helper for the symbol, text, repeat mark and chevron.
 - A selected damaged routine in Settings uses the shared `SelectionMark`, so its text lines up with the other rows, and it has the selected trait for VoiceOver.
-- The [roadmap's I62 row](../roadmap.md#stage-2-guided-break) now lists rewording the Focus alert body, which says OK starts Break although it starts nothing for a routine choice.
+- The [roadmap's I62 row](../roadmap.md#completed) now lists rewording the Focus alert body, which says OK starts Break although it starts nothing for a routine choice.
 - The user-reported check above now names the plain start action correctly. With None selected it reads Start Break.
 
 Agent-run on iPhone 17, iOS 26.5: `scripts/test.sh` ran 405 tests with 405 passed. `scripts/test.sh --ui` ran 11 with 10 passed and the existing expected 60-minute wheel failure. The first UI run could not launch the test runner because the simulator was busy, and the immediate rerun passed.
@@ -82,7 +82,7 @@ A temporary UI test on iPhone 17e, iOS 26.5 verified the damaged routine was sel
 
 ## Review of the plan
 
-Claude Code reviewed this plan on 2026-12-14, before implementation. It checked it against the [roadmap row](../roadmap.md#stage-2-guided-break), the [I36 alert table](I36-guided-break-design.md#behavior-table-for-starting-break), the [I61 handoff](I61-guided-break-design-review.md#handoff), [I39](I39-guided-break-execution.md), [I48](I48-timer-presentation.md), the [design catalogue](../design/README.md#screen-catalogue) and the current code. The split into I40 and I62 is sound, and the screens it lists are the right ones. The notes below are for the user to settle before code and for the model that implements it.
+Claude Code reviewed this plan on 2026-12-14, before implementation. It checked it against the [roadmap row](../roadmap.md#completed), the [I36 alert table](I36-guided-break-design.md#behavior-table-for-starting-break), the [I61 handoff](I61-guided-break-design-review.md#handoff), [I39](I39-guided-break-execution.md), [I48](I48-timer-presentation.md), the [design catalogue](../design/README.md#screen-catalogue) and the current code. The split into I40 and I62 is sound, and the screens it lists are the right ones. The notes below are for the user to settle before code and for the model that implements it.
 
 ### Review outcome
 
