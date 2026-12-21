@@ -89,16 +89,25 @@ struct GuidedBreakView<Controls: View, RestCard: View>: View {
     private func stepPanel(_ step: TimerPresentation.GuidedStep, seconds: Int) -> some View {
         GeometryReader { space in
             let height = large ? space.size.height : min(space.size.height * 0.72, 410)
-            ViewThatFits(in: .vertical) {
-                if !large {
-                    fitted(step, seconds: seconds, scale: 1, height: height, available: space.size.height)
-                    previewScrolls(step, seconds: seconds, height: height, available: space.size.height)
-                    fitted(step, seconds: seconds, scale: 0.9, height: height, available: space.size.height)
+            Group {
+                // I63: accessibility sizes have one layout only. Measured inside ViewThatFits, every text in it was
+                // reported by the accessibility audit as clipped, though none is.
+                if large {
+                    card(seconds: seconds) {
+                        scroller(step, scale: 1)
+                    }
+                    .frame(height: height)
+                } else {
+                    ViewThatFits(in: .vertical) {
+                        fitted(step, seconds: seconds, scale: 1, height: height, available: space.size.height)
+                        previewScrolls(step, seconds: seconds, height: height, available: space.size.height)
+                        fitted(step, seconds: seconds, scale: 0.9, height: height, available: space.size.height)
+                        card(seconds: seconds) {
+                            scroller(step, scale: 0.9)
+                        }
+                        .frame(height: height)
+                    }
                 }
-                card(seconds: seconds) {
-                    scroller(step, scale: large ? 1 : 0.9)
-                }
-                .frame(height: height)
             }
             .frame(height: space.size.height, alignment: .top)
         }
@@ -204,17 +213,20 @@ struct GuidedBreakView<Controls: View, RestCard: View>: View {
                 .accessibilityIdentifier("segmentTime")
             Divider()
             let layout = large ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+            let remaining = timer.displayedSeconds ?? 0
             layout {
                 Text(.guidanceRemaining).font(.subheadline).foregroundStyle(Palette.secondaryText.color)
                 if !large { Spacer() }
-                let remaining = timer.displayedSeconds ?? 0
                 Text(TimerPresentation.guidedTime(remaining))
                     .font(.title2.bold().monospacedDigit())
                     .foregroundStyle(accent)
-                    .accessibilityLabel(TimerPresentation.spokenDuration(remaining))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
+            // I63: one label and value for the row. A spoken label on the time inside a combined row made the
+            // accessibility audit measure "4 minutes, 50 seconds" against the width of "4:50" and report it as clipped.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(.guidanceRemaining))
+            .accessibilityValue(TimerPresentation.spokenDuration(remaining))
             .accessibilityIdentifier("breakRemaining")
         }
         .padding(large ? 10 : 18)
