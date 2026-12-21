@@ -40,7 +40,18 @@ final class AccessibilityAuditTests: XCTestCase {
 
         /// Screens audited in several scrolled parts at the largest text size, where their content runs below the
         /// fold: the main screens, and Help, a page of text inside Settings (Codex review of I55).
-        var scrollsAtLargerSizes: Bool { !isSettings || self == .settingsWithRoutines || self == .help || self == .routineEditor }
+        /// I30: the step forms too, whose wait and later rows start below the fold.
+        var scrollsAtLargerSizes: Bool {
+            !isSettings || self == .settingsWithRoutines || self == .help || self == .routineEditor || self == .stepEditor || self == .newStep
+        }
+
+        /// I30: sheets audited in several parts, where swiping back to the top would close the sheet.
+        var reopensForEachPart: Bool {
+            switch self {
+            case .choicePicker, .waitingPicker, .settingsWithRoutines, .routineEditor, .stepEditor, .newStep: true
+            default: false
+            }
+        }
     }
 
     static let largestTextSize = "UICTContentSizeCategoryAccessibilityXXXL"
@@ -50,16 +61,42 @@ final class AccessibilityAuditTests: XCTestCase {
         continueAfterFailure = true
     }
 
-    func testAuditAtDefaultTextSize() throws {
-        for screen in Screen.allCases {
-            try audit(screen, textSize: nil)
-        }
+    func testAuditAtDefaultTextSize() {
+        auditAll(textSize: nil)
     }
 
-    func testAuditAtLargestTextSize() throws {
+    func testAuditAtLargestTextSize() {
+        auditAll(textSize: Self.largestTextSize)
+    }
+
+    /// Why one screen's audit stopped before it covered the screen: it did not load, did not open, or closed part way.
+    struct AuditStop: Error, CustomStringConvertible {
+        let description: String
+    }
+
+    /// I30: each screen runs on its own launch inside its own activity. A screen that stops records a failure, and the
+    /// loop goes on to the next screen, so one failure never hides the screens after it. The summary line in the log
+    /// lists which screens this size reached.
+    private func auditAll(textSize: String?) {
+        let size = textSize ?? "default"
+        var reached: [String] = []
+        var stopped: [String] = []
         for screen in Screen.allCases {
-            try audit(screen, textSize: Self.largestTextSize)
+            XCTContext.runActivity(named: "Audit \(screen) at \(size)") { _ in
+                let app = XCUIApplication()
+                defer { app.terminate() }
+                do {
+                    try audit(screen, textSize: textSize, in: app)
+                    reached.append("\(screen)")
+                } catch {
+                    stopped.append("\(screen)")
+                    attach(app, named: "\(screen) \(size) stopped")
+                    XCTFail("\(screen) at \(size) stopped: \(error)")
+                }
+            }
         }
+        print("AUDIT-SUMMARY size=\(size) reached \(reached.count) of \(Screen.allCases.count): \(reached.joined(separator: " "))"
+              + (stopped.isEmpty ? "" : " | stopped: \(stopped.joined(separator: " "))"))
     }
 
 
@@ -75,20 +112,8 @@ final class AccessibilityAuditTests: XCTestCase {
     /// the contrast category: there it attributes issues to off-screen elements, such as the black title, and samples
     /// the wrong pixels (an all-black picture of the Done button). Contrast below the fold is covered by
     /// `PaletteContrastTests`, which checks every text colour against every background it is drawn on.
-    private func audit(_ screen: Screen, textSize: String?) throws {
-        let app = XCUIApplication()
-        app.launchArguments = Self.seed(screen)
-        if let textSize {
-            app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize]
-        }
-        app.launch()
-        let entry = switch screen {
-        case .guidedStep, .guidedWait, .guidedRest: app.buttons["Pause timer"]
-        case .guidedPaused: app.buttons["Resume timer"]
-        default: app.buttons["primaryTimerButton"]
-        }
-        XCTAssertTrue(entry.waitForExistence(timeout: 5), "\(screen) did not load")
-        try open(screen, in: app)
+    private func audit(_ screen: Screen, textSize: String?, in app: XCUIApplication) throws {
+        try launchAndOpen(screen, textSize: textSize, in: app)
 
         let size = textSize ?? "default"
         let required = Self.requiredElements(screen, in: app)
@@ -97,6 +122,8 @@ final class AccessibilityAuditTests: XCTestCase {
         let scrollView = switch screen {
         case .help: app.scrollViews["helpPage"]
         case .routineEditor, .choicePicker, .waitingPicker, .settingsWithRoutines: app.collectionViews.firstMatch
+        // The step form is a sheet over the routine editor's list.
+        case .stepEditor, .newStep: Self.stepForm(in: app)
         default: app.scrollViews.firstMatch
         }
         let parts: Int
@@ -112,28 +139,42 @@ final class AccessibilityAuditTests: XCTestCase {
             // The audit itself can move the scroll view, so each part scrolls to its place from the top instead of
             // continuing from the last one (I38: Done on Cycle complete moved two swipes down).
             if parts > 1 {
-                // The Help audit returns to the top. Swiping down there can dismiss Settings.
-                if screen != .help {
+                if screen.reopensForEachPart {
+                    // I30: swiping down at the top of a sheet closes it, so a sheet starts each part from a new launch.
+                    if part > 1 {
+                        app.terminate()
+                        try launchAndOpen(screen, textSize: textSize, in: app)
+                    }
+                } else if screen != .help {
+                    // The Help audit returns to the top. Swiping down there can dismiss Settings.
                     for _ in 0..<parts { scrollView.swipeDown() }
                 }
+                guard scrollView.exists else { throw AuditStop(description: "the screen closed before part \(part)") }
                 for _ in 0..<(part - 1) { scrollView.swipeUp() }
             }
+            // Screens audited in one part need no scroll view: the guided screens have none when everything fits.
+            // The step form is found through its name field, which scrolls away, so its Save button shows it is open.
+            let stillOpen = screen == .stepEditor || screen == .newStep ? app.buttons["Save"] : scrollView
+            // Wait briefly: right after a swipe the sheet can still be settling (I30: one run in three stopped here).
+            if parts > 1, !stillOpen.waitForExistence(timeout: 3) { throw AuditStop(description: "the screen closed during part \(part)") }
             for (name, element) in required where element.exists && element.isHittable {
                 seen.insert(name)
             }
             let categories: XCUIAccessibilityAuditType = part == 1 ? .all : .all.subtracting(.contrast)
             try app.performAccessibilityAudit(for: categories) { issue in
                 let element = issue.element.map { "\($0.elementType.rawValue) label=\"\($0.label)\" id=\"\($0.identifier)\" frame=\($0.frame)" } ?? "none"
-                print("AUDIT \(screen) size=\(size) part=\(part) type=\(issue.auditType.rawValue) \(issue.compactDescription) | element: \(element)")
                 // I39: the two Repeat labels grow and wrap in the largest-size captures.
                 // The user accepted these default-size Dynamic Type reports until I63.
-                if screen == .routineEditor, textSize == nil, issue.auditType == .dynamicType,
-                   let element = issue.element, element.elementType == .staticText,
-                   ["Repeat routine", "Repeat until the Break ends."].contains(element.label),
-                   app.switches["repeatRoutine"].firstMatch.exists {
-                    return true
+                let repeatLabel = screen == .routineEditor && textSize == nil && issue.auditType == .dynamicType
+                    && issue.element.map { $0.elementType == .staticText && ["Repeat routine", "Repeat until the Break ends."].contains($0.label) } == true
+                    && app.switches["repeatRoutine"].firstMatch.exists
+                let allowed = repeatLabel || Self.isAllowed(issue, in: app)
+                // I30: the baseline is read from these lines; REPORT lines are the failures.
+                print("AUDIT \(allowed ? "allowed" : "REPORT") \(screen) size=\(size) part=\(part) type=\(issue.auditType.rawValue) \(issue.compactDescription) | element: \(element) | \(issue.detailedDescription)")
+                if !allowed {
+                    self.attachEvidence(for: issue, screen: screen, size: size, part: part, in: app)
                 }
-                return Self.isAllowed(issue, in: app)
+                return allowed
             }
             if screen == .help {
                 // Include the bottom of the final paragraph even when only its start was visible.
@@ -145,55 +186,117 @@ final class AccessibilityAuditTests: XCTestCase {
         for name in required.keys where !seen.contains(name) {
             XCTFail("\(screen) at \(size): \(name) was never brought into view, so the audit did not cover it")
         }
-        app.terminate()
+    }
+
+    /// Launches the app seeded for `screen` and opens it; throws if it does not load or open.
+    private func launchAndOpen(_ screen: Screen, textSize: String?, in app: XCUIApplication) throws {
+        app.launchArguments = Self.seed(screen)
+        if let textSize {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize]
+        }
+        app.launch()
+        let entry = switch screen {
+        case .guidedStep, .guidedWait, .guidedRest: app.buttons["Pause timer"]
+        case .guidedPaused: app.buttons["Resume timer"]
+        default: app.buttons["primaryTimerButton"]
+        }
+        try Self.require(entry, "\(screen) did not load")
+        try open(screen, in: app)
+    }
+
+    /// I30: the evidence that tells a test fault from an app defect: a screenshot of the part audited, and, when the
+    /// audit names no element, the element tree, so the reported element can be identified.
+    private func attachEvidence(for issue: XCUIAccessibilityAuditIssue, screen: Screen, size: String, part: Int, in app: XCUIApplication) {
+        let name = "\(screen) \(size) part \(part) \(issue.compactDescription)"
+        attach(app, named: name, withTree: issue.element == nil)
+    }
+
+    /// Attaches a screenshot of the app and, if asked, its element tree.
+    private func attach(_ app: XCUIApplication, named name: String, withTree: Bool = true) {
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = name
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        if withTree {
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = name + " element tree"
+            tree.lifetime = .keepAlways
+            add(tree)
+        }
+    }
+
+    /// The step editor's form: the last list, as its sheet lies over the routine editor's. Bound by position, because
+    /// a query through the step's name field stops matching once that field scrolls away and the list drops it.
+    private static func stepForm(in app: XCUIApplication) -> XCUIElement {
+        let lists = app.collectionViews
+        return lists.element(boundBy: max(lists.count - 1, 0))
+    }
+
+    /// Swipes `list` up until `element` can be tapped. Lists build their rows only when they come into view, so a
+    /// row below the fold at the largest text size does not exist until then.
+    private static func reveal(_ element: XCUIElement, in list: XCUIElement, _ reason: String) throws {
+        try require(list, reason)
+        for _ in 0..<8 {
+            if element.exists && element.isHittable { return }
+            list.swipeUp()
+        }
+        guard element.exists && element.isHittable else { throw AuditStop(description: reason) }
+    }
+
+    /// Waits for `element`, or stops this screen's audit with `reason`.
+    private static func require(_ element: XCUIElement, _ reason: String) throws {
+        guard element.waitForExistence(timeout: 5) else { throw AuditStop(description: reason) }
     }
 
     /// Reaches a Settings screen by tapping from the idle main screen; other screens are reached by seeding alone.
     private func open(_ screen: Screen, in app: XCUIApplication) throws {
         if screen == .choicePicker || screen == .waitingPicker {
             let button = app.buttons[screen == .choicePicker ? "routinePickerButton" : "changeRoutineButton"]
-            XCTAssertTrue(button.waitForExistence(timeout: 5))
+            try Self.require(button, "\(screen): no button to open the picker")
             button.tap()
-            XCTAssertTrue(app.navigationBars["Break routine"].waitForExistence(timeout: 5))
+            try Self.require(app.navigationBars["Break routine"], "\(screen): the picker did not open")
             return
         }
         guard screen.isSettings else { return }
         let settings = app.buttons["settingsButton"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 5), "\(screen): no Settings button in idle")
+        try Self.require(settings, "\(screen): no Settings button in idle")
         settings.tap()
         switch screen {
         case .routinePage:
             let row = app.buttons["Edit Desk stretches"]
-            XCTAssertTrue(row.waitForExistence(timeout: 5), "routinePage: no Desk stretches row")
+            try Self.require(row, "routinePage: no Desk stretches row")
             row.tap()
-            XCTAssertTrue(app.textFields["routineNameField"].waitForExistence(timeout: 5), "routinePage did not open")
+            try Self.require(app.textFields["routineNameField"], "routinePage did not open")
         case .newRoutine:
             let new = app.buttons["newRoutineButton"]
-            XCTAssertTrue(new.waitForExistence(timeout: 5), "newRoutine: no New Break routine button")
+            try Self.reveal(new, in: app.collectionViews.firstMatch, "newRoutine: no New Break routine button")
             new.tap()
-            XCTAssertTrue(app.textFields["newRoutineNameField"].waitForExistence(timeout: 5), "newRoutine did not open")
+            try Self.require(app.textFields["newRoutineNameField"], "newRoutine did not open")
         case .routineEditor, .stepEditor, .newStep:
             let row = app.buttons["Edit Desk stretches"]
-            XCTAssertTrue(row.waitForExistence(timeout: 5), "\(screen): no Desk stretches row")
+            try Self.require(row, "\(screen): no Desk stretches row")
             row.tap()
-            XCTAssertTrue(app.textFields["routineNameField"].waitForExistence(timeout: 5), "\(screen): the routine editor did not open")
+            try Self.require(app.textFields["routineNameField"], "\(screen): the routine editor did not open")
             if screen == .stepEditor {
                 app.buttons.matching(identifier: "stepRow").firstMatch.tap()
-                XCTAssertTrue(app.textFields["stepNameField"].waitForExistence(timeout: 5), "stepEditor did not open")
+                try Self.require(app.textFields["stepNameField"], "stepEditor did not open")
             } else if screen == .newStep {
-                app.buttons["addStepButton"].tap()
-                XCTAssertTrue(app.textFields["stepNameField"].waitForExistence(timeout: 5), "newStep did not open")
+                let add = app.buttons["addStepButton"]
+                try Self.reveal(add, in: app.collectionViews.firstMatch, "newStep: no Add step button")
+                add.tap()
+                try Self.require(app.textFields["stepNameField"], "newStep did not open")
             }
         case .help, .about:
             let row = app.buttons[screen == .help ? "helpRow" : "aboutRow"]
-            XCTAssertTrue(row.waitForExistence(timeout: 5), "\(screen): no row in Settings")
+            try Self.require(row, "\(screen): no row in Settings")
             row.tap()
-            XCTAssertTrue(app.navigationBars[screen == .help ? "Help" : "About"].waitForExistence(timeout: 5), "\(screen) did not open")
+            try Self.require(app.navigationBars[screen == .help ? "Help" : "About"], "\(screen) did not open")
         case .settingsWithRoutines:
-            XCTAssertTrue(app.buttons["newRoutineButton"].waitForExistence(timeout: 5), "\(screen) did not open")
+            // I30: at the largest size New Break routine is below the fold and not built yet, so wait for the bar.
+            try Self.require(app.navigationBars["Settings"], "\(screen) did not open")
             XCTAssertTrue(Self.anyLabel(containing: "No steps yet", in: app).exists, "settingsWithRoutines: the seeded routines are not listed")
         case .settingsEmpty:
-            XCTAssertTrue(app.buttons["newRoutineButton"].waitForExistence(timeout: 5), "\(screen) did not open")
+            try Self.require(app.buttons["newRoutineButton"], "\(screen) did not open")
             // The empty state, not a list left by an earlier test: no routine rows at all.
             XCTAssertFalse(Self.anyLabel(containing: "No steps yet", in: app).exists, "settingsEmpty: routines are listed")
             XCTAssertFalse(Self.anyLabel(containing: "Can't be read", in: app).exists, "settingsEmpty: a damaged routine is listed")
