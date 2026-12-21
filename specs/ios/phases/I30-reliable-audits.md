@@ -27,7 +27,7 @@ No fixes to app layout, text or colour. No removal or widening of the existing a
 - [x] Run `scripts/test.sh`, `scripts/test.sh --ui` and `scripts/test.sh --allui` twice; confirm that both sizes reach every screen in both runs.
 - [x] Record the baseline: screens reached at each size, test faults fixed, confirmed defects and unconfirmed reports for I63.
 - [x] Record results, mark the phase verified, move I30 to Completed and update the tech stack and [architecture guide](../architecture.md) if the audit's structure changed. Hand I63 its list in the roadmap row.
-- [ ] Open a PR with this spec and the validation.
+- [x] Open [PR #37](https://github.com/evgenyb71/focustimer/pull/37) with this spec and the validation.
 - [ ] Record review findings and rerun the affected checks after any fix.
 
 ## Checks
