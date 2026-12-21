@@ -38,7 +38,7 @@ No new screens or features. No VoiceOver walkthrough (I29) and no device checks.
 - [x] If the app changed: update the design folder's statuses and entries and [recapture the built screens](../design/built-app.md#refreshing). Not needed: the app changed, but no screen looks different.
 - [x] Record results, mark the phase verified, move I63 to Completed, and update the mission, tech stack and [architecture guide](../architecture.md) where they change.
 - [x] Open a PR with this spec, the validation, and screenshots of any changed screen.
-- [ ] Record review findings and rerun the affected checks after any fix.
+- [x] Record review findings and rerun the affected checks after any fix.
 
 ## Checks
 
@@ -63,7 +63,7 @@ Investigated one screen at a time with `TEST_RUNNER_AUDIT_SCREENS` (and `TEST_RU
   - In the sheets audited in parts, rows and section headers are settled after each swipe so none straddles the bar's lower edge, where the audit reports their text without naming it. The first full runs still stopped on "1 min 10 sec" in the routine editor and the "Name or description" header in a new step: a 10-point drag was lost in the list's touch slop, and headers were not counted. The settle now overshoots and comes back, up to three times.
 - **I28 subtitle contrast.** Hiding iOS's scroll edge effect changed nothing. On Focus running and paused, hiding the disabled steppers turned the unnamed report into the named subtitle report.
 - **Damaged Settings row and "Dynamic Type partially unsupported" rows.** `fixedSize`, a plain button style and an explicit font changed nothing. Every screenshot at the largest size shows these rows grown. Changing the text size live in the simulator could not show the rows reliably: the test runner crashed once, and the list jumped to the top.
-- **Permanent I62 layout test.** `SettingsFlowTests.testLongNextStepKeepsTheCurrentStepInPlace` opens a paused Guided Break at the largest non-accessibility size, once with a short next step and once with a 200-character one. The current step's instruction and timer keep their place and size, and the long preview can be scrolled to its end. With the I62 fix removed it fails ("the current step changed size").
+- **Permanent I62 layout test.** `testLongNextStepKeepsTheCurrentStepInPlace`, in `AccessibilityLayoutTests.swift` (part of the accessibility suite since the PR review), opens a paused Guided Break at the largest non-accessibility size, once with a short next step and once with a 200-character one. The current step's instruction and timer keep their place and size, and the long preview can be scrolled to its end. With the I62 fix removed it fails ("the current step changed size").
 
 ### Exceptions approved by the user (user, 2026-12-21)
 
@@ -91,3 +91,18 @@ Each was shown with its report, screenshots at both sizes and what was tried. Th
 ### User check
 
 - **Skipped (user, 2026-12-21).** The guided step, wait and paused screens at the default and largest text size were not checked in the simulator. The changes are meant to leave them looking the same. The I62 layout test and both full audits pass, but how the screens look and how VoiceOver reads the Break remaining row remain unverified by the user.
+
+### PR review (Codex, 2026-12-21)
+
+All three findings were fixed in the tests. The app did not change.
+
+1. **Unknown names in `AUDIT_SCREENS` (medium).** A typo audited nothing and passed with 0 of 0. Names are now trimmed, and any name that matches no screen fails the run and is listed. With no filter, every screen is still audited.
+2. **Picker exception too broad (medium).** "Plain Break, countdown only" is now allowed only while the picker's navigation bar starts below the top third of the window, which is the half-height sheet. At full height the report would fail.
+3. **Layout test in the flow suite (low).** The I62 layout test moved from `SettingsFlowTests` to `AccessibilityLayoutTests.swift`, an extension of `AccessibilityAuditTests`. It now runs in `--allui` and is skipped by `--ui`.
+
+Checks after the fixes (agent-run, 2026-12-21):
+
+- The moved layout test passed on its own.
+- `choicePicker` and `waitingPicker` were audited at both sizes. Each reached 2 of 2 with no failing report. The picker report was allowed in part 1 (half height), and part 2 (full height) had none.
+- `TEST_RUNNER_AUDIT_SCREENS="idle, choicePickr"` failed with "AUDIT_SCREENS names no such screen: choicePickr".
+- At the user's request, `--ui` and `--allui` were not rerun after these test-only changes (user, 2026-12-21). The other audit screens and the remaining flow tests are covered by the earlier passing runs, not by a run of this final code.

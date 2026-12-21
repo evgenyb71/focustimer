@@ -58,13 +58,14 @@ final class AccessibilityAuditTests: XCTestCase {
 
     /// I63: the screens to audit. Every screen, unless `AUDIT_SCREENS` names some, comma-separated, for investigating
     /// one screen quickly: `TEST_RUNNER_AUDIT_SCREENS=guidedPaused xcodebuild … test`. `scripts/test.sh` never sets it.
-    static var screens: [Screen] {
-        guard let names = ProcessInfo.processInfo.environment["AUDIT_SCREENS"]?.split(separator: ","), !names.isEmpty else {
-            return Screen.allCases
-        }
-        return Screen.allCases.filter { names.contains(Substring("\($0)")) }
+    /// Names that match no screen are returned apart, so a typo fails the run instead of auditing nothing (PR #38 review).
+    static var requestedScreens: (screens: [Screen], unknown: [String]) {
+        let names = (ProcessInfo.processInfo.environment["AUDIT_SCREENS"] ?? "")
+            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard !names.isEmpty else { return (Screen.allCases, []) }
+        let known = Set(Screen.allCases.map { "\($0)" })
+        return (Screen.allCases.filter { names.contains("\($0)") }, names.filter { !known.contains($0) })
     }
-
 
     override func setUp() {
         continueAfterFailure = true
@@ -99,7 +100,12 @@ final class AccessibilityAuditTests: XCTestCase {
         var reached: [String] = []
         var stopped: [String] = []
         var incomplete: [String] = []
-        for screen in Self.screens {
+        let (screens, unknown) = Self.requestedScreens
+        guard unknown.isEmpty else {
+            XCTFail("AUDIT_SCREENS names no such screen: \(unknown.joined(separator: ", "))")
+            return
+        }
+        for screen in screens {
             XCTContext.runActivity(named: "Audit \(screen) at \(size)") { _ in
                 let app = XCUIApplication()
                 defer { app.terminate() }
@@ -116,7 +122,7 @@ final class AccessibilityAuditTests: XCTestCase {
                 }
             }
         }
-        print("AUDIT-SUMMARY size=\(size) reached \(reached.count) of \(Self.screens.count): \(reached.joined(separator: " "))"
+        print("AUDIT-SUMMARY size=\(size) reached \(reached.count) of \(screens.count): \(reached.joined(separator: " "))"
               + (stopped.isEmpty ? "" : " | stopped: \(stopped.joined(separator: " "))")
               + (incomplete.isEmpty ? "" : " | incomplete: \(incomplete.joined(separator: " "))"))
     }
@@ -203,8 +209,9 @@ final class AccessibilityAuditTests: XCTestCase {
                 // I63: the picker's "Plain Break, countdown only", reported as possibly clipped at both sizes, only while the
                 // picker is a half-height sheet: at full height the report goes away. Screenshots show the whole text, and
                 // the half-height sheet is the agreed design. Approved exception (user, I63, 2026-12-21).
+                // Only while the sheet is at half height, so a report at full height still fails (PR #38 review).
                 let pickerDetail = (screen == .choicePicker || screen == .waitingPicker) && issue.auditType == .textClipped
-                    && issue.element?.label == "Plain Break, countdown only"
+                    && issue.element?.label == "Plain Break, countdown only" && Self.isHalfHeightSheet(in: app)
                 // I63: a report on an element not wholly on screen measured something the user does not see there.
                 let offScreen = issue.element.map { !Self.isWhollyOnScreen($0, in: app) } ?? false
                 let allowed = offScreen || repeatLabel || damagedRow || pickerDetail || Self.isAllowed(issue, in: app)
@@ -455,6 +462,13 @@ final class AccessibilityAuditTests: XCTestCase {
         }
     }
 
+    /// I63: whether the front sheet is at half height (the picker's medium detent): its navigation bar starts in the
+    /// lower part of the window, rather than at the top as at full height.
+    private static func isHalfHeightSheet(in app: XCUIApplication) -> Bool {
+        guard let bar = app.navigationBars.allElementsBoundByIndex.last(where: { $0.exists && $0.frame.height > 0 }) else { return false }
+        return bar.frame.minY > app.windows.firstMatch.frame.height / 3
+    }
+
     /// I63: whether the element is wholly on screen: it can be hit (not hidden or clipped by the area that scrolls it),
     /// lies inside the window, and is not partly under a navigation bar, whose blurred edge covers rows scrolled up to
     /// it. A bar's own buttons are on screen, also when a sheet's bar sits over the bar of the page behind it. Reports
@@ -606,7 +620,7 @@ final class AccessibilityAuditTests: XCTestCase {
     }
 
     /// JSON, as the app saves it, written as an old-style property-list data literal for the argument domain.
-    private static func plistData(_ value: Any) -> String {
+    static func plistData(_ value: Any) -> String {
         let data = (try? JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed])) ?? Data()
         return "<" + data.map { String(format: "%02x", $0) }.joined() + ">"
     }
