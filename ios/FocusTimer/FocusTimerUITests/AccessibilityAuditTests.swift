@@ -56,6 +56,16 @@ final class AccessibilityAuditTests: XCTestCase {
 
     static let largestTextSize = "UICTContentSizeCategoryAccessibilityXXXL"
 
+    /// I63: the screens to audit. Every screen, unless `AUDIT_SCREENS` names some, comma-separated, for investigating
+    /// one screen quickly: `TEST_RUNNER_AUDIT_SCREENS=guidedPaused xcodebuild … test`. `scripts/test.sh` never sets it.
+    /// Names that match no screen are returned apart, so a typo fails the run instead of auditing nothing (PR #38 review).
+    static var requestedScreens: (screens: [Screen], unknown: [String]) {
+        let names = (ProcessInfo.processInfo.environment["AUDIT_SCREENS"] ?? "")
+            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard !names.isEmpty else { return (Screen.allCases, []) }
+        let known = Set(Screen.allCases.map { "\($0)" })
+        return (Screen.allCases.filter { names.contains("\($0)") }, names.filter { !known.contains($0) })
+    }
 
     override func setUp() {
         continueAfterFailure = true
@@ -90,7 +100,12 @@ final class AccessibilityAuditTests: XCTestCase {
         var reached: [String] = []
         var stopped: [String] = []
         var incomplete: [String] = []
-        for screen in Screen.allCases {
+        let (screens, unknown) = Self.requestedScreens
+        guard unknown.isEmpty else {
+            XCTFail("AUDIT_SCREENS names no such screen: \(unknown.joined(separator: ", "))")
+            return
+        }
+        for screen in screens {
             XCTContext.runActivity(named: "Audit \(screen) at \(size)") { _ in
                 let app = XCUIApplication()
                 defer { app.terminate() }
@@ -107,7 +122,7 @@ final class AccessibilityAuditTests: XCTestCase {
                 }
             }
         }
-        print("AUDIT-SUMMARY size=\(size) reached \(reached.count) of \(Screen.allCases.count): \(reached.joined(separator: " "))"
+        print("AUDIT-SUMMARY size=\(size) reached \(reached.count) of \(screens.count): \(reached.joined(separator: " "))"
               + (stopped.isEmpty ? "" : " | stopped: \(stopped.joined(separator: " "))")
               + (incomplete.isEmpty ? "" : " | incomplete: \(incomplete.joined(separator: " "))"))
     }
@@ -164,6 +179,7 @@ final class AccessibilityAuditTests: XCTestCase {
                 }
                 guard scrollView.exists else { throw AuditStop(description: "the screen closed before part \(part)") }
                 for _ in 0..<(part - 1) { scrollView.swipeUp() }
+                if part > 1, screen.reopensForEachPart { Self.settleRows(in: scrollView, app: app) }
             }
             // Screens audited in one part need no scroll view: the guided screens have none when everything fits.
             // The step form is found through its name field, which scrolls away, so its Save button shows it is open.
@@ -173,17 +189,34 @@ final class AccessibilityAuditTests: XCTestCase {
             for (name, element) in required where element.exists && element.isHittable {
                 seen.insert(name)
             }
+            if ProcessInfo.processInfo.environment["AUDIT_SCREENSHOTS"] != nil {
+                // I63: with `TEST_RUNNER_AUDIT_SCREENSHOTS=1`, every audited part is kept as a screenshot.
+                attach(app, named: "\(screen) \(size) part \(part)", withTree: false)
+            }
             let categories: XCUIAccessibilityAuditType = part == 1 ? .all : .all.subtracting(.contrast)
             try app.performAccessibilityAudit(for: categories) { issue in
                 let element = issue.element.map { "\($0.elementType.rawValue) label=\"\($0.label)\" id=\"\($0.identifier)\" frame=\($0.frame)" } ?? "none"
-                // I39: the two Repeat labels grow and wrap in the largest-size captures.
-                // The user accepted these default-size Dynamic Type reports until I63.
+                // I39: the two Repeat labels grow and wrap in the largest-size captures, yet at the default size the audit
+                // says their font size can't change. Approved exception (user, I63, 2026-12-21).
                 let repeatLabel = screen == .routineEditor && textSize == nil && issue.auditType == .dynamicType
                     && issue.element.map { $0.elementType == .staticText && ["Repeat routine", "Repeat until the Break ends."].contains($0.label) } == true
                     && app.switches["repeatRoutine"].firstMatch.exists
-                let allowed = repeatLabel || Self.isAllowed(issue, in: app)
+                // I63: the damaged routine's name and "Can't be read" in Settings, at the default size only: the audit says
+                // their font size can't change, but at the largest size both grow and wrap and are not reported. A
+                // `fixedSize` and a plain button style made no difference. Approved exception (user, I63, 2026-12-21).
+                let damagedRow = screen == .settingsWithRoutines && textSize == nil && issue.auditType == .dynamicType
+                    && issue.element.map { $0.elementType == .staticText && ["Morning set", "Can't be read"].contains($0.label) } == true
+                // I63: the picker's "Plain Break, countdown only", reported as possibly clipped at both sizes, only while the
+                // picker is a half-height sheet: at full height the report goes away. Screenshots show the whole text, and
+                // the half-height sheet is the agreed design. Approved exception (user, I63, 2026-12-21).
+                // Only while the sheet is at half height, so a report at full height still fails (PR #38 review).
+                let pickerDetail = (screen == .choicePicker || screen == .waitingPicker) && issue.auditType == .textClipped
+                    && issue.element?.label == "Plain Break, countdown only" && Self.isHalfHeightSheet(in: app)
+                // I63: a report on an element not wholly on screen measured something the user does not see there.
+                let offScreen = issue.element.map { !Self.isWhollyOnScreen($0, in: app) } ?? false
+                let allowed = offScreen || repeatLabel || damagedRow || pickerDetail || Self.isAllowed(issue, in: app)
                 // I30: the baseline is read from these lines; REPORT lines are the failures.
-                print("AUDIT \(allowed ? "allowed" : "REPORT") \(screen) size=\(size) part=\(part) type=\(issue.auditType.rawValue) \(issue.compactDescription) | element: \(element) | \(issue.detailedDescription)")
+                print("AUDIT \(offScreen ? "off-screen" : allowed ? "allowed" : "REPORT") \(screen) size=\(size) part=\(part) type=\(issue.auditType.rawValue) \(issue.compactDescription) | element: \(element) | \(issue.detailedDescription)")
                 if !allowed {
                     self.attachEvidence(for: issue, screen: screen, size: size, part: part, in: app)
                 }
@@ -408,19 +441,62 @@ final class AccessibilityAuditTests: XCTestCase {
         }
     }
 
-    /// Issues the app cannot fix, each recorded with its reason in the I28 spec. Return true to allow one.
+    /// I63: after a swipe, a list row can stop half under the navigation bar, where the audit reports its text without
+    /// naming it. Drag the list up slowly, without momentum, until the row that straddles the bar's lower edge is wholly
+    /// above it, so every part starts on a row boundary. Upward, so the end of the list stays in view: there the drag
+    /// cannot move the list. Section headers count as rows too. A short drag is lost in the list's touch slop (I63: a
+    /// 10-point drag left "1 min 10 sec" under the bar), so each move goes past the target and comes back.
+    private static func settleRows(in list: XCUIElement, app: XCUIApplication) {
+        guard let bar = app.navigationBars.allElementsBoundByIndex.last(where: { $0.exists && $0.frame.height > 0 }) else { return }
+        let edge = bar.frame.maxY
+        let overshoot: CGFloat = 60
+        for _ in 0..<3 {
+            let rows = list.cells.allElementsBoundByIndex + list.staticTexts.allElementsBoundByIndex
+            guard let row = rows.first(where: { $0.frame.minY < edge - 1 && $0.frame.maxY > edge + 1 }) else { return }
+            let distance = row.frame.maxY - edge + 2
+            let start = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+            let past = start.withOffset(CGVector(dx: 0, dy: -(distance + overshoot)))
+            start.press(forDuration: 0.1, thenDragTo: past, withVelocity: .slow, thenHoldForDuration: 0.3)
+            past.press(forDuration: 0.1, thenDragTo: past.withOffset(CGVector(dx: 0, dy: overshoot)),
+                       withVelocity: .slow, thenHoldForDuration: 0.5)
+        }
+    }
+
+    /// I63: whether the front sheet is at half height (the picker's medium detent): its navigation bar starts in the
+    /// lower part of the window, rather than at the top as at full height.
+    private static func isHalfHeightSheet(in app: XCUIApplication) -> Bool {
+        guard let bar = app.navigationBars.allElementsBoundByIndex.last(where: { $0.exists && $0.frame.height > 0 }) else { return false }
+        return bar.frame.minY > app.windows.firstMatch.frame.height / 3
+    }
+
+    /// I63: whether the element is wholly on screen: it can be hit (not hidden or clipped by the area that scrolls it),
+    /// lies inside the window, and is not partly under a navigation bar, whose blurred edge covers rows scrolled up to
+    /// it. A bar's own buttons are on screen, also when a sheet's bar sits over the bar of the page behind it. Reports
+    /// on other elements depend on where a swipe stopped (I30) and are skipped; they are measured on screen in another
+    /// part.
+    private static func isWhollyOnScreen(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard element.exists, element.isHittable else { return false }
+        let frame = element.frame
+        guard app.windows.firstMatch.frame.contains(frame) else { return false }
+        let bars = app.navigationBars.allElementsBoundByIndex.map(\.frame)
+        if bars.contains(where: { $0.contains(frame) }) { return true }
+        return !bars.contains { $0.intersects(frame) }
+    }
+
+    /// Issues the app cannot fix, each with its reason here. The user approved each one in I63, after it was revisited
+    /// with screenshots at both sizes (see specs/ios/phases/I63-accessibility-fixes.md). Return true to allow one.
     private static func isAllowed(_ issue: XCUIAccessibilityAuditIssue, in app: XCUIApplication) -> Bool {
-        // TODO(I28): stop allowing these. The audit flags the header subtitle for contrast on most screens, sometimes
-        // without naming the element. The subtitle is dark grey on cream, well above 4.5:1 by the palette's own
-        // measurement, so the audit's reading looks wrong; find out why (font weight, the gradient behind it), fix
-        // it, and remove this. Caution: the no-element branch lets through ANY unidentified contrast issue, not only
-        // the subtitle, so a pass does not prove only the subtitle is affected. Contrast issues that name another
-        // element still fail. See specs/ios/phases/I28-accessibility-audit.md.
+        // I28: the audit flags the header subtitle for contrast, sometimes without naming the element. The subtitle is
+        // dark grey on cream, well above 4.5:1 by the palette's own measurement, so the audit's reading is wrong. I63
+        // found the same with iOS's scroll edge effect hidden; the unnamed report on Focus running and paused turned
+        // into the named one when the disabled steppers were hidden. Approved exception, kept as broad as before
+        // (user, I63, 2026-12-21). Caution: the no-element branch lets through ANY unidentified contrast issue, not
+        // only the subtitle. Contrast issues that name another element still fail.
         if issue.auditType == .contrast, issue.element == nil || issue.element?.label == "Run Focus, confirm, then run Break." {
             return true
         }
         // I38: the navigation bar's buttons (Done, Cancel, Save) are drawn by iOS, which keeps their size and offers
-        // the Large Content Viewer on a long press instead of growing them with Dynamic Type.
+        // the Large Content Viewer on a long press instead of growing them with Dynamic Type. Approved (user, I63).
         // I56: a step's sheet sits over Settings, so its own bar is not the first one; any bar holding the button counts.
         if issue.auditType == .dynamicType, let element = issue.element, element.elementType == .button,
            app.navigationBars.allElementsBoundByIndex.contains(where: { $0.frame.contains(element.frame) }) {
@@ -430,9 +506,9 @@ final class AccessibilityAuditTests: XCTestCase {
         // line under Step length) as not changing size, with only the general reason ("User will not be able to change
         // the font size of this SwiftUI.AccessibilityNode"). Screenshots at accessibility sizes show their text growing
         // like the rows beside it, which are built the same way but always shown and are not reported; removing their
-        // semibold weight did not change the report. The user accepted this until I63 (see the I56 spec's results). A time value is the Total's or the
+        // semibold weight did not change the report, nor did an explicit font in I63. A time value is the Total's or the
         // wait's, such as "2 min 10 sec", "2 sec", or "3 min" (I60's short words). I55: the same report on the Help and About rows, only when Settings
-        // lists routines above them; with no routines the same rows pass. Accepted until I63 as well.
+        // lists routines above them; with no routines the same rows pass. Both approved exceptions (user, I63, 2026-12-21).
         if issue.auditType == .dynamicType, let element = issue.element,
            ["Total", "Wait after each", "Duplicate step", "Delete step", "Help", "About"].contains(element.label)
             || element.identifier == "stepMessage"
@@ -441,7 +517,7 @@ final class AccessibilityAuditTests: XCTestCase {
                 && (app.buttons["waitField"].exists || app.descendants(matching: .any)["routineTotal"].exists)) {
             return true
         }
-        // WCAG exempts inactive controls from contrast. I38's Save is unavailable while the new routine has no name,
+        // WCAG exempts inactive controls from contrast (approved, user, I63). I38's Save is unavailable while the new routine has no name,
         // which is how the audit sees it, but the navigation bar reports it as enabled, so the rule is checked here.
         if issue.auditType == .contrast, let element = issue.element, element.elementType == .button, element.label == "Save",
            app.textFields["newRoutineNameField"].exists, let field = app.textFields["newRoutineNameField"].value as? String, field.isEmpty || field == "Desk stretches" {
@@ -456,7 +532,7 @@ final class AccessibilityAuditTests: XCTestCase {
         // I56: on a new step the audit reports "Potentially inaccessible text" without naming an element. It comes from
         // the word "Once" beside the Repeat stepper, which the stepper reads as its value: the report goes away when the
         // count shows "1 ×", but stays with "Once" in either weight and with the stepper as its only label. "Once" is the
-        // agreed I37 wording. The user accepted this until I63 (see the I56 spec's results).
+        // agreed I37 wording. Approved exception, keeping "Once" (user, I63, 2026-12-21).
         if issue.auditType == .elementDetection, issue.element == nil, app.textFields["stepNameField"].exists,
            (app.steppers["repeatStepper"].value as? String) == "Once" {
             return true
@@ -544,7 +620,7 @@ final class AccessibilityAuditTests: XCTestCase {
     }
 
     /// JSON, as the app saves it, written as an old-style property-list data literal for the argument domain.
-    private static func plistData(_ value: Any) -> String {
+    static func plistData(_ value: Any) -> String {
         let data = (try? JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed])) ?? Data()
         return "<" + data.map { String(format: "%02x", $0) }.joined() + ">"
     }
