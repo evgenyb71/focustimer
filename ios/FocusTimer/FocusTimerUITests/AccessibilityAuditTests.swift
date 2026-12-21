@@ -126,7 +126,7 @@ final class AccessibilityAuditTests: XCTestCase {
                 let element = issue.element.map { "\($0.elementType.rawValue) label=\"\($0.label)\" id=\"\($0.identifier)\" frame=\($0.frame)" } ?? "none"
                 print("AUDIT \(screen) size=\(size) part=\(part) type=\(issue.auditType.rawValue) \(issue.compactDescription) | element: \(element)")
                 // I39: the two Repeat labels grow and wrap in the largest-size captures.
-                // The user accepted these default-size Dynamic Type reports until I30.
+                // The user accepted these default-size Dynamic Type reports until I63.
                 if screen == .routineEditor, textSize == nil, issue.auditType == .dynamicType,
                    let element = issue.element, element.elementType == .staticText,
                    ["Repeat routine", "Repeat until the Break ends."].contains(element.label),
@@ -315,9 +315,9 @@ final class AccessibilityAuditTests: XCTestCase {
         // line under Step length) as not changing size, with only the general reason ("User will not be able to change
         // the font size of this SwiftUI.AccessibilityNode"). Screenshots at accessibility sizes show their text growing
         // like the rows beside it, which are built the same way but always shown and are not reported; removing their
-        // semibold weight did not change the report. The user accepted this until I30 (see the I56 spec's results). A time value is the Total's or the
+        // semibold weight did not change the report. The user accepted this until I63 (see the I56 spec's results). A time value is the Total's or the
         // wait's, such as "2 min 10 sec", "2 sec", or "3 min" (I60's short words). I55: the same report on the Help and About rows, only when Settings
-        // lists routines above them; with no routines the same rows pass. Accepted until I30 as well.
+        // lists routines above them; with no routines the same rows pass. Accepted until I63 as well.
         if issue.auditType == .dynamicType, let element = issue.element,
            ["Total", "Wait after each", "Duplicate step", "Delete step", "Help", "About"].contains(element.label)
             || element.identifier == "stepMessage"
@@ -341,7 +341,7 @@ final class AccessibilityAuditTests: XCTestCase {
         // I56: on a new step the audit reports "Potentially inaccessible text" without naming an element. It comes from
         // the word "Once" beside the Repeat stepper, which the stepper reads as its value: the report goes away when the
         // count shows "1 ×", but stays with "Once" in either weight and with the stepper as its only label. "Once" is the
-        // agreed I37 wording. The user accepted this until I30 (see the I56 spec's results).
+        // agreed I37 wording. The user accepted this until I63 (see the I56 spec's results).
         if issue.auditType == .elementDetection, issue.element == nil, app.textFields["stepNameField"].exists,
            (app.steppers["repeatStepper"].value as? String) == "Once" {
             return true
