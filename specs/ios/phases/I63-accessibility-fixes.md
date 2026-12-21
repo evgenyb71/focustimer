@@ -37,7 +37,7 @@ No new screens or features. No VoiceOver walkthrough (I29) and no device checks.
 - [x] Run `scripts/test.sh`, `scripts/test.sh --ui`, and `scripts/test.sh --allui` twice; both `--allui` runs must pass.
 - [x] If the app changed: update the design folder's statuses and entries and [recapture the built screens](../design/built-app.md#refreshing). Not needed: the app changed, but no screen looks different.
 - [x] Record results, mark the phase verified, move I63 to Completed, and update the mission, tech stack and [architecture guide](../architecture.md) where they change.
-- [ ] Open a PR with this spec, the validation, and screenshots of any changed screen.
+- [x] Open a PR with this spec, the validation, and screenshots of any changed screen.
 - [ ] Record review findings and rerun the affected checks after any fix.
 
 ## Checks
