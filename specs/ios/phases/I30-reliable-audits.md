@@ -23,12 +23,12 @@ No fixes to app layout, text or colour. No removal or widening of the existing a
 
 - [x] Run each screen in its own activity, record a failure and continue with the next screen at both text sizes.
 - [x] Fix the largest-size scrolling fault, where returning to the top closes the routine picker sheet, and any other test fault the runs reveal on sheets and pushed pages.
-- [x] Identify the element behind each report that names none (guided step, wait and pause) and attach a screenshot to each remaining report.
+- [x] Collect evidence for each remaining report: a screenshot, and the element tree for each report that names no element (guided step, wait and pause). Identifying those elements is carried into I63 (Codex review).
 - [x] Run `scripts/test.sh`, `scripts/test.sh --ui` and `scripts/test.sh --allui` twice; confirm that both sizes reach every screen in both runs.
 - [x] Record the baseline: screens reached at each size, test faults fixed, confirmed defects and unconfirmed reports for I63.
 - [x] Record results, mark the phase verified, move I30 to Completed and update the tech stack and [architecture guide](../architecture.md) if the audit's structure changed. Hand I63 its list in the roadmap row.
 - [x] Open [PR #37](https://github.com/evgenyb71/focustimer/pull/37) with this spec and the validation.
-- [ ] Record review findings and rerun the affected checks after any fix.
+- [x] Record review findings and rerun the affected checks after any fix.
 
 ## Checks
 
@@ -42,7 +42,7 @@ Unverified in this phase: VoiceOver use (I29), any device behavior, and whether 
 
 ### What changed in the tests
 
-- **Isolation.** Each screen runs on its own launch inside its own activity. A screen that does not load, does not open, or closes part way throws a stop, which records a failure with a screenshot and the element tree, and the loop goes on. Each size ends with an `AUDIT-SUMMARY` line in the log listing the screens reached and any that stopped.
+- **Isolation.** Each screen runs on its own launch inside its own activity. A screen that does not load, does not open, or closes part way throws a stop, which records a failure with a screenshot and the element tree, and the loop goes on. Each size ends with an `AUDIT-SUMMARY` line in the log listing the screens reached and any that stopped. A screen that stays open but never brings one of its required elements into view is listed as incomplete, not reached (Codex review); Apple's audit reports alone do not make a covered screen unreached.
 - **Test faults fixed.**
   - The routine pickers, Settings with routines, the routine editor and both step forms are sheets. Swiping back to the top closed them at the largest size, so they now relaunch for each part instead of swiping. This was the I53 stop at the Ready picker.
   - At the largest size, Settings and the routine editor build rows only once they come into view. Opening Settings waited for New Break routine, below the fold, and New Break routine and Add step could not be tapped. Settings now waits for its navigation bar, and both buttons are scrolled into view first.
@@ -53,7 +53,7 @@ Unverified in this phase: VoiceOver use (I29), any device behavior, and whether 
 
 ### Baseline (agent-run, 2026-12-21)
 
-Two `scripts/test.sh --allui` runs on iPhone 17 Pro, iOS 26.5, with the same code. Both reached **26 of 26 screens at both sizes**: idle, guidedStep, guidedWait, guidedPaused, guidedRest, routineRecovery, focusRunning, focusPaused, waitingForBreak, choiceReady, choicePicker, guidedConfirmation, waitingPicker, unavailableConfirmation, correctedReady, correctedConfirmation, cycleComplete, settingsWithRoutines, settingsEmpty, routinePage, newRoutine, routineEditor, stepEditor, newStep, help and about. Both runs give these reports, which still fail the two audit tests:
+Two `scripts/test.sh --allui` runs on iPhone 17 Pro, iOS 26.5, with the same configuration. Their screen reach is complete and the same; their report sets differ only as listed below. Both reached **26 of 26 screens at both sizes**: idle, guidedStep, guidedWait, guidedPaused, guidedRest, routineRecovery, focusRunning, focusPaused, waitingForBreak, choiceReady, choicePicker, guidedConfirmation, waitingPicker, unavailableConfirmation, correctedReady, correctedConfirmation, cycleComplete, settingsWithRoutines, settingsEmpty, routinePage, newRoutine, routineEditor, stepEditor, newStep, help and about. Both runs give these reports, which still fail the two audit tests:
 
 | Screens | Size | Report | Element | Status |
 | --- | --- | --- | --- | --- |
@@ -95,5 +95,14 @@ User-reported: none, as agreed; the app did not change.
 ### Limitations
 
 - `--allui` still fails until I63 resolves or accepts the unconfirmed reports.
-- The audit cannot name the element behind the unnamed guided reports; the evidence points at the card's inner scroll area but does not prove it.
+- The audit cannot name the element behind the unnamed guided reports; the evidence points at the card's inner scroll area but does not prove it. Identifying it is carried into I63.
 - VoiceOver use (I29) and device behavior are unverified.
+
+### PR review
+
+Codex reviewed [PR #37](https://github.com/evgenyb71/focustimer/pull/37) on 2026-12-21. Both findings are fixed.
+
+- **Medium: incomplete coverage counted as reached.** A screen whose required element never came into view failed the test but was still listed as reached in `AUDIT-SUMMARY`. Such a screen now throws `AuditIncomplete` and is listed as `incomplete`, separately from stopped screens. Apple's audit reports still do not affect reach. Checked with a temporary copy that required an element missing from the idle screen, at the default size: the summary read `reached 25 of 26 … | incomplete: idle`, every later screen ran, and the file was then restored unchanged.
+- **Low: the records overstated the evidence.** The plan step now says that evidence was collected and element identification moves to I63. The roadmap calls the runs two runs with the same configuration rather than identical, and the I63 row adds identifying the unnamed guided element.
+
+Rerun after the fix (agent-run): `scripts/test.sh --allui` gave `total 15, passed 12, failed 2, skipped 0, expected failures 1`. It reached 26 of 26 screens at both sizes with none incomplete. All 13 flow tests passed, and the two audit tests failed on the same baseline reports. The routine editor's scroll-dependent reports were present, as in run A. The unit tests were not rerun, because the change touches only the UI test target.

@@ -74,13 +74,22 @@ final class AccessibilityAuditTests: XCTestCase {
         let description: String
     }
 
+    /// The screen stayed open for every part, but these elements it is about were never on screen, so the audit did
+    /// not cover them (PR #37 review: such a screen must not count as reached).
+    struct AuditIncomplete: Error, CustomStringConvertible {
+        let missing: [String]
+        var description: String { "never brought into view, so the audit did not cover them: \(missing.joined(separator: ", "))" }
+    }
+
     /// I30: each screen runs on its own launch inside its own activity. A screen that stops records a failure, and the
     /// loop goes on to the next screen, so one failure never hides the screens after it. The summary line in the log
-    /// lists which screens this size reached.
+    /// lists which screens this size reached in full; a screen that stopped or left a required element unseen is listed
+    /// apart. Apple's audit reports on a covered screen fail the test but do not make the screen unreached.
     private func auditAll(textSize: String?) {
         let size = textSize ?? "default"
         var reached: [String] = []
         var stopped: [String] = []
+        var incomplete: [String] = []
         for screen in Screen.allCases {
             XCTContext.runActivity(named: "Audit \(screen) at \(size)") { _ in
                 let app = XCUIApplication()
@@ -88,6 +97,9 @@ final class AccessibilityAuditTests: XCTestCase {
                 do {
                     try audit(screen, textSize: textSize, in: app)
                     reached.append("\(screen)")
+                } catch let error as AuditIncomplete {
+                    incomplete.append("\(screen)")
+                    XCTFail("\(screen) at \(size): \(error)")
                 } catch {
                     stopped.append("\(screen)")
                     attach(app, named: "\(screen) \(size) stopped")
@@ -96,7 +108,8 @@ final class AccessibilityAuditTests: XCTestCase {
             }
         }
         print("AUDIT-SUMMARY size=\(size) reached \(reached.count) of \(Screen.allCases.count): \(reached.joined(separator: " "))"
-              + (stopped.isEmpty ? "" : " | stopped: \(stopped.joined(separator: " "))"))
+              + (stopped.isEmpty ? "" : " | stopped: \(stopped.joined(separator: " "))")
+              + (incomplete.isEmpty ? "" : " | incomplete: \(incomplete.joined(separator: " "))"))
     }
 
 
@@ -183,9 +196,8 @@ final class AccessibilityAuditTests: XCTestCase {
             }
         }
 
-        for name in required.keys where !seen.contains(name) {
-            XCTFail("\(screen) at \(size): \(name) was never brought into view, so the audit did not cover it")
-        }
+        let missing = required.keys.filter { !seen.contains($0) }.sorted()
+        if !missing.isEmpty { throw AuditIncomplete(missing: missing) }
     }
 
     /// Launches the app seeded for `screen` and opens it; throws if it does not load or open.
