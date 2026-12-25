@@ -48,7 +48,7 @@ No presets (I32), no seconds in the Focus and Break lengths, no change to the ra
 - [x] Update the design folder: screen statuses and entries, the duration row in the visual language, and [recaptured built screens](../design/built-app.md#refreshing).
 - [x] Decide with the user whether presets (I32) are still needed, and record it in the roadmap.
 - [x] Record results, mark the phase verified, move I31 to Completed, and update the mission, tech stack and [architecture guide](../architecture.md) where they change.
-- [ ] Open a PR with this spec, the validation, and screenshots of the changed screens.
+- [x] Open a PR with this spec, the validation, and screenshots of the changed screens.
 - [ ] Record review findings and rerun the affected checks after any fix.
 
 ## Checks
