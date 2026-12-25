@@ -8,6 +8,8 @@ struct ContentView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var endSymbolSize: CGFloat = 56
     @State private var showingPicker = false
     @State private var showingSettings = false
+    /// The duration whose wheel is open, or nil. Only a tap on a duration opens one (I31).
+    @State private var openWheel: TimerPresentation.ActiveTimer.Kind?
 
     private var isAccessibilitySize: Bool { dynamicTypeSize.isAccessibilitySize }
 
@@ -30,7 +32,14 @@ struct ContentView: View {
         .sheet(isPresented: $showingPicker) {
             RoutinePicker()
         }
-        .onChange(of: timer.state.phase) { _, _ in showingPicker = false }
+        // Every change of phase closes the wheel, so no stage ends or begins with one open.
+        .onChange(of: timer.state.phase) { _, _ in
+            showingPicker = false
+            openWheel = nil
+        }
+        .onChange(of: showingPicker || showingSettings) { _, showing in
+            if showing { openWheel = nil }
+        }
         .sheet(isPresented: $showingSettings) {
             SettingsView()
         }
@@ -43,25 +52,33 @@ struct ContentView: View {
         }
     }
 
+    /// At accessibility sizes a running or paused timer shows its countdown first, right after the buttons, so it is
+    /// on screen without scrolling; the title, the usual status sentence and the disabled Start are left out (I31).
+    private var showsCountdownFirst: Bool { isAccessibilitySize && timer.activeTimer != nil }
+
     private var timerScreen: some View {
+        ScrollViewReader { proxy in
+            timerScroll
+                .onChange(of: openWheel) { _, kind in
+                    // At the largest text size a wheel opens below the fold; bring it into view.
+                    guard let kind else { return }
+                    withAnimation { proxy.scrollTo(DurationRow.wheelID(kind)) }
+                }
+        }
+    }
+
+    private var timerScroll: some View {
         ScrollView {
             VStack(spacing: 20) {
                 header
-                if timer.endState != .focusComplete { durationPanel }
-                statusPanel
-                Button {
-                    timer.startOrConfirmBreak()
-                } label: {
-                    Text(timer.primaryButtonTitle)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+                if showsCountdownFirst {
+                    statusPanel
+                    durationPanel
+                } else {
+                    if timer.endState != .focusComplete { durationPanel }
+                    statusPanel
+                    primaryButton
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Palette.buttonFill(timer.endState?.accent ?? Palette.focus))
-                .controlSize(.large)
-                .frame(maxWidth: .infinity)
-                .disabled(!timer.canStart)
-                .accessibilityIdentifier("primaryTimerButton")
                 if timer.canFinish {
                     Button {
                         timer.done()
@@ -87,6 +104,22 @@ struct ContentView: View {
         }
     }
 
+    private var primaryButton: some View {
+        Button {
+            timer.startOrConfirmBreak()
+        } label: {
+            Text(timer.primaryButtonTitle)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(Palette.buttonFill(timer.endState?.accent ?? Palette.focus))
+        .controlSize(.large)
+        .frame(maxWidth: .infinity)
+        .disabled(!timer.canStart)
+        .accessibilityIdentifier("primaryTimerButton")
+    }
+
     // MARK: Header
 
     /// At accessibility sizes the buttons move above the title, so the title gets the full width.
@@ -98,7 +131,7 @@ struct ContentView: View {
                     Spacer()
                     headerButtons
                 }
-                headerTitle
+                if !showsCountdownFirst { headerTitle }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
@@ -275,48 +308,16 @@ struct ContentView: View {
         range: ClosedRange<Int>,
         kind: TimerPresentation.ActiveTimer.Kind
     ) -> some View {
-        let active = timer.activeTimer?.kind == kind ? timer.activeTimer : nil
-        let label = VStack(alignment: .leading, spacing: 3) {
-            Text(title)
-                .textCase(.uppercase)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(active.map { $0.kind.accent.color } ?? Palette.secondaryText.color)
-            Text(TimerPresentation.minutesText(seconds.wrappedValue))
-                .font(.headline)
-        }
-        let stepper = Stepper(value: seconds, in: range, step: 60) { label }
-            .disabled(!timer.canEditDurations)
-            .accessibilityLabel(title)
-            .accessibilityValue(TimerPresentation.durationAccessibilityValue(seconds: seconds.wrappedValue, active: active != nil))
-
-        return Group {
-            // At accessibility sizes the stepper sits under its label instead of beside it.
-            if isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    label.accessibilityHidden(true)
-                    stepper.labelsHidden()
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                stepper
-            }
-        }
-        // The active row is tinted with a bar at its leading edge, lighter while paused.
-        .padding(.vertical, 6)
-        .padding(.leading, 12)
-        .padding(.trailing, 6)
-        .background {
-            if let active {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(active.kind.accent.color.opacity(active.paused ? 0.06 : 0.12))
-                    .overlay(alignment: .leading) {
-                        Capsule()
-                            .fill(active.kind.accent.color.opacity(active.paused ? 0.45 : 1))
-                            .frame(width: 4)
-                            .padding(.vertical, 6)
-                    }
-            }
-        }
+        DurationRow(
+            title: title,
+            kind: kind,
+            seconds: seconds,
+            range: range,
+            active: timer.activeTimer?.kind == kind ? timer.activeTimer : nil,
+            canEdit: timer.canEditDurations,
+            isOpen: openWheel == kind,
+            toggleWheel: { withAnimation { openWheel = openWheel == kind ? nil : kind } }
+        )
     }
 
     // MARK: Status card
@@ -370,7 +371,8 @@ struct ContentView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(timer.activeTimerAccessibilityLabel ?? active.name)
                 .accessibilityIdentifier("activeTimerStatus")
-                statusMessageText
+                // A notice, such as an alert that could not be scheduled, always shows.
+                if !showsCountdownFirst || timer.notice != nil { statusMessageText }
             } else {
                 VStack(spacing: 10) {
                     Text(timer.statusTitle.uppercased())
@@ -457,7 +459,7 @@ private extension TimerPresentation.EndState {
     }
 }
 
-private extension TimerPresentation.ActiveTimer.Kind {
+extension TimerPresentation.ActiveTimer.Kind {
     var symbolName: String {
         switch self {
         case .focus: "brain.head.profile"

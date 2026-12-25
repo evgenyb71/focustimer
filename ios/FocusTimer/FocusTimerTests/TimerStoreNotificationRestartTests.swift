@@ -11,6 +11,7 @@ struct TimerStoreNotificationRestartTests {
 
     func makeTimer(secondsPerMinute: Int = 60) -> TimerStore {
         TimerStore(clock: clock, store: store, notifications: notifications, secondsPerMinute: secondsPerMinute, ticksAutomatically: false)
+            .withOneMinutePhases(unlessSavedIn: store)
     }
 
     func makeBreakRunning(on timer: TimerStore? = nil) -> TimerStore {

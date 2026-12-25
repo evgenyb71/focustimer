@@ -846,6 +846,184 @@ def about_page(p):
 
 # Stable ID (file name) → caption, drawing function, and annotations. Annotations are design notes drawn
 # below the phone, never app text. Numbers match the screen catalogue in specs/ios/design/ and are never reused.
+# I31: duration entry and the largest-text timer. Sizes at the largest text follow the built screenshots
+# (a headline is about 52 points, so "240 min" is about 190 points wide).
+
+LONG_ROUTINE = ("Morning", "stretches for", "shoulders,", "neck and", "forearms")
+
+
+def duration_pill(p, x, y, w, h, value, size, is_open):
+    """A duration that can be tapped: tinted with a chevron, filled while its wheel is open."""
+    p.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{FOCUS}" fill-opacity="{1 if is_open else 0.12}"/>')
+    color = "#FFFFFF" if is_open else FOCUS
+    pad, arm = (12, 4.5) if size < 30 else (16, 9)
+    p.text(x + pad, y + h / 2 + size * 0.36, value, size=size, weight=600, fill=color)
+    cx, cy = x + w - pad - arm, y + h / 2
+    d = -arm / 2 if is_open else arm / 2
+    p.add(f'<path d="M{cx - arm} {cy - d} L{cx} {cy + d} L{cx + arm} {cy - d}" fill="none" stroke="{color}" '
+          f'stroke-width="{2 if size < 30 else 4}" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def minutes_wheel(p, y, value, low, high, size=20, pitch=32):
+    """The minutes wheel under a duration, three rows, each with its unit."""
+    p.add(f'<rect x="28" y="{y + pitch}" width="{PW - 56}" height="{pitch}" rx="8" fill="{CONTROL}"/>')
+    for d in (-1, 0, 1):
+        if low <= value + d <= high:
+            p.add(f'<g opacity="{1 if d == 0 else 0.45}">')
+            p.text(PW / 2, y + pitch * (d + 1.5) + size * 0.36, f"{value + d} min", size=size,
+                   weight=600 if d == 0 else 400, anchor="middle")
+            p.add("</g>")
+
+
+def active_row(p, y, h, color, paused=False):
+    p.add(f'<rect x="26" y="{y}" width="{PW - 52}" height="{h}" rx="10" fill="{color}" fill-opacity="{0.06 if paused else 0.12}"/>'
+          f'<rect x="26" y="{y + 6}" width="4" height="{h - 12}" rx="2" fill="{color}" fill-opacity="{0.45 if paused else 1}"/>')
+
+
+def routine_row(p, y, label, locked=False):
+    p.add(f'<rect x="28" y="{y}" width="{PW - 56}" height="46" rx="12" fill="{BREAK}" fill-opacity="0.10"/>'
+          f'<circle cx="48" cy="{y + 23}" r="9" fill="none" stroke="{BREAK}" stroke-width="2"/>'
+          f'<path d="M48 {y + 17} V{y + 23} L52 {y + 26}" stroke="{BREAK}" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    p.text(66, y + 28, label, size=15, weight=600, fill=BREAK)
+    if not locked:
+        p.chevron(PW - 46, y + 23, BREAK)
+
+
+def durations(p, y, focus=25, rest=5, opened=None, active=None, routine=None):
+    """The duration card at normal text sizes. Returns the y of its lower edge."""
+    rows, start = [("Focus", focus, FOCUS, 240), ("Break", rest, BREAK, 120)], y
+    parts, p.parts = p.parts, []
+    y += 12
+    for i, (name, minutes, color, high) in enumerate(rows):
+        if active == name:
+            active_row(p, y, 52, color)
+        p.text(40, y + 32, name, size=17, weight=600, fill=color if active == name else SECONDARY)
+        if active:
+            p.text(PW - 40, y + 32, f"{minutes} min", size=17, weight=600, anchor="end")
+        else:
+            duration_pill(p, 104, y + 4, 112, 44, f"{minutes} min", 17, opened == name)
+            p.stepper(PW - 126, y + 10)
+        y += 52
+        if opened == name:
+            minutes_wheel(p, y + 4, minutes, 1, high)
+            y += 108
+        y += 8
+        if i == 0:
+            p.divider(y)
+            y += 8
+    if routine:
+        routine_row(p, y, routine, locked=active is not None)
+        y += 54
+    y += 4
+    body, p.parts = p.parts, parts
+    p.card(start, y - start)
+    p.parts += body
+    return y
+
+
+ROUTINE_LINE = "Desk stretches · 3 min 20 s ↻"
+
+
+def i31_idle(p, opened=None, **values):
+    header(p, buttons=("gear",))
+    y = durations(p, 136, opened=opened, routine=ROUTINE_LINE, **values) + 16
+    p.card(y, 150)
+    p.caps(PW / 2, y + 40, "Ready", anchor="middle")
+    p.text(PW / 2, y + 94, "--:--", size=48, weight=600, family=ROUNDED, anchor="middle")
+    p.text(PW / 2, y + 128, "Set durations and press Start.", size=14, fill=MESSAGE, anchor="middle")
+    p.button(y + 170, "Start", FOCUS)
+
+
+def i31_cycle_complete(p):
+    header(p, buttons=("gear",))
+    y = durations(p, 136) + 16
+    green = "#286D40"
+    p.card(y, 178, tint=(green, 0.10), stroke="#91AC91", width=2)
+    p.add(f'<circle cx="180" cy="{y + 46}" r="25" fill="{green}"/>'
+          f'<path d="M170 {y + 47} L178 {y + 56} L191 {y + 35}" stroke="white" fill="none" stroke-width="4" '
+          'stroke-linecap="round" stroke-linejoin="round"/>')
+    p.text(180, y + 106, "Cycle complete", 25, 700, anchor="middle")
+    for i, line in enumerate(("Restart for another Focus, or press Done", "to finish.")):
+        p.text(180, y + 133 + 19 * i, line, 14, fill=MESSAGE, anchor="middle")
+    p.button(y + 194, "Restart", green)
+    p.button(y + 256, "Done", SECONDARY)
+
+
+def i31_focus_running(p):
+    header(p, buttons=("pause", "x"), sub="Run Focus, confirm, then")
+    p.text(20, 132, "run Break.", size=14, fill=SECONDARY)
+    y = durations(p, 152, active="Focus", routine=ROUTINE_LINE) + 16
+    p.card(y, 190, tint=(FOCUS, 0.12), stroke="#789891", width=2)
+    p.text(180, y + 48, "Focus", 26, 700, FOCUS, "middle")
+    p.caps(180, y + 71, "Running", anchor="middle")
+    p.text(180, y + 125, "12:27", 48, 600, FOCUS, "middle", ROUNDED)
+    p.text(180, y + 164, "Break Timer will wait for confirmation.", 14, fill=MESSAGE, anchor="middle")
+    p.add('<g opacity="0.25">')
+    p.button(y + 210, "Start", SECONDARY)
+    p.add("</g>")
+
+
+def large_durations(p, opened=None):
+    """The duration card at the largest text size, scrolled below the header."""
+    p.card(64, 1000)
+    y = 80
+    for i, (name, minutes, high) in enumerate((("Focus", 240, 240), ("Break", 120, 120))):
+        p.text(36, y + 44, name, size=52, weight=600, fill=SECONDARY)
+        duration_pill(p, 36, y + 64, 254, 72, f"{minutes} min", 52, opened == name)
+        p.stepper(36, y + 148)
+        y += 198
+        # Below the buttons, so opening the wheel never moves them.
+        if opened == name:
+            minutes_wheel(p, y - 6, minutes, 1, high, size=44, pitch=58)
+            y += 180
+        if i == 0:
+            p.divider(y)
+            y += 16
+    p.add(f'<rect x="28" y="{y}" width="304" height="230" rx="12" fill="{BREAK}" fill-opacity="0.10"/>')
+    p.text(40, y + 60, "Desk stretches", size=42, weight=600, fill=BREAK)
+
+
+def large_header(p, buttons):
+    for x, kind in zip((236, 312), buttons):
+        p.add(f'<g transform="translate({x} 96) scale(1.6)">')
+        p.round_icon(0, 0, kind)
+        p.add("</g>")
+
+
+def large_running(p, name, clock, color, paused=False, minutes=(25, 5), routine=None):
+    """Running or paused at accessibility sizes: the countdown first, the locked durations below."""
+    large_header(p, ("resume" if paused else "pause", "x"))
+    p.card(140, 292, tint=(color, 0.07 if paused else 0.12), stroke=color, width=1 if paused else 2)
+    p.text(180, 212, name, 58, 700, color, "middle")
+    p.text(180, 268, "PAUSED" if paused else "RUNNING", 42, 600, SECONDARY, "middle")
+    p.text(180, 388, clock, 88 if len(clock) > 5 else 96, 600, SECONDARY if paused else color, "middle", ROUNDED)
+    p.card(452, 700)
+    y = 464
+    for i, (row, value, tone) in enumerate((("Focus", minutes[0], FOCUS), ("Break", minutes[1], BREAK))):
+        if row == name:
+            active_row(p, y, 132, tone, paused)
+        p.text(42, y + 52, row, size=52, weight=600, fill=tone if row == name else SECONDARY)
+        p.text(42, y + 112, f"{value} min", size=52, weight=600)
+        y += 140
+        if i == 0:
+            p.divider(y)
+            y += 8
+
+
+def large_running_below(p):
+    """The rest of large_running, scrolled to its end, with a 50-character routine name."""
+    p.card(-40, 730)
+    p.text(42, 106, "Break", size=52, weight=600, fill=SECONDARY)
+    p.text(42, 166, "120 min", size=52, weight=600)
+    p.add(f'<rect x="28" y="196" width="304" height="478" rx="12" fill="{BREAK}" fill-opacity="0.10"/>')
+    for i, line in enumerate(LONG_ROUTINE):
+        p.text(42, 258 + i * 52, line, 43, 600, BREAK)
+    p.add(f'<circle cx="60" cy="516" r="16" fill="none" stroke="{BREAK}" stroke-width="4"/>'
+          f'<path d="M60 506 V516 L68 521" stroke="{BREAK}" stroke-width="4" fill="none" stroke-linecap="round"/>')
+    for i, line in enumerate(("3 min", "20 sec ↻")):
+        p.text(90, 530 + i * 48, line, 38, 600, BREAK)
+
+
 SCREENS = {
     "01-main-routine-chosen": ("1 · Main screen, routine chosen", main_routine_chosen,
                                ["↻ appears only when Repeat routine is on.", "Tap the row to choose a routine (2)."]),
@@ -927,6 +1105,26 @@ SCREENS = {
                         ["The full name wraps. Scroll to reach the button."]),
     "06-focus-complete-corrected": ("6 · Corrected choice", lambda p: confirmation(p, "corrected"),
                                     ["The user still confirms the Break."]),
+    "33-durations": ("33 · Durations", i31_idle,
+                     ["Tap a duration to open its wheel.", "− and + change it by one minute."]),
+    "34-durations-wheel": ("34 · Wheel open", lambda p: i31_idle(p, "Focus"),
+                           ["One wheel at a time. Tap again to close.", "Start, Settings and the picker close it."]),
+    "35-durations-complete": ("35 · Cycle complete", i31_cycle_complete,
+                              ["Both wheels are closed. Only a tap on a", "duration opens one."]),
+    "36-durations-locked": ("36 · Focus running", i31_focus_running,
+                            ["Locked rows are plain text at every size.", "The active row keeps its colour and bar."]),
+    "37-large-durations": ("37 · Largest text, scrolled", large_durations,
+                           ["Buttons always sit below the duration.", "Drawn with the longest values."]),
+    "38-large-wheel": ("38 · Largest text, wheel open", lambda p: large_durations(p, "Break"),
+                       ["The wheel opens below the buttons, so they", "never move."]),
+    "39-large-focus-running": ("39 · Largest text, Focus running",
+                               lambda p: large_running(p, "Focus", "240:00", FOCUS, minutes=(240, 120)),
+                               ["Title, subtitle, message and Start are hidden.", "The longest countdown stays on one line."]),
+    "40-large-break-paused": ("40 · Largest text, Break paused",
+                              lambda p: large_running(p, "Break", "04:32", BREAK, paused=True),
+                              ["Paused keeps the same layout."]),
+    "41-large-running-scrolled": ("41 · Screen 39, scrolled down", large_running_below,
+                                  ["A 50-character routine name wraps in full."]),
 }
 
 # Additional states of existing screens, rendered only on the review boards.
@@ -965,6 +1163,10 @@ VARIANTS = {
 }
 
 BOARDS = {
+    "overview-durations": ("Duration entry (I31)", ["33-durations", "34-durations-wheel", "35-durations-complete",
+                                                    "36-durations-locked"]),
+    "overview-durations-large": ("Largest text (I31)", ["37-large-durations", "38-large-wheel", "39-large-focus-running",
+                                                        "40-large-break-paused", "41-large-running-scrolled"]),
     "overview-repeat": ("Repeating a routine", ["next-run", "07-step-running", "last-run"]),
     "overview-notices": ("Ready and cancellation notices", ["15-main-plain-break", "30-clock-change",
                                                            "31-routine-recovery"]),

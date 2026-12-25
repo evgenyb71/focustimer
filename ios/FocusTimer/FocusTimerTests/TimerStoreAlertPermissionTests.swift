@@ -13,6 +13,7 @@ struct TimerStoreAlertPermissionTests {
     func makeTimer(status: UNAuthorizationStatus = .authorized) async -> TimerStore {
         notifications.status = status
         let timer = TimerStore(clock: clock, store: store, notifications: notifications, ticksAutomatically: false)
+            .withOneMinutePhases(unlessSavedIn: store)
         await timer.alertPermissionCheck?.value
         return timer
     }
@@ -67,6 +68,7 @@ struct TimerStoreAlertPermissionTests {
     @Test func anOlderReadFinishingLastDoesNotOverwriteANewerOne() async {
         notifications.holdsStatusReads = true
         let timer = TimerStore(clock: clock, store: store, notifications: notifications, ticksAutomatically: false)
+            .withOneMinutePhases(unlessSavedIn: store)
         let launchRead = timer.alertPermissionCheck
         timer.checkAlertPermission()
         let newerRead = timer.alertPermissionCheck

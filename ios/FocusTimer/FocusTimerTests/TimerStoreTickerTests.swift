@@ -11,6 +11,7 @@ struct TimerStoreTickerTests {
 
     func makeTimer(ticksAutomatically: Bool = false) -> TimerStore {
         TimerStore(clock: clock, store: store, notifications: notifications, ticksAutomatically: ticksAutomatically)
+            .withOneMinutePhases(unlessSavedIn: store)
     }
 
     // MARK: Ticker

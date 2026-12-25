@@ -959,6 +959,217 @@ If the saved choice is missing at launch, select Plain Break and replace the Rea
 
 ![Screen 32 mockup](mockups/guided-break/32-missing-choice.svg)
 
+## Duration entry and largest-text timer (I31)
+
+Overview boards: [normal text](mockups/guided-break/overview-durations.svg), [largest text](mockups/guided-break/overview-durations-large.svg). They replace the duration rows drawn on the main, Cycle complete and Focus running screens above.
+
+### 33. Durations on Ready
+
+**ID** `guided-break/33-durations` · **Status** Built (I31) · **Decided in** [I31](../phases/I31-duration-entry.md) · **Builds it** I31 · **Superseded by** none
+
+Label, tappable duration and − / + on one line. Tapping the duration opens its minutes wheel; − and + change it by one minute. The duration is tinted teal in both rows, with a chevron. The labels are grey here, because colour marks the running timer.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Focus      [ 25 min ⌄ ]    [−] [+]  │
+│ ─────────────────────────────────── │
+│ Break      [  5 min ⌄ ]    [−] [+]  │
+│ (clock) Desk stretches · 3 min 20 s›│
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 33 mockup](mockups/guided-break/33-durations.svg)
+
+### 34. Durations, wheel open
+
+**ID** `guided-break/34-durations-wheel` · **Status** Built (I31) · **Decided in** [I31](../phases/I31-duration-entry.md) · **Builds it** I31 · **Superseded by** none
+
+The open duration is filled, its chevron points up, and the wheel sits under its row with the unit on each value. One wheel is open at a time. Tapping the duration again closes it; so do Start, Settings and the routine picker. The value counts when the wheel stops.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Focus      [ 25 min ⌃ ]    [−] [+]  │
+│               24 min                │
+│             > 25 min <              │
+│               26 min                │
+│ ─────────────────────────────────── │
+│ Break      [  5 min ⌄ ]    [−] [+]  │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 34 mockup](mockups/guided-break/34-durations-wheel.svg)
+
+### 35. Cycle complete, durations
+
+**ID** `guided-break/35-durations-complete` · **Status** Built (I31) · **Decided in** [I31](../phases/I31-duration-entry.md) · **Builds it** I31 · **Superseded by** none
+
+The same rows as Ready, with both wheels closed. Only a tap on a duration opens a wheel; Restart and Done close it. The next action is Restart, not a duration.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Focus      [ 25 min ⌄ ]    [−] [+]  │
+│ Break      [  5 min ⌄ ]    [−] [+]  │
+├─────────────────────────────────────┤
+│           Cycle complete            │
+│          [Restart] [Done]           │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 35 mockup](mockups/guided-break/35-durations-complete.svg)
+
+### 36. Focus running, locked durations
+
+**ID** `guided-break/36-durations-locked` · **Status** Built (I31) · **Decided in** [I31](../phases/I31-duration-entry.md) · **Builds it** I31 · **Superseded by** none
+
+While a timer runs or is paused, the durations are plain text at every text size. The running or paused row keeps its coloured label, tint and side bar.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│┃Focus                        25 min │
+│ ─────────────────────────────────── │
+│ Break                         5 min │
+│ (clock) Desk stretches · 3 min 20 s │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 36 mockup](mockups/guided-break/36-durations-locked.svg)
+
+### 37. Largest text, durations
+
+**ID** `guided-break/37-large-durations` · **Status** Built (I31) · **Decided in** [I31](../phases/I31-duration-entry.md) · **Builds it** I31 · **Superseded by** none
+
+At accessibility sizes the label, the duration and − / + stack, always. Drawn with 240 and 120 minutes and scrolled past the header.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Focus                               │
+│ [ 240 min ⌄ ]                       │
+│ [−] [+]                             │
+│ ─────────────────────────────────── │
+│ Break                               │
+│ [ 120 min ⌄ ]                       │
+│ [−] [+]                             │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 37 mockup](mockups/guided-break/37-large-durations.svg)
+
+### 38. Largest text, wheel open
+
+**ID** `guided-break/38-large-wheel` · **Status** Built (I31) · **Decided in** [I31](../phases/I31-duration-entry.md) · **Builds it** I31 · **Superseded by** none
+
+The wheel opens below − / +, so opening it never moves them. The app uses the system wheel, whose rows stay small at this text size (user, 2026-12-25); the large duration above shows the value.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Break                               │
+│ [ 120 min ⌃ ]                       │
+│ [−] [+]                             │
+│              119 min                │
+│            > 120 min <              │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 38 mockup](mockups/guided-break/38-large-wheel.svg)
+
+### 39. Largest text, Focus running
+
+**ID** `guided-break/39-large-focus-running` · **Status** Built (I31) · **Decided in** [I31](../phases/I31-duration-entry.md) · **Builds it** I31 · **Superseded by** none
+
+At accessibility sizes a running plain timer shows its countdown right after the buttons. The title, subtitle, status sentence and disabled Start are hidden, and the locked durations and routine follow. Drawn with the longest countdown.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│                          [‖]  [×]   │
+├─────────────────────────────────────┤
+│               Focus                 │
+│              RUNNING                │
+│               240:00                │
+├─────────────────────────────────────┤
+│┃Focus                               │
+│┃240 min                             │
+│ Break                               │
+│ 120 min                             │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 39 mockup](mockups/guided-break/39-large-focus-running.svg)
+
+### 40. Largest text, Break paused
+
+**ID** `guided-break/40-large-break-paused` · **Status** Built (I31) · **Decided in** [I31](../phases/I31-duration-entry.md) · **Builds it** I31 · **Superseded by** none
+
+The same layout while paused, here in a plain Break.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│                          [▶]  [×]   │
+├─────────────────────────────────────┤
+│               Break                 │
+│               PAUSED                │
+│               04:32                 │
+├─────────────────────────────────────┤
+│ Focus  25 min                       │
+│┃Break  5 min                        │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 40 mockup](mockups/guided-break/40-large-break-paused.svg)
+
+### 41. Largest text, Focus running, scrolled
+
+**ID** `guided-break/41-large-running-scrolled` · **Status** Built (I31) · **Decided in** [I31](../phases/I31-duration-entry.md) · **Builds it** I31 · **Superseded by** none
+
+The end of screen 39. A 50-character routine name wraps in full.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ Break                               │
+│ 120 min                             │
+│ Morning stretches for shoulders,    │
+│ neck and forearms                   │
+│ (clock) 3 min 20 sec ↻              │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 41 mockup](mockups/guided-break/41-large-running-scrolled.svg)
+
 ## Earlier versions
 
 [Former 11-picker-while-waiting](mockups/guided-break/11-picker-while-waiting.I40.svg) · Superseded by [11-picker-while-waiting](mockups/guided-break/11-picker-while-waiting.svg) in I62.

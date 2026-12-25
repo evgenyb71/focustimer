@@ -1,8 +1,8 @@
 # Built app screens
 
-Screenshots of the app as it is today, for comparing with the [mockups](README.md#screen-catalogue). The guided confirmation, waiting picker and guidance screens are from [I62](../phases/I62-guided-break.md), 2026-12-16, on iPhone 17e, iOS 26.5. The other Settings, Focus complete and selection captures are from [I40](../phases/I40-routine-selection.md), 2026-12-14, on iPhone 17e, iOS 26.5. Help was captured for [I53](../phases/I53-help-example.md) on 2026-12-17 on iPhone 17e, iOS 26.5. The creation form, editor, reorder and routine recovery captures are from [I39](../phases/I39-guided-break-execution.md), 2026-12-12. The remaining screens show the app after [I60](../phases/I60-translation-ready.md), captured 2026-12-07 and 2026-12-09 on the iPhone 17 Pro simulator, iOS 26.5, with Focus 25 min and Break 5 min. Status: **Built**.
+Screenshots of the app as it is today, for comparing with the [mockups](README.md#screen-catalogue). The guided confirmation, waiting picker and guidance screens are from [I62](../phases/I62-guided-break.md), 2026-12-16, on iPhone 17e, iOS 26.5. The other Settings, Focus complete and selection captures are from [I40](../phases/I40-routine-selection.md), 2026-12-14, on iPhone 17e, iOS 26.5. Help was captured for [I53](../phases/I53-help-example.md) on 2026-12-17 on iPhone 17e, iOS 26.5. The creation form, editor, reorder and routine recovery captures are from [I39](../phases/I39-guided-break-execution.md), 2026-12-12. The remaining screens show the app after [I60](../phases/I60-translation-ready.md), captured 2026-12-07 and 2026-12-09 on the iPhone 17 Pro simulator, iOS 26.5, with Focus 25 min and Break 5 min. Every screen that shows the duration rows was recaptured for [I31](../phases/I31-duration-entry.md) on 2026-12-25 on iPhone 17 Pro, iOS 26.5. Status: **Built**.
 
-Each screen was reached by seeding saved data through launch arguments, as the accessibility audit does; the times on running screens are whatever had elapsed at capture. The original captures use 9:41. The I39 and I40 captures show simulator time. A screenshot shows only the top of the screen, so at the largest text size the status card and buttons are below the fold.
+Each screen was reached by seeding saved data through launch arguments, as the accessibility audit does; the times on running screens are whatever had elapsed at capture. The original captures use 9:41. The I39 and I40 captures show simulator time. A screenshot shows only the top of the screen, so at the largest text size the status card and buttons of Ready and Cycle complete are below the fold.
 
 | Screen | Light | Dark |
 | --- | --- | --- |
@@ -13,9 +13,15 @@ Each screen was reached by seeding saved data through launch arguments, as the a
 | **Break running**<br>Sage card and highlighted Break row; Pause and ×. | <img src="screens/built/light-break-running.jpg" width="200" alt="Break running, light"> | <img src="screens/built/dark-break-running.jpg" width="200" alt="Break running, dark"> |
 | **Cycle complete**<br>Green card with a checkmark; Restart and Done; Settings in the header. | <img src="screens/built/light-cycle-complete.jpg" width="200" alt="Cycle complete, light"> | <img src="screens/built/dark-cycle-complete.jpg" width="200" alt="Cycle complete, dark"> |
 
+## Duration wheel (I31)
+
+Tapping a duration opens its minutes wheel under the row.
+
+<img src="screens/built/light-duration-wheel.jpg" width="200" alt="Ready with the Focus wheel open">
+
 ## Routine selection and confirmation (I40 and I62)
 
-These iPhone 17e captures use a 50-character name, a 3-minute Break and routines lasting 2:00, 3:00 and 3:01. The picker keeps the reason for a disabled choice readable. I62 enables Start Guided Break when one run fits. The last group shows the largest text size after scrolling.
+These captures use a 50-character name, a 3-minute Break and routines lasting 2:00, 3:00 and 3:01. The picker keeps the reason for a disabled choice readable. I62 enables Start Guided Break when one run fits. The last group shows the largest text size after scrolling.
 
 | Ready | Picker from Ready | Paused Focus | Cycle complete |
 | --- | --- | --- | --- |
@@ -57,11 +63,11 @@ The first pair shows the transition to a 200-character step. The next two pairs 
 
 ## Largest text size
 
-The header buttons move above the title and the steppers move under their labels.
+The header buttons move above the title, and each duration and its − / + move under the label. A running or paused plain timer shows its countdown first (I31).
 
-| Idle | Focus running |
-| --- | --- |
-| <img src="screens/built/light-largest-text-idle.jpg" width="200" alt="Idle at the largest text size"> | <img src="screens/built/light-largest-text-focus-running.jpg" width="200" alt="Focus running at the largest text size"> |
+| Idle | Wheel open | Focus running |
+| --- | --- | --- |
+| <img src="screens/built/light-largest-text-idle.jpg" width="200" alt="Idle at the largest text size"> | <img src="screens/built/light-largest-text-duration-wheel.jpg" width="200" alt="The Focus wheel open at the largest text size"> | <img src="screens/built/light-largest-text-focus-running.jpg" width="200" alt="Focus running at the largest text size"> |
 
 ## Settings, the routine editor, Help, and About (I38, I56, I55)
 

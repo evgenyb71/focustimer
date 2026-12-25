@@ -52,6 +52,77 @@ final class SettingsFlowTests: XCTestCase {
         XCTAssertTrue(picker.waitForNonExistence(timeout: 5))
     }
 
+    /// The main screen in Ready with the given minutes and no routines. `secondsPerMinute` shortens a Debug minute.
+    private func launchReady(focus: Int, rest: Int, secondsPerMinute: Int = 60) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-debugSecondsPerMinute", "\(secondsPerMinute)",
+                               "-config", Self.plistData(["durationASeconds": focus * 60, "durationBSeconds": rest * 60]),
+                               "-state", Self.plistData(["phase": "idle", "paused": false]),
+                               "-schemaVersion", Self.plistData(5), "-routines", Self.plistData([Any]())]
+        app.launch()
+        XCTAssertTrue(app.buttons["focusDuration"].waitForExistence(timeout: 5))
+        return app
+    }
+
+    /// I31: from 1 and 1, each duration takes a tap and one turn of its wheel, four actions instead of 28 taps.
+    func testWheelAndButtonsSetDurations() {
+        let app = launchReady(focus: 1, rest: 1)
+        let focus = app.buttons["focusDuration"], rest = app.buttons["breakDuration"]
+        XCTAssertEqual(app.pickerWheels.count, 0)
+        focus.tap()
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 5))
+        app.pickerWheels.firstMatch.adjust(toPickerWheelValue: "25 min")
+        rest.tap()
+        XCTAssertTrue(app.pickerWheels["1 min"].waitForExistence(timeout: 5) || app.pickerWheels.count == 1)
+        XCTAssertEqual(app.pickerWheels.count, 1, "opening one wheel must close the other")
+        app.pickerWheels.firstMatch.adjust(toPickerWheelValue: "5 min")
+        XCTAssertEqual(focus.value as? String, "25 minutes")
+        XCTAssertEqual(rest.value as? String, "5 minutes")
+
+        // − and + change one minute, and the open wheel follows.
+        app.steppers["breakStepper"].buttons.element(boundBy: 1).tap()
+        XCTAssertEqual(rest.value as? String, "6 minutes")
+        XCTAssertEqual(app.pickerWheels.firstMatch.value as? String, "6 min")
+        app.steppers["breakStepper"].buttons.element(boundBy: 0).tap()
+        XCTAssertEqual(rest.value as? String, "5 minutes")
+        rest.tap()
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForNonExistence(timeout: 5), "a second tap must close the wheel")
+
+        focus.tap()
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 5))
+        app.buttons["settingsButton"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForNonExistence(timeout: 5))
+        XCTAssertEqual(app.pickerWheels.count, 0, "Settings must close the wheel")
+    }
+
+    /// I31 (user): only a tap opens a wheel. A whole cycle, started with a wheel open, never shows one, and the
+    /// durations are plain text while a timer runs.
+    func testNoWheelOpensByItselfDuringACycle() {
+        let app = launchReady(focus: 1, rest: 1, secondsPerMinute: 4)
+        let primary = app.buttons["primaryTimerButton"], wheels = app.pickerWheels
+        let status = app.descendants(matching: .any)["activeTimerStatus"].firstMatch
+        app.buttons["focusDuration"].tap()
+        XCTAssertTrue(wheels.firstMatch.waitForExistence(timeout: 5))
+        primary.tap()
+        XCTAssertTrue(status.waitForExistence(timeout: 5))
+        XCTAssertEqual(wheels.count, 0, "Focus running")
+        XCTAssertFalse(app.buttons["focusDuration"].exists, "a locked duration must not be a button")
+        XCTAssertEqual(app.steppers.count, 0)
+        XCTAssertTrue(app.staticTexts["Focus complete"].waitForExistence(timeout: 15))
+        XCTAssertEqual(wheels.count, 0, "Focus complete")
+        XCTAssertTrue(primary.isEnabled && primary.isHittable)
+        primary.tap()
+        XCTAssertTrue(app.buttons["doneButton"].waitForExistence(timeout: 15))
+        XCTAssertEqual(wheels.count, 0, "Cycle complete")
+        XCTAssertTrue(primary.isHittable)
+        app.buttons["breakDuration"].tap()
+        XCTAssertTrue(wheels.firstMatch.waitForExistence(timeout: 5))
+        app.buttons["doneButton"].tap()
+        XCTAssertTrue(wheels.firstMatch.waitForNonExistence(timeout: 5), "Done must close the wheel")
+    }
+
     func testChangeAtFocusCompleteAndConfirmPlainBreak() {
         let app = XCUIApplication()
         app.launchArguments = AccessibilityAuditTests.seed(.guidedConfirmation)

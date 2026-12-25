@@ -36,6 +36,60 @@ extension AccessibilityAuditTests {
         XCTAssertEqual(long.time.minY, short.time.minY, accuracy: 1, "the step time moved")
     }
 
+    /// I31: at the largest text size a running or paused plain timer shows its whole countdown without scrolling, also
+    /// the longest one, and nothing but the buttons comes before it.
+    func testCountdownIsOnScreenAtTheLargestTextSize() {
+        for (phase, paused, seconds) in [("runningA", false, 240 * 60), ("runningA", true, 240 * 60), ("runningB", false, 120 * 60), ("runningB", true, 272)] {
+            let name = "\(phase) paused=\(paused)"
+            let app = XCUIApplication()
+            app.launchArguments = Self.plainTimer(phase: phase, paused: paused, seconds: seconds)
+                + ["-UIPreferredContentSizeCategoryName", Self.largestTextSize]
+            app.launch()
+            let status = app.descendants(matching: .any)["activeTimerStatus"].firstMatch
+            XCTAssertTrue(status.waitForExistence(timeout: 5), "\(name): no countdown")
+            XCTAssertTrue(app.windows.firstMatch.frame.contains(status.frame), "\(name): the countdown is not wholly on screen: \(status.frame)")
+            XCTAssertFalse(app.staticTexts["Focus / Break Timer"].exists, "\(name): the title is shown")
+            XCTAssertFalse(app.buttons["primaryTimerButton"].exists, "\(name): the disabled Start is shown")
+            let focus = app.descendants(matching: .any)["focusDuration"].firstMatch
+            XCTAssertTrue(focus.exists && focus.frame.minY >= status.frame.maxY, "\(name): the locked durations are not below the countdown")
+            app.terminate()
+        }
+    }
+
+    /// I31: the wheel works at the largest text size, where it opens below the fold and is scrolled into view.
+    func testWheelSetsDurationsAtTheLargestTextSize() {
+        let app = XCUIApplication()
+        app.launchArguments = Self.plainTimer(phase: "idle", paused: false, seconds: 0, focus: 1, rest: 1)
+            + ["-UIPreferredContentSizeCategoryName", Self.largestTextSize]
+        app.launch()
+        for (id, value) in [("focusDuration", "25 min"), ("breakDuration", "5 min")] {
+            let duration = app.buttons[id]
+            XCTAssertTrue(duration.waitForExistence(timeout: 5))
+            for _ in 0..<4 where !duration.isHittable { app.swipeUp() }
+            duration.tap()
+            let wheel = app.pickerWheels.firstMatch
+            XCTAssertTrue(wheel.waitForExistence(timeout: 5), "\(id): the wheel did not open")
+            XCTAssertTrue(wheel.wait(for: \.isHittable, toEqual: true, timeout: 5), "\(id): the wheel is not in view")
+            wheel.adjust(toPickerWheelValue: value)
+        }
+        XCTAssertEqual(app.buttons["focusDuration"].value as? String, "25 minutes")
+        XCTAssertEqual(app.buttons["breakDuration"].value as? String, "5 minutes")
+    }
+
+    private static func plainTimer(phase: String, paused: Bool, seconds: Int, focus: Int = 240, rest: Int = 120) -> [String] {
+        var state: [String: Any] = ["phase": phase, "paused": paused]
+        if phase != "idle" {
+            state["cycleID"] = UUID().uuidString
+            if paused {
+                state["remainingSeconds"] = seconds
+            } else {
+                state["endTimestamp"] = Date().timeIntervalSinceReferenceDate + Double(seconds)
+            }
+        }
+        return ["-debugSecondsPerMinute", "60", "-config", plistData(["durationASeconds": focus * 60, "durationBSeconds": rest * 60]),
+                "-state", plistData(state), "-schemaVersion", plistData(5), "-routines", plistData([Any]())]
+    }
+
     /// A guided Break paused 5 seconds into the first of the named one-minute steps, in a 5-minute Break.
     fileprivate static func pausedGuidedBreak(steps: [String]) -> [String] {
         let id = UUID().uuidString

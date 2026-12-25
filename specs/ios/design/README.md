@@ -76,6 +76,15 @@ Each screen has a stable ID, `<area>/<NN-name>`, such as `guided-break/07-step-r
 | [guided-break/30-clock-change](mockups/guided-break/30-clock-change.svg) | Clock-change cancellation notice | Built (I39) | [I39](../phases/I39-guided-break-execution.md) | I39 |
 | [guided-break/31-routine-recovery](mockups/guided-break/31-routine-recovery.svg) | Routine recovery cancellation notice | Built (I39) | [I39](../phases/I39-guided-break-execution.md) | I39 |
 | [guided-break/32-missing-choice](mockups/guided-break/32-missing-choice.svg) | Missing routine at launch | Built (I40) | [I40](../phases/I40-routine-selection.md) | I40 |
+| [guided-break/33-durations](mockups/guided-break/33-durations.svg) | Durations on Ready | Built (I31) | [I31](../phases/I31-duration-entry.md) | I31 |
+| [guided-break/34-durations-wheel](mockups/guided-break/34-durations-wheel.svg) | Durations, wheel open | Built (I31) | [I31](../phases/I31-duration-entry.md) | I31 |
+| [guided-break/35-durations-complete](mockups/guided-break/35-durations-complete.svg) | Cycle complete, durations | Built (I31) | [I31](../phases/I31-duration-entry.md) | I31 |
+| [guided-break/36-durations-locked](mockups/guided-break/36-durations-locked.svg) | Focus running, locked durations | Built (I31) | [I31](../phases/I31-duration-entry.md) | I31 |
+| [guided-break/37-large-durations](mockups/guided-break/37-large-durations.svg) | Largest text, durations | Built (I31) | [I31](../phases/I31-duration-entry.md) | I31 |
+| [guided-break/38-large-wheel](mockups/guided-break/38-large-wheel.svg) | Largest text, wheel open | Built (I31) | [I31](../phases/I31-duration-entry.md) | I31 |
+| [guided-break/39-large-focus-running](mockups/guided-break/39-large-focus-running.svg) | Largest text, Focus running | Built (I31) | [I31](../phases/I31-duration-entry.md) | I31 |
+| [guided-break/40-large-break-paused](mockups/guided-break/40-large-break-paused.svg) | Largest text, Break paused | Built (I31) | [I31](../phases/I31-duration-entry.md) | I31 |
+| [guided-break/41-large-running-scrolled](mockups/guided-break/41-large-running-scrolled.svg) | Largest text, Focus running, scrolled | Built (I31) | [I31](../phases/I31-duration-entry.md) | I31 |
 | [guided-break/16-main-routine-unavailable.I52](mockups/guided-break/16-main-routine-unavailable.I52.svg) | Unavailable routine with clock, I52 version | Superseded by guided-break/16-main-routine-unavailable (I40) | [I52](../phases/I52-settings-design.md) | None |
 | [guided-break/01-main-routine-chosen.I52](mockups/guided-break/01-main-routine-chosen.I52.svg) | Main screen, Repeat off | Built (I40), single run | [I52](../phases/I52-settings-design.md) | I40 |
 | [guided-break/01-main-routine-chosen.I36](mockups/guided-break/01-main-routine-chosen.I36.svg) | Main screen, routine chosen, I36 version | Superseded by guided-break/01-main-routine-chosen (I52) | [I36](../phases/I36-guided-break-design.md) | None |

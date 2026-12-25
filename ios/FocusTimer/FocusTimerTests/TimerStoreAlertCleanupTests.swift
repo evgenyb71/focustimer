@@ -14,6 +14,7 @@ struct TimerStoreAlertCleanupTests {
 
     func makeTimer() -> TimerStore {
         TimerStore(clock: clock, store: store, notifications: notifications, ticksAutomatically: false)
+            .withOneMinutePhases(unlessSavedIn: store)
     }
 
     /// Removals of delivered alerts made after this point.

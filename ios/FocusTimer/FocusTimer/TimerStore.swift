@@ -17,8 +17,9 @@ final class TimerStore: ObservableObject {
         static let focusRange = 60...(240 * 60)
         static let breakRange = 60...(120 * 60)
 
-        var durationASeconds: Int = 60
-        var durationBSeconds: Int = 60
+        /// 25 and 5 minutes on a first launch, or when nothing saved can be read (I31).
+        var durationASeconds: Int = 25 * 60
+        var durationBSeconds: Int = 5 * 60
         /// The chosen Break routine; nil is Plain Break. Missing from records saved before version 4, and left
         /// out when saving Plain Break, so a plain configuration saves as it did before routines.
         var breakRoutineID: UUID?
