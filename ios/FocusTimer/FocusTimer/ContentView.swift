@@ -56,6 +56,8 @@ struct ContentView: View {
     /// on screen without scrolling; the title, the usual status sentence and the disabled Start are left out (I31).
     private var showsCountdownFirst: Bool { isAccessibilitySize && timer.activeTimer != nil }
 
+    private static let headerID = "header"
+
     private var timerScreen: some View {
         ScrollViewReader { proxy in
             timerScroll
@@ -64,6 +66,11 @@ struct ContentView: View {
                     guard let kind else { return }
                     withAnimation { proxy.scrollTo(DurationRow.wheelID(kind)) }
                 }
+                .onChange(of: showsCountdownFirst) { _, first in
+                    // Start is reached by scrolling at these sizes; without this the countdown would stay above the
+                    // top of the screen.
+                    if first { proxy.scrollTo(Self.headerID, anchor: .top) }
+                }
         }
     }
 
@@ -71,6 +78,7 @@ struct ContentView: View {
         ScrollView {
             VStack(spacing: 20) {
                 header
+                    .id(Self.headerID)
                 if showsCountdownFirst {
                     statusPanel
                     durationPanel

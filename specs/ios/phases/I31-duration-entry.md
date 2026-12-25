@@ -49,7 +49,7 @@ No presets (I32), no seconds in the Focus and Break lengths, no change to the ra
 - [x] Decide with the user whether presets (I32) are still needed, and record it in the roadmap.
 - [x] Record results, mark the phase verified, move I31 to Completed, and update the mission, tech stack and [architecture guide](../architecture.md) where they change.
 - [x] Open a PR with this spec, the validation, and screenshots of the changed screens.
-- [ ] Record review findings and rerun the affected checks after any fix.
+- [x] Record review findings and rerun the affected checks after any fix.
 
 ## Checks
 
@@ -103,3 +103,11 @@ To check in the app, because a drawing cannot show it: whether the system wheel 
 **User-reported (2026-12-25), Xcode simulator:** all three checks passed: entry, layout and upgrade.
 
 **Limitations:** iPhone SE, the narrowest supported iPhone, is not checked, because no iPhone SE simulator with iOS 26 is installed. At the largest text size the wheel's rows stay small, and Cycle complete still needs scrolling to reach Restart (both decided above).
+
+### PR review (Codex, 2026-12-25)
+
+One finding, reproduced and fixed. At the largest text size Start is reached by scrolling, and the screen kept that scroll offset when Focus started, so the whole countdown and Pause were above the top of the screen. The earlier tests launched directly into a running or paused timer and missed it. The main screen now scrolls to the top when it enters the countdown-first layout.
+
+The new `testStartShowsTheCountdownAtTheLargestTextSize` starts in Ready with a 50-character routine name, scrolls to Start, taps it, and checks that the whole countdown and Pause are on screen; it does the same for Start Break. It failed for Start before the fix; Start Break was not affected.
+
+Rerun after the fix (agent-run, iPhone 17 Pro, iOS 26.5): `scripts/test.sh` 410 passed, 0 failed; `scripts/test.sh --ui` 14 passed, 0 failed, 1 expected failure; the three largest-text tests pass, the new one also on iPhone 17e; audits of Ready, Focus running and paused, and Cycle complete at the largest text size have no failing report. The user's layout check was made before this fix.

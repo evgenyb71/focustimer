@@ -56,6 +56,37 @@ extension AccessibilityAuditTests {
         }
     }
 
+    /// I31 (PR review): at the largest text size Start and Start Break are reached by scrolling, and tapping them must
+    /// bring the whole countdown on screen, not keep the scroll offset.
+    func testStartShowsTheCountdownAtTheLargestTextSize() {
+        let id = UUID().uuidString
+        let routine: [String: Any] = ["id": id, "name": "Morning stretches for shoulders, neck and forearms", "repeats": true,
+                                      "steps": [["name": "Stretch", "durationSeconds": 120, "repeatCount": 1, "waitSeconds": 0]]]
+        let ready = ["-debugSecondsPerMinute", "60", "-schemaVersion", Self.plistData(5), "-routines", Self.plistData([routine]),
+                     "-config", Self.plistData(["durationASeconds": 1500, "durationBSeconds": 300, "breakRoutineID": id]),
+                     "-state", Self.plistData(["phase": "idle", "paused": false])]
+        for (name, seed) in [("Start", ready), ("Start Break", Self.plainTimer(phase: "waitingForAConfirm", paused: false, seconds: 0))] {
+            let app = XCUIApplication()
+            app.launchArguments = seed + ["-UIPreferredContentSizeCategoryName", Self.largestTextSize]
+            app.launch()
+            let start = app.buttons["primaryTimerButton"]
+            XCTAssertTrue(start.waitForExistence(timeout: 5), "\(name): did not load")
+            let window = app.windows.firstMatch.frame
+            for _ in 0..<8 where !window.contains(start.frame) { app.swipeUp() }
+            app.swipeUp()
+            start.tap()
+            let status = app.descendants(matching: .any)["activeTimerStatus"].firstMatch
+            XCTAssertTrue(status.waitForExistence(timeout: 5), "\(name): no countdown")
+            let pause = app.buttons["Pause timer"]
+            // Give a scroll animation time to end.
+            _ = pause.wait(for: \.isHittable, toEqual: true, timeout: 3)
+            Thread.sleep(forTimeInterval: 1)
+            XCTAssertTrue(window.contains(status.frame), "\(name): the countdown is not wholly on screen: \(status.frame)")
+            XCTAssertTrue(pause.isHittable && pause.frame.minY >= 40, "\(name): Pause is not on screen: \(pause.frame)")
+            app.terminate()
+        }
+    }
+
     /// I31: the wheel works at the largest text size, where it opens below the fold and is scrolled into view.
     func testWheelSetsDurationsAtTheLargestTextSize() {
         let app = XCUIApplication()
