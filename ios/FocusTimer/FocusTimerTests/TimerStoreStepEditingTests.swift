@@ -15,6 +15,7 @@ struct TimerStoreStepEditingTests {
 
     func makeTimer() -> TimerStore {
         TimerStore(clock: clock, store: store, notifications: notifications, ticksAutomatically: false)
+            .withOneMinutePhases(unlessSavedIn: store)
     }
 
     func steps(_ timer: TimerStore, _ id: UUID) -> [RoutineStep]? {

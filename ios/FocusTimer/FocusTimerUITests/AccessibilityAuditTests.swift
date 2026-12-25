@@ -7,6 +7,8 @@ import XCTest
 final class AccessibilityAuditTests: XCTestCase {
     enum Screen: CaseIterable {
         case idle
+        /// I31: Ready with the Focus wheel open.
+        case durationWheel
         case guidedStep, guidedWait, guidedPaused, guidedRest
         case routineRecovery
         case focusRunning
@@ -34,7 +36,7 @@ final class AccessibilityAuditTests: XCTestCase {
             case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep, .help, .about: true
             case .choiceReady, .choicePicker, .guidedConfirmation, .waitingPicker, .unavailableConfirmation,
                  .guidedStep, .guidedWait, .guidedPaused, .guidedRest,
-                 .correctedReady, .correctedConfirmation, .idle, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete: false
+                 .correctedReady, .correctedConfirmation, .idle, .durationWheel, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete: false
             }
         }
 
@@ -241,8 +243,9 @@ final class AccessibilityAuditTests: XCTestCase {
         }
         app.launch()
         let entry = switch screen {
-        case .guidedStep, .guidedWait, .guidedRest: app.buttons["Pause timer"]
-        case .guidedPaused: app.buttons["Resume timer"]
+        // Running and paused plain timers leave out the disabled Start at the largest text size (I31).
+        case .guidedStep, .guidedWait, .guidedRest, .focusRunning: app.buttons["Pause timer"]
+        case .guidedPaused, .focusPaused: app.buttons["Resume timer"]
         default: app.buttons["primaryTimerButton"]
         }
         try Self.require(entry, "\(screen) did not load")
@@ -302,6 +305,13 @@ final class AccessibilityAuditTests: XCTestCase {
             try Self.require(app.navigationBars["Break routine"], "\(screen): the picker did not open")
             return
         }
+        if screen == .durationWheel {
+            let duration = app.buttons["focusDuration"]
+            try Self.reveal(duration, in: app.scrollViews.firstMatch, "durationWheel: no Focus duration to tap")
+            duration.tap()
+            try Self.require(app.pickerWheels.firstMatch, "durationWheel: the wheel did not open")
+            return
+        }
         guard screen.isSettings else { return }
         let settings = app.buttons["settingsButton"]
         try Self.require(settings, "\(screen): no Settings button in idle")
@@ -347,7 +357,7 @@ final class AccessibilityAuditTests: XCTestCase {
             XCTAssertFalse(Self.anyLabel(containing: "Can't be read", in: app).exists, "settingsEmpty: a damaged routine is listed")
         case .choiceReady, .choicePicker, .guidedConfirmation, .waitingPicker, .unavailableConfirmation,
                  .guidedStep, .guidedWait, .guidedPaused, .guidedRest,
-                 .correctedReady, .correctedConfirmation, .idle, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete:
+                 .correctedReady, .correctedConfirmation, .idle, .durationWheel, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete:
             break
         }
     }
@@ -378,6 +388,8 @@ final class AccessibilityAuditTests: XCTestCase {
                 "Start": primary,
                 "Settings": app.buttons["settingsButton"],
             ]
+        case .durationWheel:
+            ["wheel": app.pickerWheels.firstMatch, "Focus": app.buttons["focusDuration"], "Break": app.buttons["breakDuration"], "Start": primary]
         case .focusRunning, .focusPaused:
             [
                 "status card": app.descendants(matching: .any)["activeTimerStatus"],
@@ -558,7 +570,7 @@ final class AccessibilityAuditTests: XCTestCase {
             ["phase": "runningB", "paused": true, "remainingSeconds": 295, "cycleID": cycle]
         case .routineRecovery:
             ["phase": "runningB", "paused": true, "remainingSeconds": 75, "cycleID": cycle, "activeRoutineID": damagedID]
-        case .idle, .choiceReady, .choicePicker, .correctedReady: ["phase": "idle", "paused": false]
+        case .idle, .durationWheel, .choiceReady, .choicePicker, .correctedReady: ["phase": "idle", "paused": false]
         case .focusRunning: ["phase": "runningA", "endTimestamp": now + 750, "paused": false, "cycleID": cycle]
         case .focusPaused: ["phase": "runningA", "paused": true, "remainingSeconds": 750, "cycleID": cycle]
         case .waitingForBreak, .waitingPicker, .guidedConfirmation, .unavailableConfirmation, .correctedConfirmation: ["phase": "runningA", "endTimestamp": now - 5, "paused": false, "cycleID": cycle]
@@ -599,7 +611,7 @@ final class AccessibilityAuditTests: XCTestCase {
                     ["name": "", "durationSeconds": 30, "repeatCount": 1, "waitSeconds": 0],
                 ] as [Any]],
             ]
-        case .idle, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete, .settingsEmpty, .help, .about:
+        case .idle, .durationWheel, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete, .settingsEmpty, .help, .about:
             []
         }
         switch screen {

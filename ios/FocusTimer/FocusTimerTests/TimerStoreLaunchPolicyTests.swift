@@ -11,6 +11,7 @@ struct TimerStoreLaunchPolicyTests {
 
     func makeTimer() -> TimerStore {
         TimerStore(clock: clock, store: store, notifications: notifications, ticksAutomatically: false)
+            .withOneMinutePhases(unlessSavedIn: store)
     }
 
     /// Focus has ended, and the app has seen it.

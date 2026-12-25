@@ -153,3 +153,15 @@ enum RoutineExamples {
         steps: [neck, shoulders, leftHand, relax]
     )
 }
+
+extension TimerStore {
+    /// One minute for Focus and Break, unless the store holds saved durations, so tests of a cycle can step through
+    /// it a minute at a time. The app's own first-launch defaults are 25 and 5 minutes (I31).
+    func withOneMinutePhases(unlessSavedIn store: InMemoryStore) -> TimerStore {
+        if store.values["config"] == nil {
+            configuration.durationASeconds = 60
+            configuration.durationBSeconds = 60
+        }
+        return self
+    }
+}

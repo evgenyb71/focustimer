@@ -12,13 +12,18 @@ struct TimerStoreShortMinuteTests {
 
     func makeTimer(secondsPerMinute: Int = 10) -> TimerStore {
         TimerStore(clock: clock, store: store, notifications: notifications, secondsPerMinute: secondsPerMinute, ticksAutomatically: false)
+            .withOneMinutePhases(unlessSavedIn: store)
     }
 
     func savedConfiguration() -> TimerStore.Configuration? {
         store.values["config"].flatMap { try? JSONDecoder().decode(TimerStore.Configuration.self, from: $0) }
     }
 
+    /// A saved state with saved one-minute durations.
     func seed(_ state: TimerStore.TimerState) {
+        if let data = try? JSONEncoder().encode(TimerStore.Configuration(durationASeconds: 60, durationBSeconds: 60)) {
+            store.setData(data, forKey: "config")
+        }
         if let data = try? JSONEncoder().encode(state),
            let version = try? JSONEncoder().encode(TimerStore.currentSchemaVersion) {
             store.setData(data, forKey: "state")
@@ -30,6 +35,7 @@ struct TimerStoreShortMinuteTests {
 
     @Test func theDefaultRunsRealMinutes() {
         let timer = TimerStore(clock: clock, store: store, notifications: notifications, ticksAutomatically: false)
+            .withOneMinutePhases(unlessSavedIn: store)
         timer.configuration.durationASeconds = 120
 
         timer.startFocus()

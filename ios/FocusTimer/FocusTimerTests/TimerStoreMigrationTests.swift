@@ -135,6 +135,24 @@ struct TimerStoreMigrationTests {
         #expect(savedVersion() == TimerStore.currentSchemaVersion)
     }
 
+    @Test func firstLaunchDefaultsAre25And5Minutes() {
+        let (timer, _) = load()
+
+        #expect(timer.configuration == TimerStore.Configuration(durationASeconds: 25 * 60, durationBSeconds: 5 * 60))
+    }
+
+    /// I31 changed the defaults from one minute each; durations an earlier version saved stay as they were.
+    @Test func savedOneMinuteDurationsSurviveTheNewDefaults() {
+        let saved = TimerStore.Configuration(durationASeconds: 60, durationBSeconds: 60)
+        seed(configuration: saved, version: versionData(TimerStore.currentSchemaVersion))
+
+        let (timer, writes) = load()
+
+        #expect(timer.configuration == saved)
+        #expect(timer.notice == nil)
+        #expect(writes.isEmpty)
+    }
+
     @Test func currentVersionLoadsWithoutWrites() {
         var pausedFocus = state(.pausedFocus)
         pausedFocus.cycleID = UUID()

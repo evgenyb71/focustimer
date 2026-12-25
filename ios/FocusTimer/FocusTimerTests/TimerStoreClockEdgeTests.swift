@@ -153,7 +153,7 @@ struct TimerStoreClockEdgeTests {
     @Test func launchWithCorruptConfigurationCapsALongerRunningPhaseToTheDefault() {
         // Documented limitation: the cap uses the current configuration, so a running phase longer
         // than the default is shortened when the saved configuration was unreadable (I09).
-        let deadline = clock.now.addingTimeInterval(600)
+        let deadline = clock.now.addingTimeInterval(3_000)
         store.setData(Data("not json".utf8), forKey: "config")
         if let data = try? JSONEncoder().encode(TimerStore.TimerState(phase: .runningA, endTimestamp: deadline, cycleID: UUID())) {
             store.setData(data, forKey: "state")
@@ -165,7 +165,7 @@ struct TimerStoreClockEdgeTests {
         let timer = relaunch()
 
         #expect(timer.configuration == TimerStore.Configuration())
-        #expect(timer.state.endTimestamp == clock.now.addingTimeInterval(60))
+        #expect(timer.state.endTimestamp == clock.now.addingTimeInterval(25 * 60))
     }
 
     // MARK: Extreme saved deadlines (Codex review)

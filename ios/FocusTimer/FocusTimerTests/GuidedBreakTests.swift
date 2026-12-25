@@ -16,6 +16,7 @@ struct GuidedBreakTests {
 
     func load(speed: Int = 60) -> TimerStore {
         TimerStore(clock: clock, store: records, notifications: alerts, secondsPerMinute: speed, ticksAutomatically: false)
+            .withOneMinutePhases(unlessSavedIn: records)
     }
 
     func start(speed: Int = 60, repeats: Bool = true) throws -> TimerStore {
@@ -176,7 +177,7 @@ struct GuidedBreakTests {
         let old = Data(#"[{"id":"\#(id)","name":"Desk","steps":[{"name":"Stretch","durationSeconds":20,"repeatCount":1,"waitSeconds":0}]}]"#.utf8)
         let state = TimerStore.TimerState(phase: .runningA, endTimestamp: clock.now.addingTimeInterval(37),
                                           cycleID: UUID(), namedRoutineID: routine.id)
-        let config = TimerStore.Configuration(breakRoutineID: routine.id)
+        let config = TimerStore.Configuration(durationASeconds: 60, durationBSeconds: 60, breakRoutineID: routine.id)
         records.setData(Data("4".utf8), forKey: "schemaVersion")
         records.setData(old, forKey: "routines")
         records.setData(try JSONEncoder().encode(state), forKey: "state")

@@ -554,13 +554,13 @@
       }
     },
     "main.breakTimer": {
-      "comment": "Label of the Break duration row; shown in capitals.",
+      "comment": "Label of the Break duration row.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Break Timer"
+            "value": "Break"
           }
         }
       }
@@ -614,13 +614,13 @@
       }
     },
     "main.focusTimer": {
-      "comment": "Label of the Focus duration row; shown in capitals.",
+      "comment": "Label of the Focus duration row.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Focus Timer"
+            "value": "Focus"
           }
         }
       }
