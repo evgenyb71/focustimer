@@ -21,9 +21,16 @@ struct FocusTimerApp: App {
                                                      progress: timer.guidedProgress), initial: true) { _, awake in
                     UIApplication.shared.isIdleTimerDisabled = awake
                 }
-                .onChange(of: scenePhase) { _, newPhase in
+                .onChange(of: timer.guidedPosition) { _, position in
+                    CuePlayer.shared.update(to: position)
+                }
+                .onChange(of: scenePhase, initial: true) { _, newPhase in
                     if newPhase == .active {
                         timer.activate()
+                        // After catching up, so changes missed while away give no cue.
+                        CuePlayer.shared.activate(at: timer.guidedPosition)
+                    } else {
+                        CuePlayer.shared.deactivate()
                     }
                 }
         }
@@ -55,7 +62,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUser
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        NotificationScheduler.foregroundPresentation
+        let request = notification.request
+        guard request.identifier == StepSound.identifier else { return NotificationScheduler.foregroundPresentation }
+        let isCurrent = CuePlayer.shared.allowsStepSound(StepSound.id(in: request.content.userInfo),
+                                                         at: TimerStore.shared.guidedPosition)
+        return isCurrent ? NotificationScheduler.foregroundPresentation : []
     }
 
     func userNotificationCenter(

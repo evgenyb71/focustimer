@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import FocusTimer
 
-/// The one-second ticker and the reset shared by Cancel and Done. The ticker tests turn automatic ticking on.
+/// The ticker and the reset shared by Cancel and Done. The ticker tests turn automatic ticking on.
 @MainActor
 struct TimerStoreTickerTests {
     let clock = FakeClock()

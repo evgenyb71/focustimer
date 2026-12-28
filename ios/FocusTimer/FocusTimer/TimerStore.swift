@@ -164,12 +164,14 @@ final class TimerStore: ObservableObject {
     /// Counts permission reads, so only the latest one is applied.
     private var alertPermissionGeneration = 0
 
+    /// Four checks a second keep guidance and its cues close to each change. The deadline alone decides the time.
+    static let tickInterval: TimeInterval = 0.25
     static let clockChangeToleranceSeconds: TimeInterval = 0
     private var clockSample: (wall: Date, continuous: ContinuousClock.Instant)
     private let clock: any Clock
     private var records: SavedRecords
     private let notifications: any NotificationScheduling
-    /// The scheduled one-second timer; nil when the store does not tick by itself. Readable so tests can check it.
+    /// The scheduled timer that checks the time; nil when the store does not tick by itself. Readable so tests can check it.
     private(set) var ticker: Timer?
     /// How many seconds each configured minute runs for: 60, or 1–59 in a Debug build set up for quick checks.
     let secondsPerMinute: Int
@@ -337,6 +339,11 @@ final class TimerStore: ObservableObject {
         guard let routine = activeRoutine, let remaining = displayedRemaining else { return nil }
         return routine.progress(breakSeconds: configuration.normalized.durationBSeconds, remaining: remaining,
                                 secondsPerMinute: secondsPerMinute)
+    }
+
+    /// Where guidance is now, for cues; nil while paused and outside a Guided Break.
+    var guidedPosition: GuidanceCue.Position? {
+        state.paused ? nil : guidedProgress.flatMap(GuidanceCue.Position.init)
     }
 
     func startGuidedBreak() {
@@ -729,20 +736,27 @@ final class TimerStore: ObservableObject {
 
     private func startTicker() {
         ticker?.invalidate()
-        ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+        let ticker = Timer(timeInterval: Self.tickInterval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.reconcileWithCurrentTime()
             }
         }
+        // Common modes, so the time keeps moving while the user drags a scroll view.
+        RunLoop.main.add(ticker, forMode: .common)
+        self.ticker = ticker
     }
 
     private func updateDisplayedTime(at now: Date? = nil) {
-        if state.paused, let remaining = state.remainingSeconds {
-            displayedRemaining = Double(remaining) - (state.pausedRounding ?? 0)
+        let remaining: TimeInterval? = if state.paused, let seconds = state.remainingSeconds {
+            Double(seconds) - (state.pausedRounding ?? 0)
         } else if let deadline = state.endTimestamp {
-            displayedRemaining = deadline.timeIntervalSince(now ?? clock.now)
+            deadline.timeIntervalSince(now ?? clock.now)
         } else {
-            displayedRemaining = state.phase == .waitingForAConfirm ? 0 : nil
+            state.phase == .waitingForAConfirm ? 0 : nil
+        }
+        // Publish changes only, so a check that finds nothing new does not redraw the screen.
+        if displayedRemaining != remaining {
+            displayedRemaining = remaining
         }
     }
 
