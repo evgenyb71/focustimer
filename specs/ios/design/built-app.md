@@ -1,6 +1,6 @@
 # Built app screens
 
-Screenshots of the app as it is today, for comparing with the [mockups](README.md#screen-catalogue). The guided confirmation, waiting picker and guidance screens are from [I62](../phases/I62-guided-break.md), 2026-12-16, on iPhone 17e, iOS 26.5. The other Settings, Focus complete and selection captures are from [I40](../phases/I40-routine-selection.md), 2026-12-14, on iPhone 17e, iOS 26.5. Help was captured for [I53](../phases/I53-help-example.md) on 2026-12-17 on iPhone 17e, iOS 26.5. The creation form, editor, reorder and routine recovery captures are from [I39](../phases/I39-guided-break-execution.md), 2026-12-12. The remaining screens show the app after [I60](../phases/I60-translation-ready.md), captured 2026-12-07 and 2026-12-09 on the iPhone 17 Pro simulator, iOS 26.5, with Focus 25 min and Break 5 min. Every screen that shows the duration rows was recaptured for [I31](../phases/I31-duration-entry.md) on 2026-12-25 on iPhone 17 Pro, iOS 26.5. Status: **Built**.
+Screenshots of the app as it is today, for comparing with the [mockups](README.md#screen-catalogue). The guided confirmation, waiting picker and guidance screens are from [I62](../phases/I62-guided-break.md), 2026-12-16, on iPhone 17e, iOS 26.5. The other Settings, Focus complete and selection captures are from [I40](../phases/I40-routine-selection.md), 2026-12-14, on iPhone 17e, iOS 26.5. Help was captured for [I53](../phases/I53-help-example.md) on 2026-12-17 on iPhone 17e, iOS 26.5. The creation form, editor, reorder and routine recovery captures are from [I39](../phases/I39-guided-break-execution.md), 2026-12-12. The remaining screens show the app after [I60](../phases/I60-translation-ready.md), captured 2026-12-07 and 2026-12-09 on the iPhone 17 Pro simulator, iOS 26.5, with Focus 25 min and Break 5 min. Every screen that shows the duration rows was recaptured for [I31](../phases/I31-duration-entry.md) on 2026-12-25 on iPhone 17 Pro, iOS 26.5. Settings (light, dark, and with a selected damaged routine) and Sounds and vibration were captured for [I69](../phases/I69-cue-switches.md) on 2026-12-28 on iPhone 17 Pro, iOS 26.5. Status: **Built**.
 
 Each screen was reached by seeding saved data through launch arguments, as the accessibility audit does; the times on running screens are whatever had elapsed at capture. The original captures use 9:41. The I39 and I40 captures show simulator time. A screenshot shows only the top of the screen, so at the largest text size the status card and buttons of Ready and Cycle complete are below the fold.
 
@@ -85,6 +85,14 @@ Reached by seeding routines through launch arguments, as the accessibility audit
 | --- | --- | --- |
 | <img src="screens/built/light-help.jpg" width="200" alt="Help on entry with the one-minute example below Break routines"> | <img src="screens/built/light-about.jpg" width="200" alt="About with the app name, version 1.0 (1), and the data note"> | <img src="screens/built/dark-about.jpg" width="200" alt="About in dark appearance"> |
 
+### Sounds and vibration (I69)
+
+Opened from the row above Help. These are the switches as they start.
+
+| Light | Dark | Largest text |
+| --- | --- | --- |
+| <img src="screens/built/light-cues.jpg" width="200" alt="Sounds and vibration with the two new-step switches on and the other three off"> | <img src="screens/built/dark-cues.jpg" width="200" alt="Sounds and vibration in dark appearance"> | <img src="screens/built/light-largest-text-cues.jpg" width="200" alt="The switch labels wrap at the largest text size"> |
+
 ### One-minute example in Help (I53)
 
 The example follows Break routines on the same page. At the largest text size, scroll to read the three paragraphs through the last wait.
@@ -129,7 +137,7 @@ Add step is visible when the form opens. At the largest text size the title wrap
 
 The [clock-change notice](mockups/guided-break/30-clock-change.svg) has unit coverage only. Actual device delivery is deferred to I29.
 
-The alerts-denied hint, the scheduling-failure notice, the correction notice after repaired data, and the notifications themselves. The [mission](../mission.md#current-behavior) describes them.
+The alerts-denied hint, the line on Sounds and vibration while notifications are off, the scheduling-failure notice, the correction notice after repaired data, and the notifications themselves. The [mission](../mission.md#current-behavior) describes them.
 
 ## Refreshing
 

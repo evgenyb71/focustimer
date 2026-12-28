@@ -29,11 +29,13 @@ final class AccessibilityAuditTests: XCTestCase {
         /// I55: Help and About, opened from Settings with no routines.
         case help
         case about
+        /// I69: the switches for sounds and vibration.
+        case cues
 
         /// Settings screens are sheets: they are reached by taps after launch and audited in one part, except Help.
         var isSettings: Bool {
             switch self {
-            case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep, .help, .about: true
+            case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep, .help, .about, .cues: true
             case .choiceReady, .choicePicker, .guidedConfirmation, .waitingPicker, .unavailableConfirmation,
                  .guidedStep, .guidedWait, .guidedPaused, .guidedRest,
                  .correctedReady, .correctedConfirmation, .idle, .durationWheel, .routineRecovery, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete: false
@@ -44,13 +46,13 @@ final class AccessibilityAuditTests: XCTestCase {
         /// fold: the main screens, and Help, a page of text inside Settings (Codex review of I55).
         /// I30: the step forms too, whose wait and later rows start below the fold.
         var scrollsAtLargerSizes: Bool {
-            !isSettings || self == .settingsWithRoutines || self == .help || self == .routineEditor || self == .stepEditor || self == .newStep
+            !isSettings || self == .settingsWithRoutines || self == .cues || self == .help || self == .routineEditor || self == .stepEditor || self == .newStep
         }
 
         /// I30: sheets audited in several parts, where swiping back to the top would close the sheet.
         var reopensForEachPart: Bool {
             switch self {
-            case .choicePicker, .waitingPicker, .settingsWithRoutines, .routineEditor, .stepEditor, .newStep: true
+            case .choicePicker, .waitingPicker, .settingsWithRoutines, .routineEditor, .stepEditor, .newStep, .cues: true
             default: false
             }
         }
@@ -151,7 +153,7 @@ final class AccessibilityAuditTests: XCTestCase {
         // Help scrolls on its own page inside the Settings sheet, over the main screen's scroll view.
         let scrollView = switch screen {
         case .help: app.scrollViews["helpPage"]
-        case .routineEditor, .choicePicker, .waitingPicker, .settingsWithRoutines: app.collectionViews.firstMatch
+        case .routineEditor, .choicePicker, .waitingPicker, .settingsWithRoutines, .cues: app.collectionViews.firstMatch
         // The step form is a sheet over the routine editor's list.
         case .stepEditor, .newStep: Self.stepForm(in: app)
         default: app.scrollViews.firstMatch
@@ -214,9 +216,18 @@ final class AccessibilityAuditTests: XCTestCase {
                 // Only while the sheet is at half height, so a report at full height still fails (PR #38 review).
                 let pickerDetail = (screen == .choicePicker || screen == .waitingPicker) && issue.auditType == .textClipped
                     && issue.element?.label == "Plain Break, countdown only" && Self.isHalfHeightSheet(in: app)
+                // I69: the cue row in Settings and the last texts on its page, which the audit says can't change size, as it
+                // does for Help and About (I55); at the largest size it names no element. `testSoundsAndVibrationTextGrows`
+                // measures that each text grows. Approved exception (user, I69, 2026-12-28). Caution: the no-element
+                // branch lets through ANY unidentified Dynamic Type report on these two screens at the largest size.
+                let cueText = (screen == .cues || screen == .settingsWithRoutines) && issue.auditType == .dynamicType
+                    && (issue.element.map { element in
+                        ["Sounds and vibration", "Vibrate at each wait", "Vibrate when rest begins"].contains(element.label)
+                            || element.label.hasPrefix("These play only while")
+                    } ?? (textSize != nil))
                 // I63: a report on an element not wholly on screen measured something the user does not see there.
                 let offScreen = issue.element.map { !Self.isWhollyOnScreen($0, in: app) } ?? false
-                let allowed = offScreen || repeatLabel || damagedRow || pickerDetail || Self.isAllowed(issue, in: app)
+                let allowed = offScreen || repeatLabel || damagedRow || pickerDetail || cueText || Self.isAllowed(issue, in: app)
                 // I30: the baseline is read from these lines; REPORT lines are the failures.
                 print("AUDIT \(offScreen ? "off-screen" : allowed ? "allowed" : "REPORT") \(screen) size=\(size) part=\(part) type=\(issue.auditType.rawValue) \(issue.compactDescription) | element: \(element) | \(issue.detailedDescription)")
                 if !allowed {
@@ -346,6 +357,11 @@ final class AccessibilityAuditTests: XCTestCase {
             try Self.require(row, "\(screen): no row in Settings")
             row.tap()
             try Self.require(app.navigationBars[screen == .help ? "Help" : "About"], "\(screen) did not open")
+        case .cues:
+            let row = app.buttons["cuesRow"]
+            try Self.reveal(row, in: app.collectionViews.firstMatch, "cues: no row in Settings")
+            row.tap()
+            try Self.require(app.navigationBars["Sounds and vibration"], "cues did not open")
         case .settingsWithRoutines:
             // I30: at the largest size New Break routine is below the fold and not built yet, so wait for the bar.
             try Self.require(app.navigationBars["Settings"], "\(screen) did not open")
@@ -416,7 +432,7 @@ final class AccessibilityAuditTests: XCTestCase {
                 "New Break routine": app.buttons["newRoutineButton"],
             ]
         case .settingsEmpty:
-            ["New Break routine": app.buttons["newRoutineButton"], "Help": app.buttons["helpRow"], "About": app.buttons["aboutRow"]]
+            ["New Break routine": app.buttons["newRoutineButton"], "Sounds and vibration": app.buttons["cuesRow"], "Help": app.buttons["helpRow"], "About": app.buttons["aboutRow"]]
         case .help:
             [
                 "first section": app.staticTexts["Focus and Break"],
@@ -429,6 +445,15 @@ final class AccessibilityAuditTests: XCTestCase {
             [
                 "name and version": Self.anyLabel(containing: "FocusTimer, Version", in: app),
                 "data note": app.staticTexts["Your timers and routines stay on this iPhone. No account, no tracking."],
+            ]
+        case .cues:
+            [
+                "step sound": app.switches["stepSoundSwitch"],
+                "step vibration": app.switches["stepVibrationSwitch"],
+                "repetition": app.switches["repetitionVibrationSwitch"],
+                "wait": app.switches["waitVibrationSwitch"],
+                "rest": app.switches["restVibrationSwitch"],
+                "note": anyLabel(containing: "These play only while", in: app),
             ]
         case .routinePage:
             ["name": app.textFields["routineNameField"], "Delete": app.buttons["Delete Break routine"]]
@@ -575,7 +600,7 @@ final class AccessibilityAuditTests: XCTestCase {
         case .focusPaused: ["phase": "runningA", "paused": true, "remainingSeconds": 750, "cycleID": cycle]
         case .waitingForBreak, .waitingPicker, .guidedConfirmation, .unavailableConfirmation, .correctedConfirmation: ["phase": "runningA", "endTimestamp": now - 5, "paused": false, "cycleID": cycle]
         case .cycleComplete: ["phase": "runningB", "endTimestamp": now - 5, "paused": false, "cycleID": cycle]
-        case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep, .help, .about:
+        case .settingsWithRoutines, .settingsEmpty, .routinePage, .newRoutine, .routineEditor, .stepEditor, .newStep, .help, .about, .cues:
             ["phase": "idle", "paused": false]
         }
         var config: [String: Any] = ["durationASeconds": 25 * 60, "durationBSeconds": 5 * 60]
@@ -611,7 +636,7 @@ final class AccessibilityAuditTests: XCTestCase {
                     ["name": "", "durationSeconds": 30, "repeatCount": 1, "waitSeconds": 0],
                 ] as [Any]],
             ]
-        case .idle, .durationWheel, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete, .settingsEmpty, .help, .about:
+        case .idle, .durationWheel, .focusRunning, .focusPaused, .waitingForBreak, .cycleComplete, .settingsEmpty, .help, .about, .cues:
             []
         }
         switch screen {
@@ -627,8 +652,8 @@ final class AccessibilityAuditTests: XCTestCase {
         default: break
         }
         if state["phase"] as? String == "runningA" { state["namedRoutineID"] = config["breakRoutineID"] }
-        return ["-debugSecondsPerMinute", "60", "-config", plistData(config), "-state", plistData(state), "-schemaVersion", plistData(5),
-                "-routines", plistData(routines)]
+        return ["-debugSecondsPerMinute", "60", "-config", plistData(config), "-state", plistData(state), "-schemaVersion", plistData(6),
+                "-routines", plistData(routines), "-cues", plistData([String: Any]())]
     }
 
     /// JSON, as the app saves it, written as an old-style property-list data literal for the argument domain.

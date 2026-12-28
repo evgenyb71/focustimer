@@ -31,14 +31,18 @@ final class CuePlayer {
         stepSound = nil
     }
 
-    func update(to newPosition: GuidanceCue.Position?) {
+    /// Follows guidance to a new position and plays what the user chose for that change. A cue that is off still
+    /// moves the position on.
+    func update(to newPosition: GuidanceCue.Position?, choices: CueChoices) {
         guard isActive, newPosition != position else { return }
         let cue = GuidanceCue(from: position, to: newPosition)
         position = newPosition
         stepSound = nil
         guard let cue, let newPosition else { return }
-        output.vibrate()
-        if cue == .newStep {
+        if choices.vibrates(for: cue) {
+            output.vibrate()
+        }
+        if choices.sounds(for: cue) {
             let id = UUID()
             stepSound = (id, newPosition)
             output.playStepSound(id: id)

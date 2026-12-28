@@ -157,6 +157,8 @@ final class TimerStore: ObservableObject {
     @Published private(set) var routines: [SavedRoutine] = []
     /// Keep the specific correction through a recovered Focus until a selection or timer start.
     @Published private(set) var routineChoiceFellBack = false
+    /// Which cues play during a Guided Break (I69).
+    @Published private(set) var cueChoices: CueChoices
     /// True while the user has turned alerts off. Not saved; read at launch and on each activation.
     @Published private(set) var alertsDenied = false
     /// The latest permission read, kept so tests can wait for it.
@@ -190,6 +192,8 @@ final class TimerStore: ObservableObject {
         var records = SavedRecords(store: store)
         let loaded = records.load()
         self.records = records
+        // Read whatever the saved version is: this record stands apart from the timer's (I69).
+        cueChoices = records.loadCues()
         switch loaded {
         case .loaded(let configurationRecord, let stateRecord):
             let configurationUnreadable = configurationRecord.isUnreadable
@@ -454,6 +458,15 @@ final class TimerStore: ObservableObject {
         configuration = configuration.normalized
         persistConfiguration()
         resetToIdle()
+    }
+
+    // MARK: Cues
+
+    /// Changes one cue choice and saves only the cue record.
+    func setCue(_ choice: WritableKeyPath<CueChoices, Bool>, to isOn: Bool) {
+        guard cueChoices[keyPath: choice] != isOn else { return }
+        cueChoices[keyPath: choice] = isOn
+        records.saveCues(cueChoices)
     }
 
     // MARK: Routines

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The saved records, `config`, `state`, and `routines`, and the `schemaVersion` that describes their format.
+/// The saved records, `config`, `state`, `routines`, and `cues`, and the `schemaVersion` that describes their format.
 /// Owns the keys, the migrations, decoding, and saving. What the loaded data means (repairs, the launch
 /// reset, alerts, a routine choice that no longer exists) stays with `TimerStore`.
 @MainActor
@@ -30,11 +30,12 @@ struct SavedRecords {
     }
 
     /// Version of the saved records' format. Records saved before versioning are version 0.
-    nonisolated static let currentSchemaVersion = 5
+    nonisolated static let currentSchemaVersion = 6
 
     static let configurationKey = "config"
     static let stateKey = "state"
     static let routinesKey = "routines"
+    static let cuesKey = "cues"
     static let schemaVersionKey = "schemaVersion"
 
     /// Steps that update saved records by one version, in order: the step at index n migrates version n to n + 1.
@@ -61,6 +62,8 @@ struct SavedRecords {
         { _ in },
         // 4 → 5: missing repeats means off. Existing Breaks have no active routine.
         // Decode defaults in place so even damaged entries retain their original bytes.
+        { _ in },
+        // 5 → 6: adds the `cues` record. A missing record means the default cue choices, so no record changes.
         { _ in },
     ]
 
@@ -109,6 +112,19 @@ struct SavedRecords {
         if let data = try? JSONSerialization.data(withJSONObject: entries) {
             store.setData(data, forKey: Self.routinesKey)
         }
+    }
+
+    /// The cue choices. This record stands apart from the others (I69): it is read whatever the saved version is,
+    /// and one that is missing or cannot be read gives the defaults without a notice.
+    func loadCues() -> CueChoices {
+        Self.read(CueChoices.self, key: Self.cuesKey, from: store).value ?? CueChoices()
+    }
+
+    /// Saves only the cue choices. It never claims an unsupported version, so it cannot save timer data.
+    /// It replaces the whole record, also one from a newer version, so this record keeps its five fields: a later
+    /// setting gets its own record, which an older build then leaves alone (PR #42 review).
+    func saveCues(_ choices: CueChoices) {
+        write(choices, key: Self.cuesKey)
     }
 
     private struct RoutineIdentity: Decodable {

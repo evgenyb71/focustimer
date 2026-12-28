@@ -9,14 +9,15 @@ final class SettingsFlowTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch(routines: [[String: Any]]?) -> XCUIApplication {
+    private func launch(routines: [[String: Any]]?, cues: [String: Bool]? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         var arguments = [
             "-config", Self.plistData(["durationASeconds": 25 * 60, "durationBSeconds": 5 * 60]),
             "-state", Self.plistData(["phase": "idle", "paused": false]),
-            "-schemaVersion", Self.plistData(5),
+            "-schemaVersion", Self.plistData(6),
         ]
         if let routines { arguments += ["-routines", Self.plistData(routines)] }
+        if let cues { arguments += ["-cues", Self.plistData(cues)] }
         app.launchArguments = arguments
         app.launch()
         let settings = app.buttons["settingsButton"]
@@ -58,7 +59,7 @@ final class SettingsFlowTests: XCTestCase {
         app.launchArguments = ["-debugSecondsPerMinute", "\(secondsPerMinute)",
                                "-config", Self.plistData(["durationASeconds": focus * 60, "durationBSeconds": rest * 60]),
                                "-state", Self.plistData(["phase": "idle", "paused": false]),
-                               "-schemaVersion", Self.plistData(5), "-routines", Self.plistData([Any]())]
+                               "-schemaVersion", Self.plistData(6), "-routines", Self.plistData([Any]())]
         app.launch()
         XCTAssertTrue(app.buttons["focusDuration"].waitForExistence(timeout: 5))
         return app
@@ -450,6 +451,71 @@ final class SettingsFlowTests: XCTestCase {
             app.navigationBars.buttons.element(boundBy: 0).tap()
             XCTAssertTrue(app.buttons["newRoutineButton"].waitForExistence(timeout: 5))
             app.terminate()
+        }
+    }
+
+    /// I69: the switches start as agreed, and a change survives a relaunch. The relaunch leaves out the seeded cue
+    /// record, so it reads what the app saved. The second pass changes other switches, so neither pass can succeed on
+    /// what an earlier run left behind. A record that does not exist at all is a unit test (`CueChoicesTests`).
+    func testCueSwitchesSurviveRelaunch() {
+        let defaults = ["stepSoundSwitch": true, "stepVibrationSwitch": true, "repetitionVibrationSwitch": false,
+                        "waitVibrationSwitch": false, "restVibrationSwitch": false]
+        for changed in [["stepSoundSwitch", "waitVibrationSwitch"],
+                        ["stepVibrationSwitch", "repetitionVibrationSwitch", "restVibrationSwitch"]] {
+            var app = launch(routines: [], cues: [:])
+            openCues(in: app)
+            assertSwitches(defaults, in: app)
+            var expected = defaults
+            for name in changed {
+                // The switch itself, at the row's trailing edge; a tap on the label does nothing.
+                app.switches[name].coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+                expected[name]?.toggle()
+            }
+            assertSwitches(expected, in: app)
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(app.buttons["cuesRow"].waitForExistence(timeout: 5), "Back did not return to Settings")
+            app.terminate()
+
+            app = launch(routines: [])
+            openCues(in: app)
+            assertSwitches(expected, in: app)
+            app.terminate()
+        }
+    }
+
+    /// I69: each labeled switch shows its own saved choice (PR #42 review). Over the three launches every choice has a
+    /// different on/off pattern, so two swapped switches can't pass.
+    func testEachCueSwitchShowsItsOwnSavedChoice() {
+        let patterns: [(key: String, label: String, isOn: [Bool])] = [
+            ("stepSound", "Sound at each new step", [true, false, false]),
+            ("stepVibration", "Vibrate at each new step", [false, true, false]),
+            ("repetitionVibration", "Vibrate at each repetition", [false, false, true]),
+            ("waitVibration", "Vibrate at each wait", [true, true, false]),
+            ("restVibration", "Vibrate when rest begins", [true, false, true]),
+        ]
+        for launchIndex in 0..<3 {
+            let app = launch(routines: [], cues: Dictionary(uniqueKeysWithValues: patterns.map { ($0.key, $0.isOn[launchIndex]) }))
+            openCues(in: app)
+            for pattern in patterns {
+                // By label, not identifier: the label is what the user goes by.
+                let toggle = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", pattern.label)).firstMatch
+                XCTAssertTrue(toggle.waitForExistence(timeout: 5), "no switch \(pattern.label)")
+                XCTAssertEqual(toggle.value as? String, pattern.isOn[launchIndex] ? "1" : "0", "\(pattern.label), launch \(launchIndex + 1)")
+            }
+            app.terminate()
+        }
+    }
+
+    private func openCues(in app: XCUIApplication) {
+        app.buttons["cuesRow"].tap()
+        XCTAssertTrue(app.navigationBars["Sounds and vibration"].waitForExistence(timeout: 5), "the page did not open")
+    }
+
+    private func assertSwitches(_ expected: [String: Bool], in app: XCUIApplication, line: UInt = #line) {
+        for (name, isOn) in expected {
+            let value = isOn ? "1" : "0"
+            let match = app.switches.matching(identifier: name).matching(NSPredicate(format: "value == %@", value)).firstMatch
+            XCTAssertTrue(match.waitForExistence(timeout: 5), "\(name) should be \(value)", line: line)
         }
     }
 

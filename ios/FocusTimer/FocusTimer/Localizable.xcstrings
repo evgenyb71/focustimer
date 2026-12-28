@@ -289,6 +289,102 @@
         }
       }
     },
+    "cues.guidedBreak": {
+      "comment": "Section header above the switches for sounds and vibration during a Guided Break.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "During a Guided Break"
+          }
+        }
+      }
+    },
+    "cues.note": {
+      "comment": "Note under the switches for sounds and vibration.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These play only while FocusTimer is open. Your iPhone may add its own vibration to the sound."
+          }
+        }
+      }
+    },
+    "cues.repetitionVibration": {
+      "comment": "Switch. Applies from the second repetition of a step; the first counts as the new step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrate at each repetition"
+          }
+        }
+      }
+    },
+    "cues.restVibration": {
+      "comment": "Switch. Rest is the Break time left after the routine.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrate when rest begins"
+          }
+        }
+      }
+    },
+    "cues.stepSound": {
+      "comment": "Switch for the alert sound when a new step of a Break routine starts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound at each new step"
+          }
+        }
+      }
+    },
+    "cues.stepSoundAlertsOff": {
+      "comment": "Under the switch for the step sound while notifications are turned off. Name the Settings path as the system shows it in this language.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off, so there is no sound. Turn them on in Settings > Notifications > FocusTimer."
+          }
+        }
+      }
+    },
+    "cues.stepVibration": {
+      "comment": "Switch for the vibration when a new step of a Break routine starts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrate at each new step"
+          }
+        }
+      }
+    },
+    "cues.waitVibration": {
+      "comment": "Switch. A wait is the timed pause after a repetition.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrate at each wait"
+          }
+        }
+      }
+    },
     "guidance.alertsOff": {
       "comment": "Brief hint at the bottom of a Guided Break.",
       "extractionState": "manual",
@@ -969,6 +1065,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "About"
+          }
+        }
+      }
+    },
+    "settings.cues": {
+      "comment": "Settings row that opens the switches for sounds and vibration, and the title of that page.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sounds and vibration"
           }
         }
       }

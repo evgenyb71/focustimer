@@ -34,10 +34,14 @@ struct GuidanceCueTests {
         RoutineStep(durationSeconds: 6)
     ]
 
-    /// A guided Break of one minute that has just started, with the player active.
-    func start(_ steps: [RoutineStep] = steps, repeats: Bool = false, ticks: Bool = false) throws -> TimerStore {
+    static let allOn = CueChoices(repetitionVibration: true, waitVibration: true, restVibration: true)
+
+    /// A guided Break of one minute that has just started, with the player active. Every cue is on unless given.
+    func start(_ steps: [RoutineStep] = steps, repeats: Bool = false, ticks: Bool = false,
+               choices: CueChoices = allOn) throws -> TimerStore {
         let routine = Routine(id: UUID(), name: "Desk", steps: steps, repeats: repeats)
         records.setData(try JSONEncoder().encode([routine]), forKey: "routines")
+        records.setData(try JSONEncoder().encode(choices), forKey: "cues")
         let timer = TimerStore(clock: clock, store: records, notifications: alerts, ticksAutomatically: ticks)
             .withOneMinutePhases(unlessSavedIn: records)
         timer.configuration.breakRoutineID = routine.id
@@ -52,7 +56,7 @@ struct GuidanceCueTests {
     }
 
     func follow(_ timer: TimerStore) {
-        player.update(to: timer.guidedPosition)
+        player.update(to: timer.guidedPosition, choices: timer.cueChoices)
     }
 
     /// Advances in quarter seconds, as the ticker does.
@@ -274,7 +278,7 @@ struct GuidanceCueTests {
         for _ in 0..<160 {
             clock.advance(by: 0.25)
             timer.reconcileWithCurrentTime()
-            refusing.update(to: timer.guidedPosition)
+            refusing.update(to: timer.guidedPosition, choices: timer.cueChoices)
         }
         #expect(counter.vibrations == 6)
         #expect(counter.refused == 2)

@@ -310,6 +310,78 @@ def settings_more(p, y):
     settings_row(p, y + 54, "About")
 
 
+def settings_with_cues(p, y):
+    """The sounds and vibration row (I69) above Help and About."""
+    p.group(y, 162)
+    for i, label in enumerate(("Sounds and vibration", "Help", "About")):
+        if i:
+            p.divider(y + i * 54)
+        settings_row(p, y + i * 54, label)
+
+
+def switch(p, x, y, on, scale=1):
+    w, h = 50 * scale, 30 * scale
+    p.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h / 2}" fill="{FOCUS if on else CONTROL_OFF}"/>'
+          f'<circle cx="{x + (w - h / 2 if on else h / 2)}" cy="{y + h / 2}" r="{h / 2 - 2.5}" fill="#FFFFFF"/>')
+
+
+CUE_SWITCHES = [("Sound at each new step", True), ("Vibrate at each new step", True),
+                ("Vibrate at each repetition", False), ("Vibrate at each wait", False),
+                ("Vibrate when rest begins", False)]
+
+
+def cues_page(p, denied=False):
+    """Screen 42 (I69): one switch for each cue. The sound says why it is unavailable while alerts are denied."""
+    back_bar(p, "Sounds and vibration", back="")
+    p.caps(32, 150, "During a Guided Break")
+    extra = 60 if denied else 0
+    p.group(162, len(CUE_SWITCHES) * 54 + extra)
+    y = 162
+    for i, (label, on) in enumerate(CUE_SWITCHES):
+        if i:
+            p.divider(y)
+        p.text(32, y + 33, label, size=16)
+        switch(p, PW - 82, y + 12, on)
+        if denied and i == 0:
+            for k, line in enumerate(("Notifications are off, so there is no", "sound. Turn them on in Settings >",
+                                      "Notifications > FocusTimer.")):
+                p.text(32, y + 54 + k * 18, line, size=13, fill=AMBER)
+            y += extra
+        y += 54
+    for k, line in enumerate(("These play only while FocusTimer is open.", "Your iPhone may add its own vibration to",
+                              "the sound.")):
+        p.text(32, y + 26 + k * 18, line, size=13, fill=SECONDARY)
+
+
+def cues_page_large(p):
+    """Labels wrap at the largest text size and the switches stay at the trailing edge."""
+    back_bar(p, "Sounds and vibration", back="")
+    y = 162
+    p.text(32, 150, "During a Guided Break", size=22, weight=600, fill=SECONDARY)
+    p.group(y, 700)
+    for i, (lines, on) in enumerate(((("Sound at", "each new", "step"), True), (("Vibrate at", "each new", "step"), True),
+                                     (("Vibrate at", "each"), False))):
+        if i:
+            p.divider(y)
+        for k, line in enumerate(lines):
+            p.text(32, y + 56 + k * 58, line, size=47)
+        switch(p, PW - 82, y + 86, on)
+        y += 204
+
+
+def in_dark(draw):
+    """The same drawing with the dark palette values."""
+    def dark(p):
+        draw(p)
+        body = "".join(p.parts)
+        for light, value in {SHEET: "#26211F", CARD: "#302B28", BORDER: "#4C4540", TEXT: "#FFF", SECONDARY: "#CCC4BA",
+                             CONTROL_OFF: "#5A524C", AMBER: "#F2AD54", f'fill="{FOCUS}" text': 'fill="#73C7BF" text',
+                             f'stroke="{FOCUS}"': 'stroke="#73C7BF"'}.items():
+            body = body.replace(light, value)
+        p.parts = [body]
+    return dark
+
+
 def settings_general(p):
     sheet(p, "Settings")
     p.caps(32, 150, "Routines")
@@ -319,7 +391,7 @@ def settings_general(p):
         (False, "Eye rest", "2 steps · 1 min", False),
         (False, "Neck reset", "No steps", False),
     ], editable=True)
-    settings_more(p, 488)
+    settings_with_cues(p, 488)
 
 
 def settings_no_routines(p):
@@ -327,7 +399,7 @@ def settings_no_routines(p):
     p.caps(32, 150, "Routines")
     p.group(162, 76)
     p.button(178, "New Break routine", FOCUS, x=32, w=PW - 64, h=44)
-    settings_more(p, 270)
+    settings_with_cues(p, 270)
 
 
 def settings_authoring_list(p):
@@ -630,12 +702,12 @@ EXAMPLE_STEPS = [
 ]
 
 
-def back_bar(p, title, right=None):
+def back_bar(p, title, right=None, back="Settings"):
     """A page pushed inside Settings: back to Settings, the title, and an optional button on the right."""
     sheet(p, title, action=None, center=True)
     p.add(f'<path d="M32 88 L26 94 L32 100" fill="none" stroke="{FOCUS}" stroke-width="2.4" '
           f'stroke-linecap="round" stroke-linejoin="round"/>')
-    p.text(38, 100, "Settings", size=17, fill=FOCUS)
+    p.text(38, 100, back, size=17, fill=FOCUS)
     if right:
         p.text(PW - 24, 100, right, size=17, weight=600, fill=FOCUS, anchor="end")
 
@@ -1125,10 +1197,17 @@ SCREENS = {
                               ["Paused keeps the same layout."]),
     "41-large-running-scrolled": ("41 · Screen 39, scrolled down", large_running_below,
                                   ["A 50-character routine name wraps in full."]),
+    "42-sounds-and-vibration": ("42 · Sounds and vibration (I69)", cues_page,
+                                ["First launch: only the new-step switches are on.", "Each switch saves at once.",
+                                 "I68 adds its own group below."]),
 }
 
 # Additional states of existing screens, rendered only on the review boards.
 VARIANTS = {
+    "cues-denied": ("42 · Notifications off", lambda p: cues_page(p, denied=True),
+                    ["The switch keeps its choice and still works.", "The reason goes when notifications are allowed."]),
+    "cues-dark": ("42 · Dark appearance", in_dark(cues_page), ["Palette colours."]),
+    "cues-large": ("42 · Largest text", cues_page_large, ["Labels wrap; the page scrolls."]),
     "help-top": ("28 · Help (I53)", lambda p: help_page(p, scrolled=False), ["Scroll for the full example."]),
     "single": ("7 · A step running", guidance, ["14 seconds into a 15-minute Break."]),
     "next-run": ("7 · End of run 1", lambda p: guidance(p, run=1, step=4, lines=("Relax",), label="",
@@ -1163,6 +1242,9 @@ VARIANTS = {
 }
 
 BOARDS = {
+    "overview-cues": ("Sounds and vibration (I69)", ["42-sounds-and-vibration", "cues-denied"]),
+    "overview-cues-access": ("Sounds and vibration, dark and largest text (I69)", ["cues-dark", "cues-large"]),
+    "overview-cues-settings": ("Settings with the new row (I69)", ["03-settings-routines", "10-settings-empty"]),
     "overview-durations": ("Duration entry (I31)", ["33-durations", "34-durations-wheel", "35-durations-complete",
                                                     "36-durations-locked"]),
     "overview-durations-large": ("Largest text (I31)", ["37-large-durations", "38-large-wheel", "39-large-focus-running",

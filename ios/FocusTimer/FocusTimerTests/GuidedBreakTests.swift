@@ -169,7 +169,7 @@ struct GuidedBreakTests {
         #expect(timer.routines.first == .readable(Routine(id: routine.id, name: "Desk", steps: [])))
         #expect(timer.routines.count == 2)
         #expect(records.values["routines"] == old)
-        #expect(records.values["schemaVersion"] == Data("5".utf8))
+        #expect(records.values["schemaVersion"] == Data("6".utf8))
     }
 
     @Test func versionFourKeepsRunningDeadlineAndSelection() throws {
