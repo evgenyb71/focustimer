@@ -62,7 +62,7 @@ extension AccessibilityAuditTests {
         let id = UUID().uuidString
         let routine: [String: Any] = ["id": id, "name": "Morning stretches for shoulders, neck and forearms", "repeats": true,
                                       "steps": [["name": "Stretch", "durationSeconds": 120, "repeatCount": 1, "waitSeconds": 0]]]
-        let ready = ["-debugSecondsPerMinute", "60", "-schemaVersion", Self.plistData(5), "-routines", Self.plistData([routine]),
+        let ready = ["-debugSecondsPerMinute", "60", "-schemaVersion", Self.plistData(6), "-routines", Self.plistData([routine]),
                      "-config", Self.plistData(["durationASeconds": 1500, "durationBSeconds": 300, "breakRoutineID": id]),
                      "-state", Self.plistData(["phase": "idle", "paused": false])]
         for (name, seed) in [("Start", ready), ("Start Break", Self.plainTimer(phase: "waitingForAConfirm", paused: false, seconds: 0))] {
@@ -107,6 +107,42 @@ extension AccessibilityAuditTests {
         XCTAssertEqual(app.buttons["breakDuration"].value as? String, "5 minutes")
     }
 
+    /// I69: every text on Sounds and vibration, and its row in Settings with routines above it, grows with the text
+    /// size. Apple's audit reports some of them as not growing, so this measures their height at both sizes.
+    func testSoundsAndVibrationTextGrows() {
+        let texts = ["Sounds and vibration", "During a Guided Break", "Sound at each new step", "Vibrate at each new step",
+                     "Vibrate at each repetition", "Vibrate at each wait", "Vibrate when rest begins", "These play only while"]
+        var heights: [[String: CGFloat]] = []
+        for size in ["UICTContentSizeCategoryL", Self.largestTextSize] {
+            let app = XCUIApplication()
+            app.launchArguments = Self.seed(.settingsWithRoutines) + ["-UIPreferredContentSizeCategoryName", size]
+            app.launch()
+            app.buttons["settingsButton"].tap()
+            let row = app.buttons["cuesRow"]
+            XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "Settings did not open")
+            var measured: [String: CGFloat] = [:]
+            for text in texts {
+                let list = app.collectionViews.firstMatch
+                let element = text == texts[0] ? row.staticTexts[text]
+                    : app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
+                for _ in 0..<8 where !(element.exists && element.isHittable) { list.swipeUp() }
+                XCTAssertTrue(element.exists && element.isHittable, "\(text) can't be reached at \(size)")
+                measured[text] = element.exists ? element.frame.height : 0
+                if text == texts[0] {
+                    row.tap()
+                    XCTAssertTrue(app.navigationBars[text].waitForExistence(timeout: 5), "the page did not open")
+                }
+            }
+            heights.append(measured)
+            app.terminate()
+        }
+        for text in texts {
+            let (normal, largest) = (heights[0][text] ?? 0, heights[1][text] ?? 0)
+            print("GROWTH \(text): \(normal) to \(largest)")
+            XCTAssertGreaterThan(largest, normal * 2, "\(text) does not grow")
+        }
+    }
+
     private static func plainTimer(phase: String, paused: Bool, seconds: Int, focus: Int = 240, rest: Int = 120) -> [String] {
         var state: [String: Any] = ["phase": phase, "paused": paused]
         if phase != "idle" {
@@ -118,7 +154,7 @@ extension AccessibilityAuditTests {
             }
         }
         return ["-debugSecondsPerMinute", "60", "-config", plistData(["durationASeconds": focus * 60, "durationBSeconds": rest * 60]),
-                "-state", plistData(state), "-schemaVersion", plistData(5), "-routines", plistData([Any]())]
+                "-state", plistData(state), "-schemaVersion", plistData(6), "-routines", plistData([Any]())]
     }
 
     /// A guided Break paused 5 seconds into the first of the named one-minute steps, in a 5-minute Break.
@@ -131,7 +167,7 @@ extension AccessibilityAuditTests {
         let state: [String: Any] = ["phase": "runningB", "paused": true, "remainingSeconds": 295, "cycleID": UUID().uuidString,
                                     "activeRoutineID": id, "namedRoutineID": id]
         return ["-debugSecondsPerMinute", "60", "-config", plistData(config), "-state", plistData(state),
-                "-schemaVersion", plistData(5), "-routines", plistData([routine])]
+                "-schemaVersion", plistData(6), "-routines", plistData([routine])]
     }
 
     fileprivate func label(containing text: String, in app: XCUIApplication) -> XCUIElement {

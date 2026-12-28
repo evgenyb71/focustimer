@@ -43,8 +43,13 @@ struct SettingsView: View {
                     SectionHeader(.settingsRoutines)
                 }
                 .listRowBackground(Palette.card.color)
-                // Help and About (I55), each a page inside Settings.
+                // Sounds and vibration (I69), Help and About (I55), each a page inside Settings.
                 Section {
+                    NavigationLink(value: SettingsPage.cues) {
+                        Text(.settingsCues)
+                            .foregroundStyle(Palette.primaryText.color)
+                    }
+                    .accessibilityIdentifier("cuesRow")
                     NavigationLink(value: SettingsPage.help) {
                         Text(.settingsHelp)
                             .foregroundStyle(Palette.primaryText.color)
@@ -75,6 +80,7 @@ struct SettingsView: View {
             }
             .navigationDestination(for: SettingsPage.self) { page in
                 switch page {
+                case .cues: CueSettingsView()
                 case .help: HelpView()
                 case .about: AboutView()
                 }
@@ -423,6 +429,7 @@ private struct RoutineSummarySection: View {
 
 /// A Settings page other than a routine's.
 private enum SettingsPage: Hashable {
+    case cues
     case help
     case about
 }

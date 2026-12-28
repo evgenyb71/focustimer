@@ -96,9 +96,9 @@ Show ↻ before the repeat description and ⚠ before an unavailable reason. See
 
 ### 3. Settings with routines
 
-**ID** `guided-break/03-settings-routines` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38, I40; Help and About I55 · **Superseded by** none
+**ID** `guided-break/03-settings-routines` · **Status** Built (I69) · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md); cue row in [I69](../phases/I69-cue-switches.md) · **Builds it** I38, I40; Help and About I55; Sounds and vibration I69 · **Superseded by** none
 
-I52 design, approved (the user's layout): one general Settings list, opened from the gear in idle and completed, with two sections. **Routines** starts with None (Plain Break), which can be chosen but not edited, then lists each routine with its steps and length, and ends with New Break routine. Tapping a row chooses it and moves the checkmark; the info button (ⓘ) on a routine opens it for editing. Round 2: Settings is for designing routines, so it makes no checks against the Break. Any routine, even one with no steps or longer than the Break, can be chosen or edited here, and its row shows only facts such as its steps and length. A user can design a routine first and set the Break length afterwards. The checks happen on the main screen: the routine line (screens 1 and 16), its picker (screen 2), and starting Break. The second section holds Help and About, whose content I55 designs. The choose and edit controls follow the current Apple Human Interface Guidelines, checked at I38's design review; the mockup uses the Wi-Fi list pattern (checkmark on the left, ⓘ on the right). Guidance settings join later as their own section (I41, I42). Screen 10 is the same sheet before any routine exists. The [I36 version](#3-i36-version) is kept below.
+I52 design, approved (the user's layout): one general Settings list, opened from the gear in idle and completed, with two sections. **Routines** starts with None (Plain Break), which can be chosen but not edited, then lists each routine with its steps and length, and ends with New Break routine. Tapping a row chooses it and moves the checkmark; the info button (ⓘ) on a routine opens it for editing. Round 2: Settings is for designing routines, so it makes no checks against the Break. Any routine, even one with no steps or longer than the Break, can be chosen or edited here, and its row shows only facts such as its steps and length. A user can design a routine first and set the Break length afterwards. The checks happen on the main screen: the routine line (screens 1 and 16), its picker (screen 2), and starting Break. The second section holds Help and About, whose content I55 designs. The choose and edit controls follow the current Apple Human Interface Guidelines, checked at I38's design review; the mockup uses the Wi-Fi list pattern (checkmark on the left, ⓘ on the right). I69 adds Sounds and vibration above Help, which opens screen 42. The [layout before it](mockups/guided-break/03-settings-routines.I40.svg) is kept. Screen 10 is the same sheet before any routine exists. The [I36 version](#3-i36-version) is kept below.
 
 <details><summary>Text wireframe</summary>
 
@@ -117,6 +117,7 @@ I52 design, approved (the user's layout): one general Settings list, opened from
 │   No steps                          │  a fact, not a warning
 │ + New Break routine                 │
 ├─────────────────────────────────────┤
+│ Sounds and vibration              › │
 │ Help                              › │
 │ About                             › │
 └─────────────────────────────────────┘
@@ -240,7 +241,7 @@ At the largest text size, wrap the entire 50-character name and put Change below
 
 **ID** `guided-break/07-step-running` · **Status** Built (I62) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md), [I62](../phases/I62-guided-break.md) · **Builds it** I62 · **Superseded by** none
 
-Since [I41](../phases/I41-in-app-cues.md), each new step, repetition and wait vibrates, and a new step also plays the default alert sound. The user approved the screen unchanged on 2026-12-28.
+Since [I41](../phases/I41-in-app-cues.md), changes on this screen can vibrate, and a new step can play the default alert sound. The switches on [screen 42](#42-sounds-and-vibration) decide which; only the new-step ones start on (I69). The user approved the screen unchanged on 2026-12-28.
 
 When notifications are disabled, show [“Notifications are off”](mockups/guided-break/overview-notifications-off.svg) at the bottom once per guided Break. At accessibility sizes the step card fills the screen, so show it at the top of the scrolling instruction area instead. Fade it after three seconds without covering or moving a countdown. Guidance and rest share this limit and omit the separate scheduling-failure message.
 
@@ -281,7 +282,7 @@ At the [largest text size](mockups/guided-break/overview-access.svg), keep the c
 
 **ID** `guided-break/08-rest` · **Status** Built (I62) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I62](../phases/I62-guided-break.md) · **Builds it** I62 · **Superseded by** none
 
-The start of rest vibrates once, without a sound ([I41](../phases/I41-in-app-cues.md)). The user approved the screen unchanged on 2026-12-28.
+The start of rest can vibrate once, without a sound ([I41](../phases/I41-in-app-cues.md)). Its switch starts off ([I69](../phases/I69-cue-switches.md)). The user approved the screen unchanged on 2026-12-28.
 
 [The last wait, Once and rest](mockups/guided-break/overview-rest.svg) are distinct states. Step 1 includes a wait after repetition 10. The last step, Relax, runs once for 30 seconds. Rest shows the time remaining until the same Break deadline. Skip this screen on an exact fit. Cycle complete keeps Restart and Done.
 
@@ -332,7 +333,7 @@ This is the unavailable variant of 06. Show ⚠ beside the reason in the [I61 la
 
 ### 10. Settings, no routines yet
 
-**ID** `guided-break/10-settings-empty` · **Status** Built (I40) · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md) · **Builds it** I38, I40; Help and About I55 · **Superseded by** none
+**ID** `guided-break/10-settings-empty` · **Status** Built (I69) · **Decided in** [I36](../phases/I36-guided-break-design.md), redesigned in [I52](../phases/I52-settings-design.md); cue row in [I69](../phases/I69-cue-switches.md) · **Builds it** I38, I40; Help and About I55; Sounds and vibration I69 · **Superseded by** none
 
 I52 design, approved, from the user's direction: a New Break routine button and the Help row, with no explanation, no extra link, and no example action, since that information would be used once. I53 later added an example to [Help](#28-help). None is not listed until a routine exists, because it would be the only choice. The [I36 version](#10-i36-version) is kept below.
 
@@ -345,6 +346,7 @@ I52 design, approved, from the user's direction: a New Break routine button and 
 │ ROUTINES                            │
 │ [ New Break routine ]               │
 ├─────────────────────────────────────┤
+│ Sounds and vibration              › │
 │ Help                              › │
 │ About                             › │
 └─────────────────────────────────────┘
@@ -1174,7 +1176,46 @@ The end of screen 39. A 50-character routine name wraps in full.
 
 ![Screen 41 mockup](mockups/guided-break/41-large-running-scrolled.svg)
 
+## Sounds and vibration (I69)
+
+Overview boards: [the page](mockups/guided-break/overview-cues.svg), [dark and largest text](mockups/guided-break/overview-cues-access.svg), [Settings with the new row](mockups/guided-break/overview-cues-settings.svg).
+
+### 42. Sounds and vibration
+
+**ID** `guided-break/42-sounds-and-vibration` · **Status** Built (I69) · **Decided in** [I69](../phases/I69-cue-switches.md) · **Builds it** I69; the group for alerts away from the app I68 · **Superseded by** none
+
+Opened from the row above Help in Settings, so only in idle and completed. Each switch works by itself and saves at once. Only the two new-step switches start on. While notifications are off, the sound switch keeps its choice and still works, and an amber line under it says why there is no sound. The note does not promise a silent phone, because the iPhone may add its own vibration to the alert sound. Labels wrap at larger text sizes, and the page scrolls. I68 adds its own group below.
+
+<details><summary>Text wireframe</summary>
+
+```text
+┌─────────────────────────────────────┐
+│ ‹       Sounds and vibration        │
+├─────────────────────────────────────┤
+│ DURING A GUIDED BREAK               │
+│ Sound at each new step       [ On ] │
+│   Notifications are off, so there   │  amber, only while
+│   is no sound. Turn them on in      │  notifications
+│   Settings > Notifications >        │  are off
+│   FocusTimer.                       │
+│ Vibrate at each new step     [ On ] │
+│ Vibrate at each repetition   [ Off ]│
+│ Vibrate at each wait         [ Off ]│
+│ Vibrate when rest begins     [ Off ]│
+├─────────────────────────────────────┤
+│ These play only while FocusTimer is │
+│ open. Your iPhone may add its own   │
+│ vibration to the sound.             │
+└─────────────────────────────────────┘
+```
+
+</details>
+
+![Screen 42 mockup](mockups/guided-break/42-sounds-and-vibration.svg)
+
 ## Earlier versions
+
+[Former 03-settings-routines](mockups/guided-break/03-settings-routines.I40.svg) and [former 10-settings-empty](mockups/guided-break/10-settings-empty.I40.svg), without the Sounds and vibration row · Superseded by [03-settings-routines](mockups/guided-break/03-settings-routines.svg) and [10-settings-empty](mockups/guided-break/10-settings-empty.svg) in I69.
 
 [Former 11-picker-while-waiting](mockups/guided-break/11-picker-while-waiting.I40.svg) · Superseded by [11-picker-while-waiting](mockups/guided-break/11-picker-while-waiting.svg) in I62.
 

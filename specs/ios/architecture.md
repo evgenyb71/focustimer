@@ -45,16 +45,17 @@ All app code is in [`ios/FocusTimer/FocusTimer/`](../../ios/FocusTimer/FocusTime
 | [`TimerPresentation.swift`](../../ios/FocusTimer/FocusTimer/TimerPresentation.swift) | What the main screen shows and VoiceOver reads for a state (I48): titles, messages, the button label, end and active states, notice text, the alerts hint, spoken labels, and the duration formatters |
 | [`GuidedBreakView.swift`](../../ios/FocusTimer/FocusTimer/GuidedBreakView.swift) | Step and wait layouts, upcoming step, rest and the brief notifications-off hint. Reuses the main controls and rest card. |
 | [`RoutineProgress.swift`](../../ios/FocusTimer/FocusTimer/RoutineProgress.swift) | Run, segment, next step and rest derived from the Break time left |
-| [`GuidanceCue.swift`](../../ios/FocusTimer/FocusTimer/GuidanceCue.swift) | Which change of guidance position gives a cue, and whether it starts a step (I41) |
-| [`CuePlayer.swift`](../../ios/FocusTimer/FocusTimer/CuePlayer.swift) | Plays cues while the app is active: the vibration, and the step sound's notification request (I41) |
+| [`GuidanceCue.swift`](../../ios/FocusTimer/FocusTimer/GuidanceCue.swift) | What a change of guidance position is (new step, repetition, wait or rest), and `CueChoices`, which decides what plays for it (I41, I69) |
+| [`CuePlayer.swift`](../../ios/FocusTimer/FocusTimer/CuePlayer.swift) | Plays the chosen cues while the app is active: the vibration, and the step sound's notification request (I41) |
 | [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift) | `Routine`, `SavedRoutine` (readable or damaged), `RoutineChoice`, and `BreakOption` (what Break would run) |
 | [`RoutineStep.swift`](../../ios/FocusTimer/FocusTimer/RoutineStep.swift) | `RoutineStep`, the one owner of a step's rules: bounds, validity, the Once rule, length, segments, and an unnamed step's title |
 | [`ContentView.swift`](../../ios/FocusTimer/FocusTimer/ContentView.swift) | The main screen: header (Pause, Settings or ×), duration rows, status card, primary button, Done, the alerts-off hint, and the Settings sheet with its lock |
 | [`DurationRow.swift`](../../ios/FocusTimer/FocusTimer/DurationRow.swift) | One duration on the main screen: the tappable duration, its minutes wheel, and − and +; plain text while locked (I31) |
 | [`RoutinePicker.swift`](../../ios/FocusTimer/FocusTimer/RoutinePicker.swift) | Choose-only sheet, selection rows shared with Settings and summary details shared with confirmation |
-| [`SettingsView.swift`](../../ios/FocusTimer/FocusTimer/SettingsView.swift) | The Settings sheet: routine list, New Break routine, the routine editor (`RoutinePage`), Help and About rows, and the remove and delete confirmations |
+| [`SettingsView.swift`](../../ios/FocusTimer/FocusTimer/SettingsView.swift) | The Settings sheet: routine list, New Break routine, the routine editor (`RoutinePage`), Sounds and vibration, Help and About rows, and the remove and delete confirmations |
 | [`StepEditorView.swift`](../../ios/FocusTimer/FocusTimer/StepEditorView.swift) | The step editor sheet, its form state `StepDraft`, and the minutes-and-seconds `TimeWheel` |
 | [`HelpAboutView.swift`](../../ios/FocusTimer/FocusTimer/HelpAboutView.swift) | The Help and About pages |
+| [`CueSettingsView.swift`](../../ios/FocusTimer/FocusTimer/CueSettingsView.swift) | The Sounds and vibration page: one switch for each cue (I69) |
 | [`Localizable.xcstrings`](../../ios/FocusTimer/FocusTimer/Localizable.xcstrings), [`InfoPlist.xcstrings`](../../ios/FocusTimer/FocusTimer/InfoPlist.xcstrings) | Every text a user sees or hears, by key, with a comment for translators; the app's Home Screen name (I60) |
 | [`Palette.swift`](../../ios/FocusTimer/FocusTimer/Palette.swift) | Every colour, as light and dark pairs that meet WCAG AA, and the button fill |
 
@@ -65,7 +66,7 @@ flowchart LR
     App[FocusTimerApp] -->|creates, observes| Store[TimerStore.shared]
     Delegate[AppDelegate] -->|notification actions| Store
     Delegate --> NS[NotificationScheduler<br/>categories, content]
-    Views[ContentView<br/>SettingsView<br/>RoutinePicker<br/>StepEditorView<br/>Help, About] -->|EnvironmentObject:<br/>read state, call methods| Store
+    Views[ContentView<br/>SettingsView<br/>RoutinePicker<br/>StepEditorView<br/>CueSettingsView<br/>Help, About] -->|EnvironmentObject:<br/>read state, call methods| Store
     Store --> Records[SavedRecords]
     Records --> KV[(KeyValueStore<br/>UserDefaults)]
     Store --> Clock[Clock<br/>SystemClock]
@@ -96,7 +97,7 @@ sequenceDiagram
     App->>Store: first use of TimerStore.shared
     Store->>Records: load()
     alt saved version 0 to 5 (the usual path)
-        Records->>Records: migrate to version 5
+        Records->>Records: migrate to version 6
         Records-->>Store: loaded: config and state records
         Store->>Records: loadRoutines()
         Store->>Store: normalize, repair, clamp, fall back a missing routine choice
@@ -215,7 +216,7 @@ flowchart TD
 ```
 
 - **Main screen** ([`ContentView`](../../ios/FocusTimer/FocusTimer/ContentView.swift)): a scroll view with the header, the duration card (two `DurationRow`s bound to `configuration`, in whole minutes, plain text outside idle and completed), the status card (phase colour, symbol, time, message), the primary button, Done in `completed`, and the alerts-off hint. The header shows Pause or Resume while a timer runs, then Settings in idle and completed, or × in every other phase. `openWheel` holds the one open duration wheel. Only a tap sets it; every phase change, Settings and the routine picker clear it. At accessibility text sizes `showsCountdownFirst` puts the status card of a running or paused plain timer above the durations and hides the title, subtitle, disabled Start and status sentence, except when the sentence is a notice. Entering this layout scrolls to the top, because Start is reached by scrolling there.
-- **Settings** ([`SettingsView`](../../ios/FocusTimer/FocusTimer/SettingsView.swift)) is a sheet holding its own `NavigationStack`. Tapping a readable row selects immediately, even if the routine does not fit. Its separate info button pushes `RoutinePage` by the routine's `UUID`; Help and About push by a private `SettingsPage` value. New Break routine and each step's editor are further sheets. Damaged routines can only be removed, never opened.
+- **Settings** ([`SettingsView`](../../ios/FocusTimer/FocusTimer/SettingsView.swift)) is a sheet holding its own `NavigationStack`. Tapping a readable row selects immediately, even if the routine does not fit. Its separate info button pushes `RoutinePage` by the routine's `UUID`; Sounds and vibration, Help and About push by a private `SettingsPage` value. New Break routine and each step's editor are further sheets. Damaged routines can only be removed, never opened.
 - **Routine selection.** `TimerStore.selectRoutine` accepts changes in Ready, Cycle complete and Focus complete. The first two show a tappable row for a selected routine. Running and paused Focus show the same row without a chevron. Focus complete replaces the duration panel with a confirmation and Change when alternatives exist. Both entry points use `RoutinePicker`, which disables unavailable options, saves a tap immediately and dismisses on Done or phase change. `TimerPresentation.BreakSummary` shares the reason, run length, repetition and rest wording. A missing choice at launch shows a correction until explicit selection or timer start. A damaged choice with an ID stays unavailable.
 - **Saving a choice.** `SavedRecords.saveChoice` updates the routine ID in the last saved configuration, preserving uncommitted duration edits in memory. Deleting the selected routine uses the same path. Schema 5 is unchanged.
 - **The Settings lock.** `ContentView` closes the sheet as soon as `canEditRoutines` turns false, for example when a Break alert's Restart starts Focus while Settings is open. Any unsaved text in an editor is dropped with it. `TimerStore` refuses routine changes outside idle and completed as well, so the lock never depends on the view alone.
@@ -229,22 +230,23 @@ The design for every screen, with its status (Proposed, Agreed, Built, Supersede
 
 ### Records
 
-Everything is JSON in `UserDefaults`, behind the `KeyValueStore` protocol, under four keys owned by [`SavedRecords`](../../ios/FocusTimer/FocusTimer/SavedRecords.swift):
+Everything is JSON in `UserDefaults`, behind the `KeyValueStore` protocol, under five keys owned by [`SavedRecords`](../../ios/FocusTimer/FocusTimer/SavedRecords.swift):
 
 | Key | Content | Written when |
 | --- | --- | --- |
 | `config` | `TimerStore.Configuration` | Focus starts, Done, a routine choice changes or is cleared, a repair at launch |
 | `state` | `TimerStore.TimerState` | Every transition, pause and resume, a capped deadline, a repair or reset at launch |
 | `routines` | A JSON array, one object per routine | Every routine or step change |
-| `schemaVersion` | An integer, currently `5` | After a migration, or on the first save after an unsupported version |
+| `cues` | `CueChoices`, five on/off choices (I69) | A switch on Sounds and vibration changes |
+| `schemaVersion` | An integer, currently `6` | After a migration, or on the first save after an unsupported version |
 
 Durations are not saved as they are edited: an edit that is never started is lost on relaunch, by design.
 
 ```mermaid
 flowchart LR
     UI[Views] -->|call methods| Store[TimerStore]
-    Store -->|persistConfiguration<br/>persistState<br/>persistRoutines| Records[SavedRecords]
-    Records -->|JSON| KV[(UserDefaults:<br/>config, state,<br/>routines, schemaVersion)]
+    Store -->|persistConfiguration<br/>persistState<br/>persistRoutines<br/>saveCues| Records[SavedRecords]
+    Records -->|JSON| KV[(UserDefaults:<br/>config, state,<br/>routines, cues,<br/>schemaVersion)]
     KV -->|launch: load, migrate, decode| Records
     Records -->|LoadResult, Record values,<br/>SavedRoutine list| Store
     Store -->|published state| UI
@@ -254,9 +256,11 @@ flowchart LR
 
 `SavedRecords.load()` reads `schemaVersion`; a missing key counts as 0. Then:
 
-- **Older version:** it runs the migrations in order, one per version step, and saves the new version. Today's steps are 0 → 1 (version only), 1 → 2 (gives an active cycle a `cycleID`), 2 → 3 (marks the new `completed` phase), 3 → 4 (adds routines and optional choice IDs), and 4 → 5 (adds per-routine Repeat and guided Break state). Missing fields mean Repeat off and no guided run. The last migration leaves the record bytes intact. Each record is then decoded once and returned as `Record.missing`, `.unreadable`, or `.valid`.
+- **Older version:** it runs the migrations in order, one per version step, and saves the new version. Today's steps are 0 → 1 (version only), 1 → 2 (gives an active cycle a `cycleID`), 2 → 3 (marks the new `completed` phase), 3 → 4 (adds routines and optional choice IDs), 4 → 5 (adds per-routine Repeat and guided Break state), and 5 → 6 (adds the `cues` record). Missing fields mean Repeat off and no guided run. The last two leave the record bytes intact. Each record is then decoded once and returned as `Record.missing`, `.unreadable`, or `.valid`.
 - **Newer or unreadable version:** it returns `.unsupportedVersion` and writes nothing. The store starts from defaults with a repair notice. The first save then claims the records: it writes both `config` and `state` and the current version (`claimsVersionOnNextSave`).
 - **Routines** are read separately by `loadRoutines()`, entry by entry. An entry that does not decode becomes `SavedRoutine.damaged(id:raw:)`, keeping its JSON, so one bad routine never hides the others, and saving the list writes it back unchanged until the user removes it.
+
+- **Cue choices** stand apart (I69). `loadCues()` reads them whatever the saved version is. A choice that is missing or can't be read takes its default, without a notice. `saveCues(_:)` writes only this record and never claims an unsupported version, so a switch can't save edited durations or timer state, and the timer's first save leaves the choices alone.
 
 **Changing the saved format** needs the next `schemaVersion`, a migration step appended to `migrations`, and a migration test (`TimerStoreMigrationTests`). The `assert` in `migrate` checks that the number of steps matches the version.
 
@@ -320,7 +324,7 @@ The model is in [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift)
 - **Timing.** `Routine.progress` divides elapsed time by the duration of one run, then locates the segment within that run. It includes the final wait. Repeat off gives rest after one run. Repeat on previews another step only if it starts before the deadline. Debug scales cumulative boundaries in sixtieths of a second. The Break deadline cuts off the last segment. No routine copy, separate position or step deadline is saved.
 - **Guidance.** [I62](phases/I62-guided-break.md) uses `TimerPresentation.GuidedStep` for the instruction, repetition or wait, and preview. `FocusTimerApp` applies the idle timer override on initial display and when its value changes. Only an active scene showing an unpaused guided segment keeps the screen awake. The brief alerts-off hint belongs to the guided view across step and rest transitions. Scheduling failures still reach the store but have no separate guided message.
 - **Entry points.** I40 connects selection and confirmation. I62 connects guided starts and on-screen guidance. [I41](phases/I41-in-app-cues.md) adds cues in the open app. I42 covers speech.
-- **Cues (I41).** `TimerStore.guidedPosition` is the current run, step and segment, or nil while paused or outside a Guided Break. `FocusTimerApp` passes changes to `CuePlayer`, which vibrates at each one and adds the step sound when a step starts. It plays only while the scene is active and never changes the timer. On activation the store catches up first, then the player takes the position without a cue. The step sound is a text-free notification with its own identifier, because iOS plays the default alert sound only for notifications. On delivery, `AppDelegate` compares its position with `guidedPositionNow`, read from the deadline at that moment, and silences one that is no longer current.
+- **Cues (I41, I69).** `TimerStore.guidedPosition` is the current run, step and segment, or nil while paused or outside a Guided Break. `FocusTimerApp` passes changes and the store's `cueChoices` to `CuePlayer`. `GuidanceCue` names the change after where guidance arrives (new step, later repetition, wait or rest), and `CueChoices` decides whether it vibrates and, for a new step, sounds (I69). A cue that is off still moves the position on. It plays only while the scene is active and never changes the timer. On activation the store catches up first, then the player takes the position without a cue. The step sound is a text-free notification with its own identifier, because iOS plays the default alert sound only for notifications. On delivery, `AppDelegate` compares its position with `guidedPositionNow`, read from the deadline at that moment, and silences one that is no longer current.
 
 ## Presentation, text, and accessibility
 
@@ -350,10 +354,10 @@ Two test targets, both in synchronized folders, so a new file needs no project e
 
 The usual pattern is `TimerStore(clock:store:notifications:ticksAutomatically: false)`, then act, `clock.advance(by:)`, `reconcileWithCurrentTime()`, and check `state`, the saved records, and the recorded notifications. Relaunch is simulated by creating a second store on the same `InMemoryStore`.
 
-**UI tests** never add test code to the app. They reach a screen by seeding saved data through launch arguments: `-config`, `-state`, `-schemaVersion`, and `-routines`, each JSON written as a property-list data literal. Launch arguments form `UserDefaults`' argument domain, which overrides the stored values for that launch only. Every launch states its routines explicitly, so data an earlier test saved cannot leak in.
+**UI tests** never add test code to the app. They reach a screen by seeding saved data through launch arguments: `-config`, `-state`, `-schemaVersion`, `-routines`, and `-cues`, each JSON written as a property-list data literal. Launch arguments form `UserDefaults`' argument domain, which overrides the stored values for that launch only. Every launch states its routines explicitly, so data an earlier test saved cannot leak in.
 
-- [`SettingsFlowTests`](../../ios/FocusTimer/FocusTimerUITests/SettingsFlowTests.swift) cover routine selection, independent editing, both picker paths, exact and overlong routines, plain and unavailable confirmation, creating, renaming, and deleting routines; setting durations with the wheel and buttons, and that no wheel opens by itself during a cycle (I31); removing a damaged one; the step editor; the 60-minute wheel, Repeat across relaunch, a damaged active routine, the one-minute Help example and About.
-- [`AccessibilityAuditTests`](../../ios/FocusTimer/FocusTimerUITests/AccessibilityAuditTests.swift) run Apple's accessibility audit on every screen at the default and the largest text size, scrolling in parts where content runs below the fold. They check that each screen's key elements were brought into view, and allow a few known issues, each with its reason in the test and each approved by the user in I63: I28's subtitle contrast reading, Dynamic Type reports on some editor and Settings rows (I56, I55, the damaged routine row) and the two Repeat labels at default size (I39), I56's "Once" text report, the picker's "Plain Break, countdown only" while it is a half-height sheet (checked from the sheet's position), navigation-bar buttons, and disabled buttons, which WCAG exempts. A report on a named element that is not wholly on screen (hidden by its scroll area, outside the window, or partly under a navigation bar) is skipped and logged as `AUDIT off-screen`, and in sheets audited in parts the list is settled after each swipe so no row or section header straddles the bar, where the audit reports text without naming it (I63). `TEST_RUNNER_AUDIT_SCREENS=name,…` audits only the named screens (an unknown name fails the run) and `TEST_RUNNER_AUDIT_SCREENSHOTS=1` keeps a screenshot of every part, for investigating; `scripts/test.sh` sets neither. Since I30 each screen runs on its own launch in its own activity, so one screen that fails to load or closes part way is recorded and the rest still run; sheets audited in several parts relaunch for each part, because swiping back to the top would close them. Each failing report carries a screenshot (and the element tree when the audit names no element), and the log ends each size with an `AUDIT-SUMMARY` line listing the screens reached, and apart from them any screen that stopped or left a required element unseen. The [I30 spec](phases/I30-reliable-audits.md#results) holds the baseline. `AccessibilityLayoutTests.swift` extends the same class with the I62 long-next-step layout test (I63) and the I31 largest-text tests of the countdown and the wheel, so they run with the audits in `--allui`.
+- [`SettingsFlowTests`](../../ios/FocusTimer/FocusTimerUITests/SettingsFlowTests.swift) cover routine selection, independent editing, both picker paths, exact and overlong routines, plain and unavailable confirmation, creating, renaming, and deleting routines; setting durations with the wheel and buttons, and that no wheel opens by itself during a cycle (I31); removing a damaged one; the step editor; the 60-minute wheel, Repeat across relaunch, a damaged active routine, the one-minute Help example and About; the cue switches across relaunch (I69).
+- [`AccessibilityAuditTests`](../../ios/FocusTimer/FocusTimerUITests/AccessibilityAuditTests.swift) run Apple's accessibility audit on every screen at the default and the largest text size, scrolling in parts where content runs below the fold. They check that each screen's key elements were brought into view, and allow a few known issues, each with its reason in the test and each approved by the user in I63: I28's subtitle contrast reading, Dynamic Type reports on some editor and Settings rows (I56, I55, the damaged routine row) and the two Repeat labels at default size (I39), I56's "Once" text report, the picker's "Plain Break, countdown only" while it is a half-height sheet (checked from the sheet's position), navigation-bar buttons, disabled buttons, which WCAG exempts, and, approved in I69, Dynamic Type reports on the Sounds and vibration row and page, whose growth `testSoundsAndVibrationTextGrows` measures. A report on a named element that is not wholly on screen (hidden by its scroll area, outside the window, or partly under a navigation bar) is skipped and logged as `AUDIT off-screen`, and in sheets audited in parts the list is settled after each swipe so no row or section header straddles the bar, where the audit reports text without naming it (I63). `TEST_RUNNER_AUDIT_SCREENS=name,…` audits only the named screens (an unknown name fails the run) and `TEST_RUNNER_AUDIT_SCREENSHOTS=1` keeps a screenshot of every part, for investigating; `scripts/test.sh` sets neither. Since I30 each screen runs on its own launch in its own activity, so one screen that fails to load or closes part way is recorded and the rest still run; sheets audited in several parts relaunch for each part, because swiping back to the top would close them. Each failing report carries a screenshot (and the element tree when the audit names no element), and the log ends each size with an `AUDIT-SUMMARY` line listing the screens reached, and apart from them any screen that stopped or left a required element unseen. The [I30 spec](phases/I30-reliable-audits.md#results) holds the baseline. `AccessibilityLayoutTests.swift` extends the same class with the I62 long-next-step layout test (I63) and the I31 largest-text tests of the countdown and the wheel, so they run with the audits in `--allui`.
 
 Since I55, `--ui` runs only the flows (about two minutes) and `--allui` adds both audits, run in accessibility phases and before each release. Build, test, and verification rules are in [`AGENTS.md`](../../AGENTS.md#build-and-verification).
 

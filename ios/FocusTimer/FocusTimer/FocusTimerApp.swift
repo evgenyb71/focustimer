@@ -23,7 +23,7 @@ struct FocusTimerApp: App {
                     UIApplication.shared.isIdleTimerDisabled = awake
                 }
                 .onChange(of: GuidanceCue.Position(progress, paused: timer.state.paused)) { _, position in
-                    CuePlayer.shared.update(to: position)
+                    CuePlayer.shared.update(to: position, choices: timer.cueChoices)
                 }
                 .onChange(of: scenePhase, initial: true) { _, newPhase in
                     if newPhase == .active {
