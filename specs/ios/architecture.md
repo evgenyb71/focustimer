@@ -28,7 +28,7 @@ FocusTimer runs one cycle at a time: a **Focus** countdown, then a **Break** cou
 
 Since Stage 2, Settings also lets the user design **Break routines**: named lists of short timed steps. The timer remembers the selection at Focus start. The app and the generic Focus alert can both start a guided Break.
 
-The code is small and uses only Apple frameworks: SwiftUI, Foundation, UserNotifications, and a little UIKit for the app delegate. It targets iPhone, portrait, iOS 26.0 and later, with Swift 6 strict concurrency.
+The code is small and uses only Apple frameworks: SwiftUI, Foundation, UserNotifications, AudioToolbox for the cue vibration, and a little UIKit for the app delegate. It targets iPhone, portrait, iOS 26.0 and later, with Swift 6 strict concurrency.
 
 ## Map of the code
 
@@ -45,6 +45,8 @@ All app code is in [`ios/FocusTimer/FocusTimer/`](../../ios/FocusTimer/FocusTime
 | [`TimerPresentation.swift`](../../ios/FocusTimer/FocusTimer/TimerPresentation.swift) | What the main screen shows and VoiceOver reads for a state (I48): titles, messages, the button label, end and active states, notice text, the alerts hint, spoken labels, and the duration formatters |
 | [`GuidedBreakView.swift`](../../ios/FocusTimer/FocusTimer/GuidedBreakView.swift) | Step and wait layouts, upcoming step, rest and the brief notifications-off hint. Reuses the main controls and rest card. |
 | [`RoutineProgress.swift`](../../ios/FocusTimer/FocusTimer/RoutineProgress.swift) | Run, segment, next step and rest derived from the Break time left |
+| [`GuidanceCue.swift`](../../ios/FocusTimer/FocusTimer/GuidanceCue.swift) | Which change of guidance position gives a cue, and whether it starts a step (I41) |
+| [`CuePlayer.swift`](../../ios/FocusTimer/FocusTimer/CuePlayer.swift) | Plays cues while the app is active: the vibration, and the step sound's notification request (I41) |
 | [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift) | `Routine`, `SavedRoutine` (readable or damaged), `RoutineChoice`, and `BreakOption` (what Break would run) |
 | [`RoutineStep.swift`](../../ios/FocusTimer/FocusTimer/RoutineStep.swift) | `RoutineStep`, the one owner of a step's rules: bounds, validity, the Once rule, length, segments, and an unnamed step's title |
 | [`ContentView.swift`](../../ios/FocusTimer/FocusTimer/ContentView.swift) | The main screen: header (Pause, Settings or ×), duration rows, status card, primary button, Done, the alerts-off hint, and the Settings sheet with its lock |
@@ -106,7 +108,7 @@ sequenceDiagram
     end
     Store->>Store: reconcileWithCurrentTime()
     Store->>UN: remove obsolete delivered alerts
-    Store->>Store: start the 1-second ticker, check alert permission
+    Store->>Store: start the ticker (4 times a second), check alert permission
     iOS->>Delegate: didFinishLaunching
     Delegate->>Store: observe system clock adjustments
     Delegate->>UN: set delegate, register categories, request permission
@@ -179,8 +181,8 @@ Every transition goes through a `TimerStore` method. All of them except `cancel(
 
 A running phase is stored as an absolute deadline (`endTimestamp`), never as a count of ticks. That is what makes the timer survive suspension, termination, and relaunch: the answer to "how long is left" is always `deadline − now`.
 
-- **`reconcileWithCurrentTime()`** is the one place time moves the state forward. If the deadline has passed, it calls `handlePhaseCompletion()` (`runningA` → `waitingForAConfirm`, `runningB` → `completed`). If the deadline is further away than the phase is long, which happens after the clock is set back, it caps the deadline at now + the phase length, saves it, and reschedules the alert. It runs at launch, on activation, every second from the ticker, before notification actions, and before pausing.
-- **The ticker** is a repeating 1-second `Timer` that only calls `reconcileWithCurrentTime()`. Missing ticks therefore loses nothing. The store's isolated `deinit` invalidates it, because the run loop would otherwise keep it alive. Tests create the store with `ticksAutomatically: false` and drive time with `FakeClock`.
+- **`reconcileWithCurrentTime()`** is the one place time moves the state forward. If the deadline has passed, it calls `handlePhaseCompletion()` (`runningA` → `waitingForAConfirm`, `runningB` → `completed`). If the deadline is further away than the phase is long, which happens after the clock is set back, it caps the deadline at now + the phase length, saves it, and reschedules the alert. It runs at launch, on activation, four times a second from the ticker, before notification actions, and before pausing.
+- **The ticker** is a repeating `Timer` that calls only `reconcileWithCurrentTime()`, four times a second (I41) and in the common run loop modes, so it also runs while the user scrolls. The exact time left is published at each check while a timer runs, and not while idle, waiting or paused. Missing ticks costs the countdown nothing, because the deadline decides the time; cues for changes passed in between are skipped on purpose. The store's isolated `deinit` invalidates it, because the run loop would otherwise keep it alive. Tests create the store with `ticksAutomatically: false` and drive time with `FakeClock`.
 - **Clock adjustments.** The app delegate registers a main-queue observer for `NSSystemClockDidChange` at launch. The default `clockChangeToleranceSeconds = 0` accepts every event. A positive tolerance compares wall time since the previous sample with `ContinuousClock` elapsed time, including sleep. Calendar and time zone notifications alone do nothing. Outside idle an accepted adjustment cancels the cycle and replaces the status hint with the reason. Without an event, the deadline and cap above still apply.
 
 ### Cycle IDs
@@ -317,7 +319,8 @@ The model is in [`Routine.swift`](../../ios/FocusTimer/FocusTimer/Routine.swift)
 - **Guided execution ([I39](phases/I39-guided-break-execution.md)).** After explicit confirmation, `startGuidedBreak()` records the chosen ID in `activeRoutineID`. The running Break uses that routine even if the selection changes or needs repair. A missing, damaged, empty, invalid or overlong active routine cancels the cycle on restore. Its notice takes precedence over generic repair. Settings locks routine edits throughout the cycle.
 - **Timing.** `Routine.progress` divides elapsed time by the duration of one run, then locates the segment within that run. It includes the final wait. Repeat off gives rest after one run. Repeat on previews another step only if it starts before the deadline. Debug scales cumulative boundaries in sixtieths of a second. The Break deadline cuts off the last segment. No routine copy, separate position or step deadline is saved.
 - **Guidance.** [I62](phases/I62-guided-break.md) uses `TimerPresentation.GuidedStep` for the instruction, repetition or wait, and preview. `FocusTimerApp` applies the idle timer override on initial display and when its value changes. Only an active scene showing an unpaused guided segment keeps the screen awake. The brief alerts-off hint belongs to the guided view across step and rest transitions. Scheduling failures still reach the store but have no separate guided message.
-- **Entry points.** I40 connects selection and confirmation. I62 connects guided starts and on-screen guidance. I41 and I42 cover cues and speech.
+- **Entry points.** I40 connects selection and confirmation. I62 connects guided starts and on-screen guidance. [I41](phases/I41-in-app-cues.md) adds cues in the open app. I42 covers speech.
+- **Cues (I41).** `TimerStore.guidedPosition` is the current run, step and segment, or nil while paused or outside a Guided Break. `FocusTimerApp` passes changes to `CuePlayer`, which vibrates at each one and adds the step sound when a step starts. It plays only while the scene is active and never changes the timer. On activation the store catches up first, then the player takes the position without a cue. The step sound is a text-free notification with its own identifier, because iOS plays the default alert sound only for notifications. On delivery, `AppDelegate` compares its position with `guidedPositionNow`, read from the deadline at that moment, and silences one that is no longer current.
 
 ## Presentation, text, and accessibility
 

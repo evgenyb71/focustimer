@@ -240,6 +240,8 @@ At the largest text size, wrap the entire 50-character name and put Change below
 
 **ID** `guided-break/07-step-running` · **Status** Built (I62) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I39](../phases/I39-guided-break-execution.md), [I62](../phases/I62-guided-break.md) · **Builds it** I62 · **Superseded by** none
 
+Since [I41](../phases/I41-in-app-cues.md), each new step, repetition and wait vibrates, and a new step also plays the default alert sound. The user approved the screen unchanged on 2026-12-28.
+
 When notifications are disabled, show [“Notifications are off”](mockups/guided-break/overview-notifications-off.svg) at the bottom once per guided Break. At accessibility sizes the step card fills the screen, so show it at the top of the scrolling instruction area instead. Fade it after three seconds without covering or moving a countdown. Guidance and rest share this limit and omit the separate scheduling-failure message.
 
 At 0:12, show “Wait after repetition 2 of 10” with 0:02 left and 14:48 remaining. At 0:14 the third repetition starts. When paused, keep both values, show “Paused” in bold amber at the top right of the card and replace Pause with Resume. [Compare all three states](mockups/guided-break/overview-follow.svg).
@@ -278,6 +280,8 @@ At the [largest text size](mockups/guided-break/overview-access.svg), keep the c
 ### 8. Rest after the routine
 
 **ID** `guided-break/08-rest` · **Status** Built (I62) · **Decided in** [I36](../phases/I36-guided-break-design.md), [I61](../phases/I61-guided-break-design-review.md), [I62](../phases/I62-guided-break.md) · **Builds it** I62 · **Superseded by** none
+
+The start of rest vibrates once, without a sound ([I41](../phases/I41-in-app-cues.md)). The user approved the screen unchanged on 2026-12-28.
 
 [The last wait, Once and rest](mockups/guided-break/overview-rest.svg) are distinct states. Step 1 includes a wait after repetition 10. The last step, Relax, runs once for 30 seconds. Rest shows the time remaining until the same Break deadline. Skip this screen on an exact fit. Cycle complete keeps Restart and Done.
 
