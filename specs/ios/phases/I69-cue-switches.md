@@ -55,7 +55,7 @@ No switches for alerts away from the app or for the Focus and Break end alerts (
 - [x] Update the design folder (screens 03 and 10, the new page, recaptured built screens), and the mission, tech stack and architecture guide.
 - [x] Update the I68 row and design topic for the shared page, and the I29 row for the defaults and the four sound and vibration combinations.
 - [x] After the user's checks, mark this phase verified and move I69 to Completed.
-- [ ] When the user asks, commit, push and open a PR with screenshots. Record review findings, fix correctness issues and rerun the affected checks.
+- [x] When the user asks, commit, push and open a PR with screenshots. Record review findings, fix correctness issues and rerun the affected checks.
 
 ## Checks
 
@@ -109,6 +109,14 @@ Planning feedback for the design and implementation review. These recommendation
 - The page in light, dark and at the largest text size, and both Settings screens, match the approved drawings.
 
 **User-reported, 2026-12-28:** Cmd+U passed, and the quick run passed.
+
+**PR review by Codex, 2026-12-28:** no blocking issue, and three P3 follow-ups, all addressed.
+
+- **Newer cue fields:** saving replaces the whole cue record, so an older build would drop a field it doesn't know. Decision: this record keeps its five fields, and later settings (I68) get their own record. Written down in the code, the architecture guide and the I68 topic. No behavior change.
+- **Switch to saved key:** the relaunch test would not notice two swapped switches. The new UI test `testEachCueSwitchShowsItsOwnSavedChoice` checks each labeled switch against its own saved key. With the repetition and rest switches swapped on purpose, it failed.
+- **Mission overview:** it still listed the switches as planned. Corrected.
+
+Agent-run after the review: `scripts/test.sh`: `total 436, passed 436, failed 0, skipped 0, expected failures 0`. `scripts/test.sh --ui`: `total 17, passed 16, failed 0, skipped 0, expected failures 1`. The audits were not rerun, because no screen changed. The user's checks were before the review.
 
 **Limitations.**
 

@@ -6,7 +6,7 @@ A small, reliable offline iPhone timer for Focus followed by an explicitly confi
 
 The [architecture guide](architecture.md) explains how the code implements this. Native SwiftUI, iPhone-only portrait, iOS 26 minimum. No accounts, analytics, cloud sync, network backend, shared cross-platform code, or Chrome changes. Version 1 is for personal use (user, 2026-12-17). App Store delivery is a later possibility, revisited after daily use.
 
-Focus stays a plain timer, and Break can optionally guide the user through their own exercises. Routine authoring, selection, confirmation and on-screen guidance are built. For version 1, switches for the cues in the app, cues on a locked iPhone and in another app, routine duplication and reordering, and a backup of the routines are planned; spoken guidance comes after version 1. The [roadmap](roadmap.md#version-1) lists the order. See [Guided Break](#guided-break-intent-and-decisions).
+Focus stays a plain timer, and Break can optionally guide the user through their own exercises. Routine authoring, selection, confirmation, on-screen guidance, and cues in the open app with their switches are built. For version 1, cues on a locked iPhone and in another app, routine duplication and reordering, and a backup of the routines are planned; spoken guidance comes after version 1. The [roadmap](roadmap.md#version-1) lists the order. See [Guided Break](#guided-break-intent-and-decisions).
 
 ## Current behavior
 

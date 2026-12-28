@@ -121,6 +121,8 @@ struct SavedRecords {
     }
 
     /// Saves only the cue choices. It never claims an unsupported version, so it cannot save timer data.
+    /// It replaces the whole record, also one from a newer version, so this record keeps its five fields: a later
+    /// setting gets its own record, which an older build then leaves alone (PR #42 review).
     func saveCues(_ choices: CueChoices) {
         write(choices, key: Self.cuesKey)
     }

@@ -483,6 +483,29 @@ final class SettingsFlowTests: XCTestCase {
         }
     }
 
+    /// I69: each labeled switch shows its own saved choice (PR #42 review). Over the three launches every choice has a
+    /// different on/off pattern, so two swapped switches can't pass.
+    func testEachCueSwitchShowsItsOwnSavedChoice() {
+        let patterns: [(key: String, label: String, isOn: [Bool])] = [
+            ("stepSound", "Sound at each new step", [true, false, false]),
+            ("stepVibration", "Vibrate at each new step", [false, true, false]),
+            ("repetitionVibration", "Vibrate at each repetition", [false, false, true]),
+            ("waitVibration", "Vibrate at each wait", [true, true, false]),
+            ("restVibration", "Vibrate when rest begins", [true, false, true]),
+        ]
+        for launchIndex in 0..<3 {
+            let app = launch(routines: [], cues: Dictionary(uniqueKeysWithValues: patterns.map { ($0.key, $0.isOn[launchIndex]) }))
+            openCues(in: app)
+            for pattern in patterns {
+                // By label, not identifier: the label is what the user goes by.
+                let toggle = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", pattern.label)).firstMatch
+                XCTAssertTrue(toggle.waitForExistence(timeout: 5), "no switch \(pattern.label)")
+                XCTAssertEqual(toggle.value as? String, pattern.isOn[launchIndex] ? "1" : "0", "\(pattern.label), launch \(launchIndex + 1)")
+            }
+            app.terminate()
+        }
+    }
+
     private func openCues(in app: XCUIApplication) {
         app.buttons["cuesRow"].tap()
         XCTAssertTrue(app.navigationBars["Sounds and vibration"].waitForExistence(timeout: 5), "the page did not open")
