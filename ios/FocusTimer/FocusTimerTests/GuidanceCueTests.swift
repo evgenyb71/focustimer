@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import UIKit
+import UserNotifications
 @testable import FocusTimer
 
 /// Vibration and step sounds during a Guided Break in the open app (I41).
@@ -209,6 +210,26 @@ struct GuidanceCueTests {
         #expect(!player.allowsStepSound(id, at: timer.guidedPosition))
     }
 
+    /// PR #41 review: the time can pass a change before the next check notices it.
+    @Test(arguments: [5.5, 20, 50])
+    func aStepSoundIsRejectedAfterItsSegmentEvenBeforeTheNextCheck(_ seconds: Double) throws {
+        let timer = try start()
+        run(timer, seconds: 10)
+        let id = try #require(output.sounds.last)
+        clock.advance(by: 4.5)
+        #expect(player.allowsStepSound(id, at: timer.guidedPositionNow))
+        let state = timer.state
+        let calls = alerts.calls
+
+        // Into the first wait, into rest, and past the Break deadline, all without reconciling.
+        clock.advance(by: seconds - 4.5)
+
+        #expect(player.allowsStepSound(id, at: timer.guidedPosition))
+        #expect(!player.allowsStepSound(id, at: timer.guidedPositionNow))
+        #expect(timer.state == state)
+        #expect(alerts.calls == calls)
+    }
+
     @Test func theStepSoundRequestIsSeparateFromTheAlerts() {
         let id = UUID()
         let request = StepSound.request(id: id)
@@ -229,6 +250,35 @@ struct GuidanceCueTests {
         let writes = records.writtenKeys
         run(timer, seconds: 40)
         #expect(output.vibrations == 6)
+        #expect(timer.state == state)
+        #expect(alerts.calls == calls)
+        #expect(records.writtenKeys == writes)
+    }
+
+    @Test(arguments: [UNError.Code.notificationsNotAllowed, .notificationInvalidNoDate])
+    func aRefusedStepSoundKeepsTheVibrationAndTheTimer(_ code: UNError.Code) throws {
+        final class Counter { var vibrations = 0; var refused = 0 }
+        let counter = Counter()
+        let refusing = CuePlayer(output: SystemCueOutput(
+            playVibration: { counter.vibrations += 1 },
+            submit: { _, onFailure in
+                counter.refused += 1
+                onFailure(UNError(code))
+            }
+        ))
+        let timer = try start()
+        refusing.activate(at: timer.guidedPosition)
+        let state = timer.state
+        let calls = alerts.calls
+        let writes = records.writtenKeys
+        for _ in 0..<160 {
+            clock.advance(by: 0.25)
+            timer.reconcileWithCurrentTime()
+            refusing.update(to: timer.guidedPosition)
+        }
+        #expect(counter.vibrations == 6)
+        #expect(counter.refused == 2)
+        #expect(timer.notice == nil)
         #expect(timer.state == state)
         #expect(alerts.calls == calls)
         #expect(records.writtenKeys == writes)

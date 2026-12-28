@@ -336,14 +336,24 @@ final class TimerStore: ObservableObject {
     }
 
     var guidedProgress: Routine.Progress? {
-        guard let routine = activeRoutine, let remaining = displayedRemaining else { return nil }
+        displayedRemaining.flatMap(guidedProgress(remaining:))
+    }
+
+    private func guidedProgress(remaining: TimeInterval) -> Routine.Progress? {
+        guard let routine = activeRoutine else { return nil }
         return routine.progress(breakSeconds: configuration.normalized.durationBSeconds, remaining: remaining,
                                 secondsPerMinute: secondsPerMinute)
     }
 
-    /// Where guidance is now, for cues; nil while paused and outside a Guided Break.
+    /// Where guidance was at the last check, as shown on screen.
     var guidedPosition: GuidanceCue.Position? {
-        state.paused ? nil : guidedProgress.flatMap(GuidanceCue.Position.init)
+        GuidanceCue.Position(guidedProgress, paused: state.paused)
+    }
+
+    /// Where guidance is at this moment, read from the deadline without waiting for the next check. Changes nothing.
+    var guidedPositionNow: GuidanceCue.Position? {
+        guard let deadline = state.endTimestamp else { return nil }
+        return GuidanceCue.Position(guidedProgress(remaining: deadline.timeIntervalSince(clock.now)), paused: state.paused)
     }
 
     func startGuidedBreak() {
@@ -754,7 +764,7 @@ final class TimerStore: ObservableObject {
         } else {
             state.phase == .waitingForAConfirm ? 0 : nil
         }
-        // Publish changes only, so a check that finds nothing new does not redraw the screen.
+        // Publish changes only, so checks while idle, waiting or paused do not redraw the screen.
         if displayedRemaining != remaining {
             displayedRemaining = remaining
         }

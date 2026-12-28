@@ -10,7 +10,9 @@ nonisolated enum GuidanceCue: Equatable {
         case segment(run: Int, stepIndex: Int, kind: RoutineStep.Segment.Kind)
         case rest
 
-        init?(_ progress: Routine.Progress) {
+        /// Nil while paused and outside a Guided Break.
+        init?(_ progress: Routine.Progress?, paused: Bool) {
+            guard let progress, !paused else { return nil }
             switch progress {
             case let .segment(run, current, _, _):
                 self = .segment(run: run, stepIndex: current.stepIndex, kind: current.segment.kind)

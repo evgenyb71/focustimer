@@ -110,6 +110,23 @@ Cmd+U passed, and so did the short sound check. The device, iOS version and test
 - After leaving during one step and returning during a later one, there was no sound on return, and the next came at step 3.
 - Leaving right as a step ended gave no sound.
 
+### PR review (Codex, 2026-12-28)
+
+[PR #41](https://github.com/evgenyb71/focustimer/pull/41). All points were addressed. No security or privacy concern was found.
+
+- **[P2] A delayed step sound was checked against the last display sample.** Up to a quarter of a second after a segment or the Break ended, an outdated sound could still be allowed. Delivery now reads the position from the deadline and the store's clock at that moment, without changing the timer. A new test advances the clock into a wait, into rest and past the Break deadline without a check, and the sound is rejected each time.
+- **[P3] No test covered a refused step sound.** The system output now takes its two system calls as replaceable parts. A test refuses the request with the denied error and with another error: vibration continues, no notice appears, and the state, saves and completion alerts are unchanged. How iOS itself answers when notifications are denied stays outside the tests.
+- **Optional simplification, taken.** The screen-awake and cue observers share one progress value for each render.
+- **Architecture guide.** It now names AudioToolbox, says that cues for missed changes are skipped, and corrects when the countdown is published.
+
+Agent-run after the fixes, on iPhone 17 Pro, iOS 26.5:
+
+- `scripts/test.sh`: total 424, passed 424, failed 0, skipped 0, expected failures 0.
+- `scripts/test.sh --ui`: total 15, passed 14, failed 0, skipped 0, expected failures 1. The first attempt could not launch the test runner because the simulator was busy, and the rerun passed.
+- The live guided Break again played the sound at steps 2 and 3 only, according to the system log.
+
+The user's sound check was done before these fixes.
+
 ### Remaining limitations
 
 - The default alert sound lasts about three seconds, so steps shorter than that can overlap or cut each other's sound.

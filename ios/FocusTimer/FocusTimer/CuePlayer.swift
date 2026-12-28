@@ -81,13 +81,21 @@ enum StepSound {
 }
 
 struct SystemCueOutput: CueOutput {
+    /// The two system calls, replaced in tests.
+    var playVibration: () -> Void = { AudioServicesPlaySystemSoundWithCompletion(kSystemSoundID_Vibrate, nil) }
+    var submit: (UNNotificationRequest, @escaping @Sendable (any Error) -> Void) -> Void = { request, onFailure in
+        UNUserNotificationCenter.current().add(request) { @Sendable error in
+            if let error { onFailure(error) }
+        }
+    }
+
     func vibrate() {
-        AudioServicesPlaySystemSoundWithCompletion(kSystemSoundID_Vibrate, nil)
+        playVibration()
     }
 
     func playStepSound(id: UUID) {
         // A failure, such as denied notifications, only means no sound.
-        UNUserNotificationCenter.current().add(StepSound.request(id: id)) { @Sendable _ in }
+        submit(StepSound.request(id: id)) { _ in }
     }
 
     func removeDeliveredStepSound() {
